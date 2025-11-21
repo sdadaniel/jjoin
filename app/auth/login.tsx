@@ -3,7 +3,7 @@ import { AuthProviderType } from "@/service/auth/types";
 import { useUserStore } from "@/store";
 import { initializeKakaoSDK } from "@react-native-kakao/core";
 import { useEffect } from "react";
-import { Button, View } from "react-native";
+import { Button, Platform, View } from "react-native";
 
 const LoginScreen = () => {
     const { isInitializing } = useUserStore();
@@ -66,21 +66,23 @@ const LoginScreen = () => {
                 gap: 20,
             }}
         >
-            <View>
-                {(() => {
-                    const AppleButton = authService
-                        .getProvider(AuthProviderType.APPLE)
-                        ?.getSignInButton?.(onAppleSignIn);
-                    return AppleButton ? (
-                        <AppleButton onPress={onAppleSignIn} />
-                    ) : (
-                        <Button
-                            title="Sign In with Apple"
-                            onPress={onAppleSignIn}
-                        />
-                    );
-                })()}
-            </View>
+            {Platform.OS === "ios" && (
+                <View>
+                    {(() => {
+                        const AppleButton = authService
+                            .getProvider(AuthProviderType.APPLE)
+                            ?.getSignInButton?.(onAppleSignIn);
+                        return AppleButton ? (
+                            <AppleButton onPress={onAppleSignIn} />
+                        ) : (
+                            <Button
+                                title="Sign In with Apple"
+                                onPress={onAppleSignIn}
+                            />
+                        );
+                    })()}
+                </View>
+            )}
 
             <Button title="Sign In with Kakao" onPress={onKakaoSignIn} />
         </View>
