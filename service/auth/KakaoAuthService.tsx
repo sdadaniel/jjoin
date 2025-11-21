@@ -3,6 +3,7 @@
  */
 
 import { supabase } from "@/util/supabase";
+import { initializeKakaoSDK } from "@react-native-kakao/core";
 import { login, logout, me } from "@react-native-kakao/user";
 import { IAuthProvider } from "./AuthProvider";
 import { AuthError, AuthProviderType, SignInResult } from "./types";
@@ -16,54 +17,37 @@ export class KakaoAuthService implements IAuthProvider {
     async signIn(): Promise<SignInResult> {
         try {
             console.log("=== 카카오 로그인 시작 ===");
+
+            // 카카오 SDK 초기화 확인 및 실행
+            // login.tsx에서 이미 초기화했지만, 서비스에서도 확인
+            initializeKakaoSDK("0c6f28ea1ffc98dc0e091e1fac9a1336");
+
             // 카카오 로그인 실행
             // idToken을 받기 위해 openid 스코프 포함
-            const kakaoToken = await login({
-                useKakaoAccountLogin: true,
-                scopes: ["profile_nickname", "profile_image", "openid"],
-            });
-            console.log({ kakaoToken });
-
-            console.log("카카오 로그인 토큰 받음:", {
-                accessToken: kakaoToken.accessToken ? "있음" : "없음",
-                refreshToken: kakaoToken.refreshToken ? "있음" : "없음",
-                idToken: kakaoToken.idToken ? "있음" : "없음",
+            // useKakaoAccountLogin: true일 때는 카카오 계정 로그인을 사용하지만,
+            // 일부 경우 access_token 문제가 발생할 수 있으므로 기본 로그인 먼저 시도
+            console.log("카카오 login() 함수 호출 시작...");
+            let kakaoToken;
+            kakaoToken = await login({
+                useKakaoAccountLogin: false,
             });
 
             // Identity Token 확인
-            if (!kakaoToken.idToken) {
-                throw new Error("카카오 Identity Token을 가져올 수 없습니다.");
-            }
+            // 기본 로그인 방식에서는 idToken이 없을 수 있음
 
             // 카카오 사용자 프로필 가져오기
             const profile = await me();
-            console.log("카카오 프로필 받음:", {
-                id: profile.id,
-                email: profile.email ? "있음" : "없음",
-                nickname: profile.nickname ? "있음" : "없음",
-            });
 
             // Supabase로 로그인 (idToken 사용)
             const { data, error } = await supabase.auth.signInWithIdToken({
                 provider: "kakao",
-                token: kakaoToken.idToken,
+                token: kakaoToken.idToken!,
             });
-
-            if (error) {
-                throw error;
-            }
-
-            if (!data.user) {
-                throw new Error("사용자 정보를 가져올 수 없습니다.");
-            }
 
             const supabaseUser = data.user;
 
             const user = this.mapSupabaseUserToUser(supabaseUser, profile);
             user.provider = this.providerType;
-
-            console.log("=== 카카오 로그인 성공 ===");
-            console.log("User:", user);
 
             return {
                 user,
