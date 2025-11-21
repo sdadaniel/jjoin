@@ -23,26 +23,71 @@ export class KakaoAuthService implements IAuthProvider {
             initializeKakaoSDK("0c6f28ea1ffc98dc0e091e1fac9a1336");
 
             // 카카오 로그인 실행
-            // idToken을 받기 위해 openid 스코프 포함
-            // useKakaoAccountLogin: true일 때는 카카오 계정 로그인을 사용하지만,
-            // 일부 경우 access_token 문제가 발생할 수 있으므로 기본 로그인 먼저 시도
             console.log("카카오 login() 함수 호출 시작...");
             let kakaoToken;
-            kakaoToken = await login({
-                useKakaoAccountLogin: false,
-            });
+            try {
+                kakaoToken = await login({
+                    useKakaoAccountLogin: false,
+                });
+                console.log("카카오 login() 성공");
+            } catch (loginError: any) {
+                console.error("카카오 login() 실패:", loginError);
+                // 네트워크 에러인 경우 더 명확한 메시지 제공
+                if (
+                    loginError.message?.includes("Network request failed") ||
+                    loginError.message?.includes("network")
+                ) {
+                    throw new Error(
+                        "네트워크 연결을 확인해주세요. 카카오 로그인을 위해 인터넷 연결이 필요합니다."
+                    );
+                }
+                throw loginError;
+            }
 
-            // Identity Token 확인
-            // 기본 로그인 방식에서는 idToken이 없을 수 있음
+            // Access Token 확인
+            if (!kakaoToken.accessToken) {
+                throw new Error("카카오 Access Token을 가져올 수 없습니다.");
+            }
 
             // 카카오 사용자 프로필 가져오기
-            const profile = await me();
+            let profile = null;
+            try {
+                profile = await me();
+                console.log("카카오 프로필 가져오기 성공");
+            } catch (profileError: any) {
+                console.warn("카카오 프로필 가져오기 실패:", profileError);
+                // 프로필 가져오기 실패해도 계속 진행 (토큰은 있으므로)
+            }
+
+            // profile이 null인 경우 처리
+            if (!profile) {
+                console.warn(
+                    "카카오 프로필이 null입니다. 기본 정보로 진행합니다."
+                );
+            }
+
+            // Identity Token 확인
+            // 기본 로그인 방식에서는 idToken이 없을 수 있으므로 accessToken 사용 고려
+            if (!kakaoToken.idToken) {
+                throw new Error(
+                    "카카오 Identity Token을 가져올 수 없습니다. 카카오 계정 로그인을 사용해주세요."
+                );
+            }
 
             // Supabase로 로그인 (idToken 사용)
             const { data, error } = await supabase.auth.signInWithIdToken({
                 provider: "kakao",
-                token: kakaoToken.idToken!,
+                token: kakaoToken.idToken,
             });
+
+            if (error) {
+                console.error("Supabase 로그인 에러:", error);
+                throw error;
+            }
+
+            if (!data?.user) {
+                throw new Error("사용자 정보를 가져올 수 없습니다.");
+            }
 
             const supabaseUser = data.user;
 
@@ -144,6 +189,12 @@ export class KakaoAuthService implements IAuthProvider {
         ) {
             code = "ERR_REQUEST_CANCELED";
             message = "로그인이 취소되었습니다.";
+        } else if (error.message?.includes("Network request failed")) {
+            code = "NETWORK_ERROR";
+            message = "네트워크 연결을 확인해주세요.";
+        } else if (error.message?.includes("Cannot read property")) {
+            code = "NULL_REFERENCE_ERROR";
+            message = "로그인 처리 중 오류가 발생했습니다. 다시 시도해주세요.";
         } else if (error.message) {
             message = error.message;
             code = error.code || code;
