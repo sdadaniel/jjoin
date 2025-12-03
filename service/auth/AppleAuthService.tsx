@@ -142,7 +142,7 @@ export class AppleAuthService implements IAuthProvider {
                         AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
                     }
                     cornerRadius={5}
-                    style={{ width: 200, height: 44 }}
+                    style={{ width: "100%", height: 52 }}
                     onPress={props.onPress}
                 />
             );

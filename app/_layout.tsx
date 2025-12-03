@@ -1,25 +1,29 @@
-import {
-    DarkTheme,
-    DefaultTheme,
-    ThemeProvider,
-} from "@react-navigation/native";
+import { defaultConfig } from "@tamagui/config/v4";
+import { TamaguiProvider, createTamagui } from "@tamagui/core";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
-import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
 
+// Tamagui 설정
+const config = createTamagui(defaultConfig);
+
+type Conf = typeof config;
+
+// make imports typed
+declare module "@tamagui/core" {
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+    interface TamaguiCustomConfig extends Conf {}
+}
+
 export default function RootLayout() {
-    const colorScheme = useColorScheme();
     useAuthGuard();
 
     return (
-        <SafeAreaProvider>
-            <ThemeProvider
-                value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-            >
+        <TamaguiProvider config={config}>
+            <SafeAreaProvider>
                 <SafeAreaView style={{ flex: 1 }}>
                     <Stack>
                         <Stack.Screen
@@ -37,7 +41,7 @@ export default function RootLayout() {
                     </Stack>
                     <StatusBar style="auto" />
                 </SafeAreaView>
-            </ThemeProvider>
-        </SafeAreaProvider>
+            </SafeAreaProvider>
+        </TamaguiProvider>
     );
 }
