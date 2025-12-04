@@ -18,11 +18,10 @@ export class KakaoAuthService implements IAuthProvider {
         try {
             console.log("=== 카카오 로그인 시작 ===");
 
-            // 카카오 SDK 초기화 확인 및 실행
-            // login.tsx에서 이미 초기화했지만, 서비스에서도 확인
+            // 1. 카카오 SDK 초기화
             initializeKakaoSDK("0c6f28ea1ffc98dc0e091e1fac9a1336");
 
-            // 카카오 로그인 실행
+            // 2. 카카오 로그인 실행
             console.log("카카오 login() 함수 호출 시작...");
             let kakaoToken;
             try {
@@ -32,7 +31,6 @@ export class KakaoAuthService implements IAuthProvider {
                 console.log("카카오 login() 성공");
             } catch (loginError: any) {
                 console.error("카카오 login() 실패:", loginError);
-                // 네트워크 에러인 경우 더 명확한 메시지 제공
                 if (
                     loginError.message?.includes("Network request failed") ||
                     loginError.message?.includes("network")
@@ -44,56 +42,78 @@ export class KakaoAuthService implements IAuthProvider {
                 throw loginError;
             }
 
-            // Access Token 확인
             if (!kakaoToken.accessToken) {
                 throw new Error("카카오 Access Token을 가져올 수 없습니다.");
             }
 
-            // 카카오 사용자 프로필 가져오기
+            // 3. 카카오 프로필 가져오기 (실패해도 치명적이진 않음)
             let profile = null;
             try {
                 profile = await me();
                 console.log("카카오 프로필 가져오기 성공");
             } catch (profileError: any) {
                 console.warn("카카오 프로필 가져오기 실패:", profileError);
-                // 프로필 가져오기 실패해도 계속 진행 (토큰은 있으므로)
             }
 
-            // profile이 null인 경우 처리
             if (!profile) {
                 console.warn(
                     "카카오 프로필이 null입니다. 기본 정보로 진행합니다."
                 );
             }
 
-            // Identity Token 확인
-            // 기본 로그인 방식에서는 idToken이 없을 수 있으므로 accessToken 사용 고려
             if (!kakaoToken.idToken) {
                 throw new Error(
                     "카카오 Identity Token을 가져올 수 없습니다. 카카오 계정 로그인을 사용해주세요."
                 );
             }
 
-            // Supabase로 로그인 (idToken 사용)
+            // 4. Supabase Auth로 로그인
             const { data, error } = await supabase.auth.signInWithIdToken({
                 provider: "kakao",
                 token: kakaoToken.idToken,
             });
 
-            if (error) {
-                console.error("Supabase 로그인 에러:", error);
-                throw error;
-            }
-
-            if (!data?.user) {
-                throw new Error("사용자 정보를 가져올 수 없습니다.");
-            }
+            const uuid = data?.user?.id;
 
             const supabaseUser = data.user;
 
+            // 🔹 5. 여기부터 "우리 User 테이블" 조회 로직 추가
+            //    - member 테이블의 user_id가 uuid인 값이 있는지 조회
+            const { data: appUserRow, error: appUserError } = await supabase
+                .from("member") // 👉 테이블명만 지정 (스키마는 supabase.ts에서 설정됨)
+                .select("id, is_completed") // 👉 필요한 컬럼만 선택 (예: is_completed)
+                .eq("user_id", uuid)
+                .maybeSingle(); // 없으면 null, 있으면 row 하나
+
+            if (!appUserRow) {
+                return {
+                    user: null,
+                    credential: null,
+                    hasUserRow: false,
+                    isCompleted: false,
+                    needSignUp: true,
+                };
+            }
+
+            console.log("----");
+
+            if (appUserError) {
+                console.error("User 테이블 조회 에러:", appUserError);
+                // 여기서 바로 throw 할지, 그냥 로그인은 시키고 온보딩으로 보낼지는 정책에 따라 결정
+                // 일단은 치명적이라고 보고 에러를 던지도록 처리
+                throw new Error("회원 정보를 조회하는 중 문제가 발생했습니다.");
+            }
+
+            // User 테이블에 행이 있는지 / 온보딩이 끝났는지 판단
+            const hasUserRow = !!appUserRow;
+            const isCompleted = !!appUserRow?.is_completed; // 컬럼 이름에 맞게 수정
+            const needSignUp = !hasUserRow; // 유저가 없으면 sign-up 필요
+
+            // 기존 user 매핑 로직은 그대로 사용
             const user = this.mapSupabaseUserToUser(supabaseUser, profile);
             user.provider = this.providerType;
 
+            // 🔹 6. SignInResult에 "온보딩 필요 여부" 같은 플래그를 포함해서 리턴
             return {
                 user,
                 credential: {
@@ -102,6 +122,11 @@ export class KakaoAuthService implements IAuthProvider {
                     refreshToken: kakaoToken.refreshToken,
                     profile: profile,
                 },
+                hasUserRow,
+                isCompleted,
+                needSignUp,
+                // "추가정보 입력 필요" 판단은 보통 이렇게 쓰면 됨
+                needAdditionalInfo: !hasUserRow || !isCompleted,
             };
         } catch (error: any) {
             const authError = this.mapErrorToAuthError(error);

@@ -25,8 +25,12 @@ export interface AuthError {
 }
 
 export interface SignInResult {
-    user: User;
+    user: User | null;
     credential?: any;
+    hasUserRow?: boolean;
+    isCompleted?: boolean;
+    needAdditionalInfo?: boolean;
+    needSignUp?: boolean;
 }
 
 export interface AuthState {
