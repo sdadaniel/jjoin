@@ -25,19 +25,10 @@ export default function RootLayout() {
         <TamaguiProvider config={config}>
             <SafeAreaProvider>
                 <SafeAreaView style={{ flex: 1 }}>
-                    <Stack>
-                        <Stack.Screen
-                            name="index"
-                            options={{ headerShown: false }}
-                        />
-                        <Stack.Screen
-                            name="auth/login"
-                            options={{ headerShown: false }}
-                        />
-                        <Stack.Screen
-                            name="modal"
-                            options={{ presentation: "modal", title: "Modal" }}
-                        />
+                    <Stack screenOptions={{ headerShown: false }}>
+                        <Stack.Screen name="index" />
+                        <Stack.Screen name="auth/login" />
+                        <Stack.Screen name="auth/sign-up" />
                     </Stack>
                     <StatusBar style="auto" />
                 </SafeAreaView>
