@@ -1,8 +1,10 @@
 import { getAuthService } from "@/service/auth";
 import { AuthProviderType } from "@/service/auth/types";
 import { useUserStore } from "@/store";
+import { supabase } from "@/util/supabase";
 import { initializeKakaoSDK } from "@react-native-kakao/core";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import {
     Animated,
@@ -35,7 +37,20 @@ const kakaoLoginImage = require("../../assets/login/0afc9a6a97277925ed7dd7aec85a
 const LoginScreen = () => {
     const { isInitializing } = useUserStore();
     const authService = getAuthService();
+    const router = useRouter();
     const rotateAnim = useRef(new Animated.Value(0)).current;
+    const loadUser = async () => {
+        // 클라이언트에서 기본 스키마를 설정했으므로 테이블명만 지정
+        const { data: appUserRow, error: appUserError } = await supabase
+            .from("member") // 👉 스키마는 클라이언트 설정에서 자동으로 적용됨
+            .select("*") // 👉 필요한 컬럼만 선택 (예: is_completed)
+            .eq("id", 1277)
+            .maybeSingle(); // 없으면 null, 있으면 row 하나
+    };
+
+    useEffect(() => {
+        loadUser();
+    }, []);
 
     useEffect(() => {
         initializeKakaoSDK("0c6f28ea1ffc98dc0e091e1fac9a1336");
@@ -73,7 +88,12 @@ const LoginScreen = () => {
 
     const onKakaoSignIn = async () => {
         try {
-            await authService.signIn(AuthProviderType.KAKAO);
+            const result = await authService.signIn(AuthProviderType.KAKAO);
+            console.log({ result });
+            // 유저가 없으면 sign-up 페이지로 이동
+            if (result?.needSignUp) {
+                router.push("/auth/sign-up");
+            }
             // 로그인 성공 시 리다이렉트는 useAuthGuard에서 처리됨
         } catch (error) {
             console.error("Kakao Sign in error:", error);
