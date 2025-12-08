@@ -15,8 +15,8 @@ const getSupabaseUrl = () => {
 };
 
 export const supabase = createClient(
-    getSupabaseUrl(),
-    "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH", // anon key (publishable key와 동일)
+    process.env.EXPO_PUBLIC_SUPABASE_URL || "",
+    process.env.EXPO_PUBLIC_EXPO_PUBLISHABLE_KEY || "", // anon key (publishable key와 동일)
     {
         auth: {
             storage: AsyncStorage,
