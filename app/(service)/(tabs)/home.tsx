@@ -1,10 +1,4 @@
-import {
-    CategoryIcon,
-    Chip,
-    Button as JJButton,
-    Spacer,
-    Toast,
-} from "@/components/ui";
+import { Button, CategoryIcon, Chip, Spacer, Toast } from "@/components/ui";
 import {
     BorderRadius,
     Colors,
@@ -12,9 +6,7 @@ import {
     Typography,
 } from "@/constants/designTokens";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
-import { useUserStore } from "@/store";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
     Alert,
@@ -131,13 +123,9 @@ const interestJoins: JoinItem[] = [
 ];
 
 export default function HomeScreen() {
-    const router = useRouter();
-    const { user } = useUserStore();
     const [selectedInterest, setSelectedInterest] = useState<string>("전체");
     const [toastVisible, setToastVisible] = useState(false);
-    const [toastMessage, setToastMessage] = useState(
-        "새로운 쪼인 만들기 기능은 곧 연결됩니다."
-    );
+    const [toastMessage] = useState("새로운 쪼인 만들기 기능은 곧 연결됩니다.");
 
     useAuthGuard({ requireAuth: true });
 
@@ -149,12 +137,7 @@ export default function HomeScreen() {
     }, [selectedInterest]);
 
     const handlePrimaryCTA = () => {
-        router.push("/story");
-    };
-
-    const handleSecondaryCTA = () => {
-        setToastMessage("새로운 쪼인 만들기 기능은 곧 연결됩니다.");
-        setToastVisible(true);
+        console.log("쪼인 만들기");
     };
 
     const handleJoinPress = (item: JoinItem) => {
@@ -167,36 +150,22 @@ export default function HomeScreen() {
                 contentContainerStyle={styles.container}
                 showsVerticalScrollIndicator={false}
             >
-                <View style={styles.heroCard}>
-                    <Text style={styles.heroTitle}>
-                        요즘 뭐가 핫한지 모르겠어?{"\n"}쪼인에서 확인해봐!
-                    </Text>
-                    <Text style={styles.heroSubtitle}>
-                        관심 분야 등 다양한 모임을 지금 만나보세요
-                    </Text>
-                    {user?.displayName && (
-                        <Text style={styles.heroUser}>
-                            {user.displayName}님
+                <View style={styles.banner}>
+                    <View style={styles.bannerText}>
+                        <Text style={styles.bannerTitle}>
+                            찾는 쪼인이 없나요?
                         </Text>
-                    )}
-                    <View style={styles.heroActions}>
-                        <JJButton
-                            title="지금 모집 중인 쪼인 보기"
-                            variant="fill"
-                            color="primary"
-                            size="large"
-                            onPress={handlePrimaryCTA}
-                        />
-                        <JJButton
-                            title="새로운 쪼인 만들기"
-                            variant="line"
-                            color="primary"
-                            size="medium"
-                            onPress={handleSecondaryCTA}
-                        />
+                        <Text style={styles.bannerSubtitle}>
+                            지금 바로 만들어봐요
+                        </Text>
                     </View>
+                    <Button
+                        title="쪼인 만들기"
+                        size="medium"
+                        onPress={handlePrimaryCTA}
+                        round
+                    />
                 </View>
-
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>지금 뜨는 쪼인</Text>
                     <View style={styles.sectionMore}>
@@ -208,7 +177,6 @@ export default function HomeScreen() {
                         />
                     </View>
                 </View>
-
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
@@ -232,7 +200,6 @@ export default function HomeScreen() {
                         </View>
                     ))}
                 </ScrollView>
-
                 <View style={styles.cardStack}>
                     {trendingJoins.map((item) => (
                         <PressableCard
@@ -242,9 +209,7 @@ export default function HomeScreen() {
                         />
                     ))}
                 </View>
-
                 <Spacer size={Spacing.xl} />
-
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>관심사별 쪼인 찾기</Text>
                 </View>
@@ -264,7 +229,6 @@ export default function HomeScreen() {
                         />
                     ))}
                 </ScrollView>
-
                 <View style={styles.cardStack}>
                     {filteredInterestJoins.map((item) => (
                         <PressableCard
@@ -274,7 +238,6 @@ export default function HomeScreen() {
                         />
                     ))}
                 </View>
-
                 <Spacer size={Spacing.xxxl} />
             </ScrollView>
 
@@ -337,6 +300,28 @@ const styles = StyleSheet.create({
         padding: Spacing.lg,
         paddingBottom: Spacing.xxxl * 2,
         gap: Spacing.lg,
+    },
+    banner: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        backgroundColor: Colors.primary[100],
+        borderRadius: BorderRadius.md,
+        paddingHorizontal: Spacing.lg,
+        paddingVertical: Spacing.md,
+        gap: Spacing.md,
+    },
+    bannerText: {
+        flex: 1,
+        gap: 4,
+    },
+    bannerTitle: {
+        ...Typography.subtitleLarge,
+        color: Colors.extra[700],
+    },
+    bannerSubtitle: {
+        ...Typography.bodyLarge,
+        color: Colors.extra[600],
     },
     heroCard: {
         backgroundColor: Colors.white,

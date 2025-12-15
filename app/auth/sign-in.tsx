@@ -112,7 +112,6 @@ const LoginScreen = () => {
 
     return (
         <View style={styles.container}>
-            <Text>{JSON.stringify(user)}</Text>
             {/* 하단 프로필 이미지 원형 배치 */}
             <View style={styles.profileContainer}>
                 <Animated.View
