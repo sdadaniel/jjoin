@@ -73,16 +73,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         const {
             data: { subscription },
-        } = supabase.auth.onAuthStateChange(async (_event, session) => {
-            if (!session?.user?.id) {
-                // 세션이 없으면 명시적으로 로그아웃 처리
-                await signOut();
-                setMemberUser(null);
-                return;
+        } = supabase.auth.onAuthStateChange(async (event, session) => {
+            // 세션이 없거나 명시적 로그아웃/토큰 갱신 실패 시 강제 로그아웃
+            if (
+                !session?.access_token ||
+                event === "SIGNED_OUT" ||
+                event === "TOKEN_REFRESHED"
+            ) {
+                return await signOut();
             }
-
-            const member = await fetchMemberByUuid(session.user.id);
-            setMemberUser(member);
         });
 
         return () => {

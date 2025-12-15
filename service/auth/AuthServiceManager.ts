@@ -4,8 +4,6 @@
  */
 
 import { useUserStore } from "@/store";
-import { supabase } from "@/util/supabase";
-import { fetchMemberByUuid } from "../member";
 import { User } from "../member/type";
 import { IAuthProvider } from "./AuthProviderInterface";
 import { AuthProviderType } from "./types";
