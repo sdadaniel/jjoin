@@ -19,6 +19,10 @@ export interface ButtonProps {
     size?: ButtonSize;
     disabled?: boolean;
     loading?: boolean;
+    /**
+     * true면 버튼을 완전 라운드(pill) 형태로 렌더링합니다.
+     */
+    round?: boolean;
 }
 
 const sizeStyles = StyleSheet.create({
@@ -53,6 +57,7 @@ export function Button({
     size = "large",
     disabled = false,
     loading = false,
+    round = false,
 }: ButtonProps) {
     const isDisabled = disabled || loading;
 
@@ -82,6 +87,14 @@ export function Button({
             ? Colors.primary[300]
             : Colors.extra[600];
 
+    const radiusBySize: Record<ButtonSize, number> = {
+        large: sizeStyles.large.height / 2,
+        medium: sizeStyles.medium.height / 2,
+        small: sizeStyles.small.height / 2,
+    };
+
+    const borderRadius = round ? radiusBySize[size] : BorderRadius.md;
+
     return (
         <Pressable
             onPress={onPress}
@@ -92,7 +105,7 @@ export function Button({
                     backgroundColor: bg,
                     borderWidth: variant === "line" ? 1 : 0,
                     borderColor: borderColor,
-                    borderRadius: BorderRadius.md,
+                    borderRadius,
                     alignItems: "center",
                     justifyContent: "center",
                     opacity: isDisabled ? 0.5 : pressed ? 0.8 : 1,
