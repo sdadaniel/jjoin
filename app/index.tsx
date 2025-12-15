@@ -170,7 +170,7 @@ export default function HomeScreen() {
                 setToastVisible(true);
                 break;
             case "profile":
-                router.push("/story");
+                router.push("/user/profile");
                 break;
             default:
                 break;
