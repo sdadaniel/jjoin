@@ -38,7 +38,7 @@ export function BottomTabBar({
             style={[
                 styles.container,
                 style,
-                { paddingBottom: Spacing.sm + bottom },
+                { paddingBottom: Spacing.md + bottom },
             ]}
         >
             {tabs.map((tab) => {
@@ -72,19 +72,17 @@ const styles = StyleSheet.create({
     container: {
         flexDirection: "row",
         alignItems: "center",
-        justifyContent: "space-around",
+        justifyContent: "space-between",
         borderTopWidth: 1,
         borderTopColor: Colors.extra[200],
-        // backgroundColor: Colors.white,
-        backgroundColor: "blue",
-        paddingTop: Spacing.md,
-        height: 72,
-        paddingHorizontal: Spacing.xl,
+        backgroundColor: Colors.white,
+        paddingHorizontal: 24,
+        paddingTop: 12,
     },
     tab: {
         flex: 1,
         alignItems: "center",
-        gap: 4,
+        gap: 6,
     },
     label: {
         ...Typography.bodyMedium,
