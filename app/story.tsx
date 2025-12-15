@@ -37,7 +37,7 @@ const StoryScreen = () => {
     useEffect(() => {
         // 현재 로그인된 사용자 정보가 없으면 로그인 페이지로 리다이렉트
         if (!user) {
-            router.replace("/auth/login");
+            router.replace("/auth/sign-in");
         }
     }, [user, router]);
 

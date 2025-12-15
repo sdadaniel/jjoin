@@ -13,6 +13,7 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { useUserStore } from "@/store";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
@@ -140,6 +141,8 @@ export default function HomeScreen() {
         "새로운 쪼인 만들기 기능은 곧 연결됩니다."
     );
 
+    useAuthGuard({ requireAuth: true });
+
     const filteredInterestJoins = useMemo(() => {
         if (selectedInterest === "전체") return interestJoins;
         return interestJoins.filter((join) =>
@@ -183,6 +186,7 @@ export default function HomeScreen() {
                 contentContainerStyle={styles.container}
                 showsVerticalScrollIndicator={false}
             >
+                <Text>{JSON.stringify(user)}</Text>
                 <View style={styles.heroCard}>
                     <Text style={styles.heroTitle}>
                         요즘 뭐가 핫한지 모르겠어?{"\n"}쪼인에서 확인해봐!

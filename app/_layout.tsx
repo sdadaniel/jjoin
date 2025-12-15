@@ -6,8 +6,6 @@ import { KeyboardAvoidingView, Platform } from "react-native";
 import "react-native-reanimated";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
-import { useAuthGuard } from "@/hooks/useAuthGuard";
-
 // Tamagui 설정
 const config = createTamagui(defaultConfig);
 
@@ -20,8 +18,6 @@ declare module "@tamagui/core" {
 }
 
 export default function RootLayout() {
-    useAuthGuard();
-
     return (
         <TamaguiProvider config={config}>
             <SafeAreaProvider>
@@ -32,7 +28,7 @@ export default function RootLayout() {
                     >
                         <Stack screenOptions={{ headerShown: false }}>
                             <Stack.Screen name="index" />
-                            <Stack.Screen name="auth/login" />
+                            <Stack.Screen name="auth/sign-in" />
                             <Stack.Screen name="auth/sign-up" />
                         </Stack>
                         <StatusBar style="auto" />
