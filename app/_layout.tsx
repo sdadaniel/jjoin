@@ -2,6 +2,7 @@ import { defaultConfig } from "@tamagui/config/v4";
 import { TamaguiProvider, createTamagui } from "@tamagui/core";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { KeyboardAvoidingView, Platform } from "react-native";
 import "react-native-reanimated";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -25,12 +26,17 @@ export default function RootLayout() {
         <TamaguiProvider config={config}>
             <SafeAreaProvider>
                 <SafeAreaView style={{ flex: 1 }}>
-                    <Stack screenOptions={{ headerShown: false }}>
-                        <Stack.Screen name="index" />
-                        <Stack.Screen name="auth/login" />
-                        <Stack.Screen name="auth/sign-up" />
-                    </Stack>
-                    <StatusBar style="auto" />
+                    <KeyboardAvoidingView
+                        style={{ flex: 1 }}
+                        behavior={Platform.OS === "ios" ? "padding" : "height"}
+                    >
+                        <Stack screenOptions={{ headerShown: false }}>
+                            <Stack.Screen name="index" />
+                            <Stack.Screen name="auth/login" />
+                            <Stack.Screen name="auth/sign-up" />
+                        </Stack>
+                        <StatusBar style="auto" />
+                    </KeyboardAvoidingView>
                 </SafeAreaView>
             </SafeAreaProvider>
         </TamaguiProvider>
