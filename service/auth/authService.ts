@@ -38,12 +38,12 @@ export function getAuthService(): AuthServiceManager {
         // Zustand store와 자동 연동
         // 인증 상태 변경 시 자동으로 store 업데이트
         authServiceInstance.onAuthStateChanged((user) => {
-            const { setUser, setInitializing, isInitializing } =
-                useUserStore.getState();
-            setUser(user);
-            if (isInitializing) {
-                setInitializing(false);
-            }
+            // const { setUser, setInitializing, isInitializing } =
+            //     useUserStore.getState();
+            // setUser(user);
+            // if (isInitializing) {
+            //     setInitializing(false);
+            // }
         });
 
         // signIn 메서드를 래핑하여 로그인 후 store 업데이트
@@ -60,44 +60,24 @@ export function getAuthService(): AuthServiceManager {
         };
 
         // signOut 메서드를 래핑하여 로그아웃 후 Zustand store 업데이트
+        // 모든 provider의 signOut은 이 래퍼를 통해 호출되므로, store 초기화는 여기서 공통으로 처리
         const originalSignOut =
             authServiceInstance.signOut.bind(authServiceInstance);
         authServiceInstance.signOut = async () => {
             console.log("signOut 호출");
             await originalSignOut();
 
-            // 로그아웃 후 Zustand store 업데이트
+            // 로그아웃 후 Zustand store 초기화 (모든 provider 공통)
+            // 개별 provider의 signOut은 provider별 로그아웃만 처리하고, store 초기화는 여기서 처리
             const { setUser, setInitializing, isInitializing } =
                 useUserStore.getState();
             setUser(null);
+
             if (isInitializing) {
                 setInitializing(false);
             }
             console.log("로그아웃 완료, store 업데이트됨");
         };
-
-        // 초기 사용자 상태 확인
-        authServiceInstance
-            .getCurrentUser()
-            .then((user) => {
-                const { setUser, setInitializing, isInitializing } =
-                    useUserStore.getState();
-                if (user) {
-                    setUser(user);
-                }
-                if (isInitializing) {
-                    setInitializing(false);
-                }
-            })
-            .catch((error) => {
-                console.error("초기 사용자 상태 확인 실패:", error);
-                // 에러가 발생해도 초기화는 완료 처리
-                const { setInitializing, isInitializing } =
-                    useUserStore.getState();
-                if (isInitializing) {
-                    setInitializing(false);
-                }
-            });
     }
 
     return authServiceInstance;

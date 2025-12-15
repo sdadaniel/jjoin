@@ -138,6 +138,8 @@ export class KakaoAuthService implements IAuthProvider {
 
     /**
      * 로그아웃 실행
+     * 주의: 이 메서드는 provider별 로그아웃만 처리합니다.
+     * Zustand store 초기화는 authService.ts의 signOut 래퍼에서 공통으로 처리됩니다.
      */
     async signOut(): Promise<void> {
         try {
