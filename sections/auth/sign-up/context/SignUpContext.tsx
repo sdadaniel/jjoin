@@ -3,7 +3,7 @@
  */
 
 import { SelectedRegion } from "@/constants/regions";
-import { User } from "@/service/auth/types";
+import { User } from "@/service/member/type";
 import { useUserStore } from "@/store";
 import { formatDate } from "@/util/date";
 import { supabase } from "@/util/supabase";

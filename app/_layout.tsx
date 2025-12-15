@@ -1,3 +1,4 @@
+import { AuthProvider } from "@/context";
 import { defaultConfig } from "@tamagui/config/v4";
 import { TamaguiProvider, createTamagui } from "@tamagui/core";
 import { Stack } from "expo-router";
@@ -20,21 +21,25 @@ declare module "@tamagui/core" {
 export default function RootLayout() {
     return (
         <TamaguiProvider config={config}>
-            <SafeAreaProvider>
-                <SafeAreaView style={{ flex: 1 }}>
-                    <KeyboardAvoidingView
-                        style={{ flex: 1 }}
-                        behavior={Platform.OS === "ios" ? "padding" : "height"}
-                    >
-                        <Stack screenOptions={{ headerShown: false }}>
-                            <Stack.Screen name="index" />
-                            <Stack.Screen name="auth/sign-in" />
-                            <Stack.Screen name="auth/sign-up" />
-                        </Stack>
-                        <StatusBar style="auto" />
-                    </KeyboardAvoidingView>
-                </SafeAreaView>
-            </SafeAreaProvider>
+            <AuthProvider>
+                <SafeAreaProvider>
+                    <SafeAreaView style={{ flex: 1 }}>
+                        <KeyboardAvoidingView
+                            style={{ flex: 1 }}
+                            behavior={
+                                Platform.OS === "ios" ? "padding" : "height"
+                            }
+                        >
+                            <Stack screenOptions={{ headerShown: false }}>
+                                <Stack.Screen name="index" />
+                                <Stack.Screen name="auth/sign-in" />
+                                <Stack.Screen name="auth/sign-up" />
+                            </Stack>
+                            <StatusBar style="auto" />
+                        </KeyboardAvoidingView>
+                    </SafeAreaView>
+                </SafeAreaProvider>
+            </AuthProvider>
         </TamaguiProvider>
     );
 }

@@ -6,7 +6,7 @@ import { supabase } from "@/util/supabase";
 import * as AppleAuthentication from "expo-apple-authentication";
 import React from "react";
 import { Platform } from "react-native";
-import { IAuthProvider } from "./AuthProvider";
+import { IAuthProvider } from "./AuthProviderInterface";
 import { AuthError, AuthProviderType, SignInResult } from "./types";
 
 export class AppleAuthService implements IAuthProvider {

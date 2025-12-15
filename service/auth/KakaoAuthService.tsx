@@ -5,7 +5,8 @@
 import { supabase } from "@/util/supabase";
 import { initializeKakaoSDK } from "@react-native-kakao/core";
 import { login, logout, me } from "@react-native-kakao/user";
-import { IAuthProvider } from "./AuthProvider";
+import { fetchMemberByUuid } from "../member";
+import { IAuthProvider } from "./AuthProviderInterface";
 import { AuthError, AuthProviderType, SignInResult } from "./types";
 
 export class KakaoAuthService implements IAuthProvider {
@@ -77,17 +78,10 @@ export class KakaoAuthService implements IAuthProvider {
 
             const supabaseUser = data.user;
 
-            // 🔹 5. 여기부터 "우리 User 테이블" 조회 로직 추가
-            //    - member 테이블의 user_id가 uuid인 값이 있는지 조회
-            const { data: appUserRow, error: appUserError } = await supabase
-                .from("member") // 👉 테이블명만 지정 (스키마는 supabase.ts에서 설정됨)
-                .select("*") // 👉 필요한 컬럼만 선택 (예: is_completed)
-                .eq("uuid", uuid)
-                .maybeSingle(); // 없으면 null, 있으면 row 하나
+            // 🔹 5. member 테이블의 uuid로 조회
+            const member = await fetchMemberByUuid(uuid);
 
-            console.log({ appUserRow });
-
-            if (!appUserRow) {
+            if (!member) {
                 return {
                     uuid,
                     user: null,
@@ -98,18 +92,9 @@ export class KakaoAuthService implements IAuthProvider {
                 };
             }
 
-            console.log("----");
-
-            if (appUserError) {
-                console.error("User 테이블 조회 에러:", appUserError);
-                // 여기서 바로 throw 할지, 그냥 로그인은 시키고 온보딩으로 보낼지는 정책에 따라 결정
-                // 일단은 치명적이라고 보고 에러를 던지도록 처리
-                throw new Error("회원 정보를 조회하는 중 문제가 발생했습니다.");
-            }
-
             // User 테이블에 행이 있는지 / 온보딩이 끝났는지 판단
-            const hasUserRow = !!appUserRow;
-            const isCompleted = !!appUserRow?.is_completed; // 컬럼 이름에 맞게 수정
+            const hasUserRow = !!member;
+            const isCompleted = !!member?.is_completed; // 컬럼 이름에 맞게 수정
             const needSignUp = !hasUserRow; // 유저가 없으면 sign-up 필요
 
             // 기존 user 매핑 로직은 그대로 사용

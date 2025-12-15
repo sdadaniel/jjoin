@@ -1,8 +1,8 @@
+import { useAuth } from "@/context";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { getAuthService } from "@/service/auth";
 import { AuthProviderType } from "@/service/auth/types";
 import { useUserStore } from "@/store";
-import { supabase } from "@/util/supabase";
-import { initializeKakaoSDK } from "@react-native-kakao/core";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
@@ -35,28 +35,18 @@ const profileImages = [
 const kakaoLoginImage = require("../../assets/login/0afc9a6a97277925ed7dd7aec85ab9f96e2c5ad9.png");
 
 const LoginScreen = () => {
+    useAuthGuard({
+        requireAuth: false,
+    });
+
+    const { signIn } = useAuth();
+
     const { user } = useUserStore();
     const authService = getAuthService();
     const router = useRouter();
     const { setUser } = useUserStore();
 
     const rotateAnim = useRef(new Animated.Value(0)).current;
-    const loadUser = async () => {
-        // 클라이언트에서 기본 스키마를 설정했으므로 테이블명만 지정
-        const { data: appUserRow, error: appUserError } = await supabase
-            .from("member") // 👉 스키마는 클라이언트 설정에서 자동으로 적용됨
-            .select("*") // 👉 필요한 컬럼만 선택 (예: is_completed)
-            .eq("id", 1277)
-            .maybeSingle(); // 없으면 null, 있으면 row 하나
-    };
-
-    useEffect(() => {
-        loadUser();
-    }, []);
-
-    useEffect(() => {
-        initializeKakaoSDK("0c6f28ea1ffc98dc0e091e1fac9a1336");
-    }, []);
 
     useEffect(() => {
         // 회전 애니메이션
@@ -69,19 +59,10 @@ const LoginScreen = () => {
         ).start();
     }, [rotateAnim]);
 
-    useEffect(() => {
-        // auth state 변경 감지 (로그인 성공 시 리다이렉트는 useAuthGuard에서 처리됨)
-        const unsubscribe = authService.onAuthStateChanged(() => {
-            // 로그인 성공 시 리다이렉트는 useAuthGuard에서 처리됨
-        });
-
-        return () => unsubscribe();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
     const onAppleSignIn = async () => {
         try {
             await authService.signIn(AuthProviderType.APPLE);
+
             // 로그인 성공 시 리다이렉트는 useAuthGuard에서 처리됨
         } catch (error) {
             console.error("Apple Sign in error:", error);
@@ -90,10 +71,7 @@ const LoginScreen = () => {
 
     const onKakaoSignIn = async () => {
         try {
-            console.log("sign up");
-            const result = await authService.signIn(AuthProviderType.KAKAO);
-            console.log({ result });
-            console.log({ needSignUp: result?.needSignUp });
+            const result = await signIn(AuthProviderType.KAKAO);
 
             // 유저가 없으면 sign-up 페이지로 이동
             if (result?.needSignUp) {
@@ -101,11 +79,7 @@ const LoginScreen = () => {
                     pathname: "/auth/sign-up",
                     params: { uuid: result?.uuid },
                 });
-            } else {
-                setUser(result?.user);
-                router.replace("/");
             }
-            // 로그인 성공 시 리다이렉트는 useAuthGuard에서 처리됨
         } catch (error) {
             console.error("Kakao Sign in error:", error);
         }

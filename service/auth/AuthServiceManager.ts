@@ -5,7 +5,8 @@
 
 import { useUserStore } from "@/store";
 import { supabase } from "@/util/supabase";
-import { IAuthProvider } from "./AuthProvider";
+import { fetchMemberByUuid } from "../member";
+import { IAuthProvider } from "./AuthProviderInterface";
 import { AuthProviderType, User } from "./types";
 
 export class AuthServiceManager {
@@ -97,7 +98,12 @@ export class AuthServiceManager {
         const {
             data: { subscription },
         } = supabase.auth.onAuthStateChange(async (_event, session) => {
-            console.log("auth changed", session);
+            if (session?.user) {
+                const user = await fetchMemberByUuid(session.user.id);
+                callback(user);
+            } else {
+                callback(null);
+            }
         });
 
         const unsubscribe = () => {
