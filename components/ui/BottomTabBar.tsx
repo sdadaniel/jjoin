@@ -1,4 +1,4 @@
-import { Colors, Spacing, Typography } from "@/constants/designTokens";
+import { Colors, Typography } from "@/constants/designTokens";
 import { Pressable, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MenuIcon } from "./icon/MenuIcon";
@@ -11,6 +11,7 @@ export interface BottomTabBarProps {
      */
     activeTab: BottomTabKey;
     /**
+     *
      * 탭 선택 시 호출
      */
     onTabPress?: (tab: BottomTabKey) => void;
@@ -34,13 +35,7 @@ export function BottomTabBar({
     const { bottom } = useSafeAreaInsets();
 
     return (
-        <View
-            style={[
-                styles.container,
-                style,
-                { paddingBottom: Spacing.md + bottom },
-            ]}
-        >
+        <View style={[styles.container]}>
             {tabs.map((tab) => {
                 const isActive = tab.key === activeTab;
                 return (
@@ -72,12 +67,11 @@ const styles = StyleSheet.create({
     container: {
         flexDirection: "row",
         alignItems: "center",
-        justifyContent: "space-between",
+        justifyContent: "space-around",
         borderTopWidth: 1,
         borderTopColor: Colors.extra[200],
         backgroundColor: Colors.white,
-        paddingHorizontal: 24,
-        paddingTop: 12,
+        height: 86,
     },
     tab: {
         flex: 1,
