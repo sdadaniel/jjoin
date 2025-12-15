@@ -4,37 +4,22 @@ import { fetchMemberByUuid } from "@/service/member";
 import { User } from "@/service/member/type";
 import { useUserStore } from "@/store";
 import { supabase } from "@/util/supabase";
-import React, {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useState,
-} from "react";
+import { useRouter } from "expo-router";
+import React, { createContext, useCallback, useContext, useMemo } from "react";
 
 interface AuthContextValue {
     user: User | null;
-    loading: boolean;
     signIn: (providerType: AuthProviderType) => Promise<SignInResult>;
     signOut: () => Promise<void>;
     refreshUser: () => Promise<User | null>;
-    setMemberUser: (user: User | null) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { user, setUser } = useUserStore();
-    const [loading, setLoading] = useState(true);
     const authService = getAuthService();
-
-    const setMemberUser = useCallback(
-        (nextUser: User | null) => {
-            setUser(nextUser);
-        },
-        [setUser]
-    );
+    const router = useRouter();
 
     const refreshUser = useCallback(async () => {
         const {
@@ -42,63 +27,59 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } = await supabase.auth.getSession();
 
         if (!session?.user?.id) {
-            setMemberUser(null);
+            setUser(null);
             return null;
         }
 
         const member = await fetchMemberByUuid(session.user.id);
-        setMemberUser(member);
+        setUser(member);
         return member;
-    }, [setMemberUser]);
+    }, [setUser]);
 
     const signIn = useCallback(
         async (providerType: AuthProviderType) => {
             const result = await authService.signIn(providerType);
-
-            // 기존 유저면 provider에서 store를 갱신
+            const member = await fetchMemberByUuid(result?.uuid);
+            // // 기존 유저면 provider에서 store를 갱신
             if (!result?.needSignUp && result?.user) {
-                setMemberUser(result.user);
+                setUser(member);
             }
 
             return result;
         },
-        [setMemberUser, authService]
+        [setUser, authService]
     );
 
     const signOut = useCallback(async () => {
-        await authService.signOut();
-        setMemberUser(null);
-    }, [authService, setMemberUser]);
-
-    useEffect(() => {
-        const {
-            data: { subscription },
-        } = supabase.auth.onAuthStateChange(async (event, session) => {
-            // 세션이 없거나 명시적 로그아웃/토큰 갱신 실패 시 강제 로그아웃
-            if (
-                !session?.access_token ||
-                event === "SIGNED_OUT" ||
-                event === "TOKEN_REFRESHED"
-            ) {
-                return await signOut();
-            }
-        });
-
-        return () => {
-            subscription.unsubscribe();
-        };
-    }, [refreshUser, setMemberUser, signOut, authService]);
+        // 에러 여부와 상관없이 상태 초기화와 라우팅을 보장
+        try {
+            router.replace("/auth/sign-in");
+            setUser(null);
+            await authService.signOut().catch((e: any) => {
+                if (
+                    e?.message &&
+                    e.message.includes("authentication tokens not exist")
+                ) {
+                    console.warn("signOut: tokens already cleared");
+                    return;
+                }
+                throw e;
+            });
+        } catch (e) {
+            console.error(e);
+        } finally {
+            router.replace("/auth/sign-in");
+        }
+    }, [authService, router, setUser]);
 
     const value = useMemo<AuthContextValue>(
         () => ({
             user,
-            loading,
             signIn,
             signOut,
             refreshUser,
-            setMemberUser,
         }),
-        [user, loading, signIn, signOut, refreshUser, setMemberUser]
+        [user, signIn, signOut, refreshUser]
     );
 
     return (

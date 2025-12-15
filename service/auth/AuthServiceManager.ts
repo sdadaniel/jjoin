@@ -30,6 +30,7 @@ export class AuthServiceManager {
      * 특정 제공자로 로그인
      */
     async signIn(providerType: AuthProviderType) {
+        console.log("AuthServiceManager signIn");
         const provider = this.getProvider(providerType);
         if (!provider) {
             throw new Error(`${providerType} 제공자를 찾을 수 없습니다.`);

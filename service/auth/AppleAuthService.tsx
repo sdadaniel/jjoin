@@ -1,28 +1,22 @@
-/**
- * Apple 로그인 서비스 구현 (Supabase 연동)
- */
-
+import { fetchMemberByUuid } from "@/service/member";
 import { supabase } from "@/util/supabase";
 import * as AppleAuthentication from "expo-apple-authentication";
-import React from "react";
 import { Platform } from "react-native";
 import { IAuthProvider } from "./AuthProviderInterface";
 import { AuthError, AuthProviderType, SignInResult } from "./types";
 
+/**
+ * Apple 로그인 서비스 (KakaoAuthService 흐름과 동일하게 member 조회 기반)
+ */
 export class AppleAuthService implements IAuthProvider {
     readonly providerType = AuthProviderType.APPLE;
 
-    /**
-     * Apple 로그인 실행
-     */
     async signIn(): Promise<SignInResult> {
         try {
-            // iOS 플랫폼 확인
             if (Platform.OS !== "ios") {
                 throw new Error("Apple 로그인은 iOS에서만 사용할 수 있습니다.");
             }
 
-            // Apple 로그인 사용 가능 여부 확인
             const isAvailable = await AppleAuthentication.isAvailableAsync();
             if (!isAvailable) {
                 throw new Error(
@@ -31,8 +25,6 @@ export class AppleAuthService implements IAuthProvider {
             }
 
             console.log("=== Apple 로그인 시작 ===");
-
-            // Apple 로그인 실행
             const credential = await AppleAuthentication.signInAsync({
                 requestedScopes: [
                     AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
@@ -40,40 +32,42 @@ export class AppleAuthService implements IAuthProvider {
                 ],
             });
 
-            console.log("Apple 로그인 credential 받음:", {
-                user: credential.user,
-                email: credential.email ? "있음" : "없음",
-                fullName: credential.fullName ? "있음" : "없음",
-                identityToken: credential.identityToken ? "있음" : "없음",
-            });
-
-            // Identity Token 확인
             if (!credential.identityToken) {
                 throw new Error("Apple Identity Token을 가져올 수 없습니다.");
             }
 
-            // Supabase로 로그인
             const { data, error } = await supabase.auth.signInWithIdToken({
                 provider: "apple",
                 token: credential.identityToken,
             });
+            console.log({ signInWithIdToken: data, error });
 
-            if (error) {
-                throw error;
+            if (error) throw error;
+
+            const uuid = data?.user?.id || "";
+
+            // member 테이블 조회
+            const member = await fetchMemberByUuid(uuid);
+            console.log({ member });
+
+            if (!member) {
+                return {
+                    uuid,
+                    user: null,
+                    credential: null,
+                    hasUserRow: false,
+                    isCompleted: false,
+                    needSignUp: true,
+                };
             }
 
-            if (!data.user) {
-                throw new Error("사용자 정보를 가져올 수 없습니다.");
-            }
-
-            const user = this.mapSupabaseUserToUser(data.user, credential);
-            user.provider = this.providerType;
-
-            console.log("=== Apple 로그인 성공 ===");
-            console.log("User:", user);
+            const hasUserRow = !!member;
+            const isCompleted = !!member?.is_completed;
+            const needSignUp = !hasUserRow;
 
             return {
-                user,
+                uuid,
+                user: member,
                 credential: {
                     identityToken: credential.identityToken,
                     authorizationCode: credential.authorizationCode,
@@ -81,6 +75,10 @@ export class AppleAuthService implements IAuthProvider {
                     email: credential.email,
                     fullName: credential.fullName,
                 },
+                hasUserRow,
+                isCompleted,
+                needSignUp,
+                needAdditionalInfo: !hasUserRow || !isCompleted,
             };
         } catch (error: any) {
             const authError = this.mapErrorToAuthError(error);
@@ -88,45 +86,31 @@ export class AppleAuthService implements IAuthProvider {
         }
     }
 
-    /**
-     * 로그아웃 실행
-     * 주의: 이 메서드는 provider별 로그아웃만 처리합니다.
-     * Zustand store 초기화는 authService.ts의 signOut 래퍼에서 공통으로 처리됩니다.
-     */
     async signOut(): Promise<void> {
         try {
-            // Apple Sign In은 시스템 레벨에서 관리되므로 별도의 로그아웃이 필요 없습니다.
-            // Supabase 세션만 로그아웃하면 됩니다.
             await supabase.auth.signOut();
+            console.log("Apple Supabase 로그아웃");
         } catch (error: any) {
+            console.error(error);
             const authError = this.mapErrorToAuthError(error);
             throw authError;
         }
     }
 
-    /**
-     * 현재 로그인된 사용자 정보 가져오기
-     */
     async getCurrentUser(): Promise<any | null> {
         const {
             data: { session },
         } = await supabase.auth.getSession();
-        return session?.user ? this.mapSupabaseUserToUser(session.user) : null;
+        if (!session?.user?.id) return null;
+        return await fetchMemberByUuid(session.user.id);
     }
 
-    /**
-     * Apple 로그인 버튼 컴포넌트 반환
-     */
     getSignInButton(
         onPress: () => void
     ): React.ComponentType<{ onPress: () => void }> | null {
-        if (Platform.OS !== "ios") {
-            return null;
-        }
+        if (Platform.OS !== "ios") return null;
 
-        const ButtonComponent: React.FC<{ onPress: () => void }> = (props: {
-            onPress: () => void;
-        }) => {
+        const ButtonComponent: React.FC<{ onPress: () => void }> = (props) => {
             return (
                 <AppleAuthentication.AppleAuthenticationButton
                     buttonType={
@@ -145,39 +129,6 @@ export class AppleAuthService implements IAuthProvider {
         return ButtonComponent;
     }
 
-    /**
-     * Supabase User를 User 타입으로 변환
-     */
-    private mapSupabaseUserToUser(
-        supabaseUser: any,
-        appleCredential?: AppleAuthentication.AppleAuthenticationCredential
-    ): any {
-        // Apple credential에서 이름 정보 가져오기
-        let displayName = null;
-        if (appleCredential?.fullName) {
-            const fullName = appleCredential.fullName;
-            if (fullName.givenName || fullName.familyName) {
-                displayName = [fullName.givenName, fullName.familyName]
-                    .filter(Boolean)
-                    .join(" ");
-            }
-        }
-
-        return {
-            uid: supabaseUser.id,
-            email: supabaseUser.email || appleCredential?.email || null,
-            displayName:
-                displayName ||
-                supabaseUser.user_metadata?.full_name ||
-                supabaseUser.user_metadata?.name ||
-                null,
-            photoURL: supabaseUser.user_metadata?.avatar_url || null,
-        };
-    }
-
-    /**
-     * 에러를 AuthError 타입으로 변환
-     */
     private mapErrorToAuthError(error: any): AuthError {
         let message = "로그인 중 오류가 발생했습니다.";
         let code = "UNKNOWN_ERROR";

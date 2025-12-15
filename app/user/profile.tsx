@@ -11,7 +11,7 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
-import { getAuthService } from "@/service/auth/authService";
+import { useAuth } from "@/context";
 import { useUserStore } from "@/store";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
@@ -67,7 +67,7 @@ const mockInterests = ["맛집탐방", "쇼핑", "러닝", "등산"];
 export default function ProfileScreen() {
     const router = useRouter();
     const { user } = useUserStore();
-
+    const { signOut } = useAuth();
     // Mock user data - in real app, this would come from user profile API
     const userProfile = {
         name: user?.nickname || "잘생긴타마마",
@@ -112,7 +112,7 @@ export default function ProfileScreen() {
 
     const handleLogout = async () => {
         try {
-            await getAuthService().signOut();
+            await signOut();
             // 로그아웃 후 로그인 페이지로 리다이렉트
             router.replace("/");
         } catch (error) {

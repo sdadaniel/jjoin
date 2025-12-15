@@ -2,10 +2,10 @@
  * 카카오 로그인 서비스 구현 (Supabase 연동)
  */
 
+import { fetchMemberByUuid } from "@/service/member";
 import { supabase } from "@/util/supabase";
 import { initializeKakaoSDK } from "@react-native-kakao/core";
 import { login, logout, me } from "@react-native-kakao/user";
-import { fetchMemberByUuid } from "../member";
 import { IAuthProvider } from "./AuthProviderInterface";
 import { AuthError, AuthProviderType, SignInResult } from "./types";
 
@@ -138,6 +138,7 @@ export class KakaoAuthService implements IAuthProvider {
             }
             // Supabase 로그아웃
             await supabase.auth.signOut();
+            console.log("Supabase 로그아웃");
         } catch (error: any) {
             const authError = this.mapErrorToAuthError(error);
             throw authError;
