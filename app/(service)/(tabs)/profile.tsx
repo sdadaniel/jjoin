@@ -1,4 +1,4 @@
-import { Avatar, BottomTabKey, Button, Spacer } from "@/components/ui";
+import { Avatar, Button, Spacer, Title } from "@/components/ui";
 import {
     BorderRadius,
     Colors,
@@ -7,8 +7,14 @@ import {
 } from "@/constants/designTokens";
 import { useAuth } from "@/context";
 import { useUserStore } from "@/store";
+import { formatBirthDate } from "@/util/date";
+import { formatInterests } from "@/util/interests";
+import { formatRegionCodes } from "@/util/regions";
+import { resolveSupabaseImageUrl } from "@/util/storage";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
+import { useEffect } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 type PostItem = {
@@ -62,41 +68,24 @@ export default function ProfileScreen() {
     const router = useRouter();
     const { user } = useUserStore();
     const { signOut } = useAuth();
-    // Mock user data - in real app, this would come from user profile API
-    const userProfile = {
-        name: user?.nickname || "잘생긴타마마",
-        birthDate: "1997년 1월",
-        location: "서울・종로구/서울・강서구",
-        bio: "잘생긴 타마마님 자기소개를 작성해주세요.",
-        interests: mockInterests,
-        avatarUrl: user?.photoURL || undefined,
-    };
+
+    useEffect(() => {
+        console.log({
+            user_file_url: user?.file_url,
+            user_photoURL: user?.photoURL,
+            resolvedUrl: resolveSupabaseImageUrl(
+                user?.file_url || user?.photoURL
+            ),
+        });
+
+        // 버킷이 public인지 확인
+        import("@/util/storage").then(({ checkBucketIsPublic }) => {
+            checkBucketIsPublic();
+        });
+    }, [user]);
 
     const handleEditProfile = () => {
-        // Navigate to edit profile page
-        console.log("Edit profile");
-    };
-
-    const handleMenuPress = () => {
-        // Handle menu icon press
-        console.log("Menu pressed");
-    };
-
-    const handleTabPress = (tab: BottomTabKey) => {
-        switch (tab) {
-            case "home":
-                router.replace("/home");
-                break;
-            case "join":
-                // Navigate to my joins
-                console.log("My joins");
-                break;
-            case "profile":
-                // Already on profile page
-                break;
-            default:
-                break;
-        }
+        router.push("/profile/edit");
     };
 
     const handlePostPress = (post: PostItem) => {
@@ -116,57 +105,65 @@ export default function ProfileScreen() {
 
     return (
         <View style={styles.screen}>
-            {/* Header */}
-            <View style={styles.header}>
-                <Text style={styles.headerTitle}>내 프로필</Text>
-                <Pressable onPress={handleMenuPress} hitSlop={8}>
-                    <Ionicons
-                        name="ellipsis-horizontal-outline"
-                        size={24}
-                        color={Colors.extra[700]}
-                    />
-                </Pressable>
-            </View>
+            {/* colors={[Colors.white, Colors.primary[100]]} */}
+            <LinearGradient
+                colors={[Colors.white, Colors.primary[100]]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 0, y: 1 }}
+                style={styles.headerGradient}
+            />
+            <Title text="내 프로필" />
 
-            <ScrollView
-                contentContainerStyle={styles.container}
-                showsVerticalScrollIndicator={false}
-            >
+            <View style={styles.topContainer}>
                 {/* Profile Section */}
                 <View style={styles.profileSection}>
                     <View style={styles.profileHeader}>
-                        <Avatar imageUri={userProfile.avatarUrl} size="large" />
+                        <Avatar
+                            imageUri={resolveSupabaseImageUrl(
+                                user?.file_url || user?.photoURL
+                            )}
+                            size="medium"
+                        />
                         <View style={styles.profileInfo}>
                             <Text style={styles.userName}>
-                                {userProfile.name}
+                                {user?.nickname || "잘생긴타마마"}
                             </Text>
                             <View style={styles.infoRow}>
                                 <Ionicons
                                     name="calendar-outline"
-                                    size={16}
-                                    color={Colors.extra[500]}
+                                    size={12}
+                                    color={Colors.extra[400]}
                                 />
                                 <Text style={styles.infoText}>
-                                    {userProfile.birthDate}
+                                    {formatBirthDate(user?.birth_date)}
                                 </Text>
                             </View>
                             <View style={styles.infoRow}>
                                 <Ionicons
                                     name="location-outline"
-                                    size={16}
-                                    color={Colors.extra[500]}
+                                    size={12}
+                                    color={Colors.extra[400]}
                                 />
-                                <Text style={styles.infoText}>
-                                    {userProfile.location}
+                                <Text
+                                    style={[
+                                        styles.infoText,
+                                        styles.infoTextDim,
+                                    ]}
+                                    numberOfLines={1}
+                                >
+                                    {formatRegionCodes(user?.region_codes)}
                                 </Text>
                             </View>
                         </View>
                     </View>
 
-                    <Text style={styles.bio}>{userProfile.bio}</Text>
+                    <Text style={styles.bio}>
+                        {user?.introduction ||
+                            "잘생긴 타마마님 자기소개를 작성해주세요."}
+                    </Text>
 
                     <View style={styles.interestsContainer}>
-                        {userProfile.interests.map((interest) => (
+                        {formatInterests(user?.interests).map((interest) => (
                             <View key={interest} style={styles.interestTag}>
                                 <Text style={styles.interestTagText}>
                                     {interest}
@@ -190,9 +187,12 @@ export default function ProfileScreen() {
                         onPress={handleLogout}
                     />
                 </View>
-
-                <Spacer size={Spacing.xl} />
-
+            </View>
+            <ScrollView
+                style={styles.postsScroll}
+                contentContainerStyle={styles.postsContainer}
+                showsVerticalScrollIndicator={false}
+            >
                 {/* My Posts Section */}
                 <View style={styles.postsSection}>
                     <Text style={styles.sectionTitle}>내가 쓴 글</Text>
@@ -264,6 +264,13 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: Colors.white,
     },
+    headerGradient: {
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top: 0,
+        height: 107,
+    },
     header: {
         flexDirection: "row",
         alignItems: "center",
@@ -271,14 +278,16 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.lg,
         paddingTop: Spacing.lg,
         paddingBottom: Spacing.md,
+        zIndex: 1,
     },
     headerTitle: {
         ...Typography.h3,
-        color: Colors.extra[700],
+        color: Colors.extra[400],
     },
-    container: {
+    topContainer: {
         padding: Spacing.lg,
-        paddingBottom: Spacing.xxxl * 2,
+        paddingBottom: Spacing.xl,
+        gap: Spacing.lg,
     },
     profileSection: {
         gap: Spacing.md,
@@ -287,6 +296,16 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         gap: Spacing.md,
         alignItems: "flex-start",
+    },
+    avatarWrapper: {
+        width: 68,
+        height: 68,
+        borderRadius: 34,
+        borderWidth: 1.3,
+        borderColor: Colors.primary[300],
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: Colors.white,
     },
     profileInfo: {
         flex: 1,
@@ -302,12 +321,15 @@ const styles = StyleSheet.create({
         gap: 4,
     },
     infoText: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[500],
+        ...Typography.caption,
+        color: Colors.extra[400],
+    },
+    infoTextDim: {
+        color: Colors.extra[400],
     },
     bio: {
         ...Typography.bodyMedium,
-        color: Colors.extra[500],
+        color: Colors.extra[600],
         marginTop: Spacing.xs,
     },
     interestsContainer: {
@@ -319,19 +341,26 @@ const styles = StyleSheet.create({
     interestTag: {
         backgroundColor: Colors.primary[100],
         borderRadius: BorderRadius.sm,
-        paddingHorizontal: 12,
-        paddingVertical: 6,
+        paddingHorizontal: Spacing.sm,
+        paddingVertical: 4,
     },
     interestTagText: {
-        ...Typography.bodyMedium,
+        ...Typography.caption,
         color: Colors.primary[300],
     },
     postsSection: {
         gap: Spacing.md,
     },
+    postsScroll: {
+        flex: 1,
+    },
+    postsContainer: {
+        paddingHorizontal: Spacing.lg,
+        paddingBottom: Spacing.xxxl * 2,
+    },
     sectionTitle: {
-        ...Typography.h3,
-        color: Colors.extra[700],
+        ...Typography.subtitleLarge,
+        color: Colors.extra[600],
     },
     postsList: {
         backgroundColor: Colors.white,
