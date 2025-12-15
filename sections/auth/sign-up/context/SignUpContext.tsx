@@ -6,6 +6,7 @@ import { SelectedRegion } from "@/constants/regions";
 import { User } from "@/service/member/type";
 import { useUserStore } from "@/store";
 import { formatDate } from "@/util/date";
+import { STORAGE_BUCKET_PROFILE_IMAGE } from "@/util/storage";
 import { supabase } from "@/util/supabase";
 import { useRouter } from "expo-router";
 import { createContext, useContext, useEffect, useState } from "react";
@@ -16,6 +17,24 @@ import {
     MeetingFrequency,
 } from "../SignUpStep2";
 import { formatRegions, getRegionCodes } from "../utils";
+
+const inferMimeType = (uri: string) => {
+    const ext = uri.split(".").pop()?.toLowerCase();
+    switch (ext) {
+        case "jpg":
+        case "jpeg":
+            return "image/jpeg";
+        case "png":
+            return "image/png";
+        case "heic":
+        case "heif":
+            return "image/heic";
+        case "webp":
+            return "image/webp";
+        default:
+            return "application/octet-stream";
+    }
+};
 
 interface SignUpContextValue {
     // 단계 관리
@@ -193,14 +212,24 @@ export function SignUpProvider({ children }: { children: React.ReactNode }) {
                 ext || "jpg"
             }`;
 
-            //profileImage 이미지를 supabase storage에 업로드
+            // profileImage를 파일로 읽어 Supabase Storage에 업로드
+            const fetchRes = await fetch(profileImage);
+            const contentType =
+                fetchRes.headers.get("content-type") ||
+                inferMimeType(profileImage);
+            const arrayBuffer = await fetchRes.arrayBuffer();
+
             const { data: uploadData, error: uploadError } =
                 await supabase.storage
-                    .from("profile-image")
-                    .upload(fileName, profileImage);
+                    .from(STORAGE_BUCKET_PROFILE_IMAGE)
+                    .upload(fileName, arrayBuffer, {
+                        contentType,
+                    });
             if (uploadError) {
                 throw uploadError;
             }
+
+            console.log({ uploadData });
             const file_url = uploadData.path;
 
             const insertData = {
