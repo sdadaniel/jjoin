@@ -54,12 +54,12 @@ const SignUpScreenContent = () => {
 
     return (
         <View style={styles.container}>
+            <Header title={title} onBackPress={onBackPress} />
             <ScrollView
                 contentContainerStyle={styles.scrollContent}
                 keyboardShouldPersistTaps="handled"
             >
                 {/* 헤더 */}
-                <Header title={title} onBackPress={onBackPress} />
 
                 {/* 진행 상태 표시 */}
                 <View style={styles.progressContainer}>

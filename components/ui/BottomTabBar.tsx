@@ -75,8 +75,10 @@ const styles = StyleSheet.create({
         justifyContent: "space-around",
         borderTopWidth: 1,
         borderTopColor: Colors.extra[200],
-        backgroundColor: Colors.white,
+        // backgroundColor: Colors.white,
+        backgroundColor: "blue",
         paddingTop: Spacing.md,
+        height: 72,
         paddingHorizontal: Spacing.xl,
     },
     tab: {
