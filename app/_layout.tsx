@@ -1,43 +1,45 @@
-import {
-    DarkTheme,
-    DefaultTheme,
-    ThemeProvider,
-} from "@react-navigation/native";
+import { AuthProvider } from "@/context";
+import { defaultConfig } from "@tamagui/config/v4";
+import { TamaguiProvider, createTamagui } from "@tamagui/core";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { KeyboardAvoidingView, Platform } from "react-native";
 import "react-native-reanimated";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
-import { useColorScheme } from "@/hooks/use-color-scheme";
-import { useAuthGuard } from "@/hooks/useAuthGuard";
+// Tamagui 설정
+const config = createTamagui(defaultConfig);
+
+type Conf = typeof config;
+
+// make imports typed
+declare module "@tamagui/core" {
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+    interface TamaguiCustomConfig extends Conf {}
+}
 
 export default function RootLayout() {
-    const colorScheme = useColorScheme();
-    useAuthGuard();
-
     return (
-        <SafeAreaProvider>
-            <ThemeProvider
-                value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-            >
-                <SafeAreaView style={{ flex: 1 }}>
-                    <Stack>
-                        <Stack.Screen
-                            name="index"
-                            options={{ headerShown: false }}
-                        />
-                        <Stack.Screen
-                            name="auth/login"
-                            options={{ headerShown: false }}
-                        />
-                        <Stack.Screen
-                            name="modal"
-                            options={{ presentation: "modal", title: "Modal" }}
-                        />
-                    </Stack>
-                    <StatusBar style="auto" />
-                </SafeAreaView>
-            </ThemeProvider>
-        </SafeAreaProvider>
+        <TamaguiProvider config={config}>
+            <AuthProvider>
+                <SafeAreaProvider>
+                    <SafeAreaView style={{ flex: 1 }}>
+                        <KeyboardAvoidingView
+                            style={{ flex: 1 }}
+                            behavior={
+                                Platform.OS === "ios" ? "padding" : "height"
+                            }
+                        >
+                            <Stack screenOptions={{ headerShown: false }}>
+                                <Stack.Screen name="(service)" />
+                                <Stack.Screen name="auth/sign-in" />
+                                <Stack.Screen name="auth/sign-up" />
+                            </Stack>
+                            <StatusBar style="auto" />
+                        </KeyboardAvoidingView>
+                    </SafeAreaView>
+                </SafeAreaProvider>
+            </AuthProvider>
+        </TamaguiProvider>
     );
 }
