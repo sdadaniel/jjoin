@@ -1,6 +1,4 @@
 import {
-    BottomTabBar,
-    BottomTabKey,
     CategoryIcon,
     Chip,
     Button as JJButton,
@@ -163,30 +161,12 @@ export default function HomeScreen() {
         Alert.alert("쪼인 보기", `${item.title} 상세는 곧 연결됩니다.`);
     };
 
-    const handleTabPress = (tab: BottomTabKey) => {
-        switch (tab) {
-            case "explore":
-                router.replace("/");
-                break;
-            case "join":
-                setToastMessage("내 쪼인은 곧 연결됩니다.");
-                setToastVisible(true);
-                break;
-            case "profile":
-                router.push("/user/profile");
-                break;
-            default:
-                break;
-        }
-    };
-
     return (
         <View style={styles.screen}>
             <ScrollView
                 contentContainerStyle={styles.container}
                 showsVerticalScrollIndicator={false}
             >
-                <Text>{JSON.stringify(user)}</Text>
                 <View style={styles.heroCard}>
                     <Text style={styles.heroTitle}>
                         요즘 뭐가 핫한지 모르겠어?{"\n"}쪼인에서 확인해봐!
@@ -297,8 +277,6 @@ export default function HomeScreen() {
 
                 <Spacer size={Spacing.xxxl} />
             </ScrollView>
-
-            <BottomTabBar activeTab="explore" onTabPress={handleTabPress} />
 
             <Toast
                 message={toastMessage}
