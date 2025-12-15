@@ -27,6 +27,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { user, setUser } = useUserStore();
     const [loading, setLoading] = useState(true);
+    const authService = getAuthService();
 
     const setMemberUser = useCallback(
         (nextUser: User | null) => {
@@ -50,40 +51,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return member;
     }, [setMemberUser]);
 
-    useEffect(() => {
-        let mounted = true;
-
-        (async () => {
-            try {
-                await refreshUser();
-            } finally {
-                if (mounted) setLoading(false);
-            }
-        })();
-
-        const {
-            data: { subscription },
-        } = supabase.auth.onAuthStateChange(async (_event, session) => {
-            if (!mounted) return;
-
-            if (!session?.user?.id) {
-                setMemberUser(null);
-                return;
-            }
-
-            const member = await fetchMemberByUuid(session.user.id);
-            setMemberUser(member);
-        });
-
-        return () => {
-            mounted = false;
-            subscription.unsubscribe();
-        };
-    }, [refreshUser, setMemberUser]);
-
     const signIn = useCallback(
         async (providerType: AuthProviderType) => {
-            const authService = getAuthService();
             const result = await authService.signIn(providerType);
 
             // 기존 유저면 provider에서 store를 갱신
@@ -93,14 +62,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
             return result;
         },
-        [setMemberUser]
+        [setMemberUser, authService]
     );
 
     const signOut = useCallback(async () => {
-        const authService = getAuthService();
         await authService.signOut();
         setMemberUser(null);
-    }, [setMemberUser]);
+    }, [authService, setMemberUser]);
+
+    useEffect(() => {
+        const {
+            data: { subscription },
+        } = supabase.auth.onAuthStateChange(async (_event, session) => {
+            if (!session?.user?.id) {
+                // 세션이 없으면 명시적으로 로그아웃 처리
+                await signOut();
+                setMemberUser(null);
+                return;
+            }
+
+            const member = await fetchMemberByUuid(session.user.id);
+            setMemberUser(member);
+        });
+
+        return () => {
+            subscription.unsubscribe();
+        };
+    }, [refreshUser, setMemberUser, signOut, authService]);
 
     const value = useMemo<AuthContextValue>(
         () => ({

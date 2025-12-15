@@ -6,8 +6,9 @@
 import { useUserStore } from "@/store";
 import { supabase } from "@/util/supabase";
 import { fetchMemberByUuid } from "../member";
+import { User } from "../member/type";
 import { IAuthProvider } from "./AuthProviderInterface";
-import { AuthProviderType, User } from "./types";
+import { AuthProviderType } from "./types";
 
 export class AuthServiceManager {
     private providers: Map<AuthProviderType, IAuthProvider> = new Map();
@@ -87,31 +88,6 @@ export class AuthServiceManager {
         // 1. Zustand store에서 먼저 확인
         const { user } = useUserStore.getState();
         return user;
-    }
-
-    /**
-     * 인증 상태 변경 리스너 등록
-     * @param callback 인증 상태 변경 시 호출될 콜백
-     * @returns unsubscribe 함수
-     */
-    onAuthStateChanged(callback: (user: User | null) => void): () => void {
-        const {
-            data: { subscription },
-        } = supabase.auth.onAuthStateChange(async (_event, session) => {
-            if (session?.user) {
-                const user = await fetchMemberByUuid(session.user.id);
-                callback(user);
-            } else {
-                callback(null);
-            }
-        });
-
-        const unsubscribe = () => {
-            subscription.unsubscribe();
-        };
-
-        this.authStateListeners.push(unsubscribe);
-        return unsubscribe;
     }
 
     /**
