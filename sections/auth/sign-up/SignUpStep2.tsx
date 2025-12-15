@@ -2,7 +2,6 @@
  * 회원가입 2단계 컴포넌트 - 모임 유형 선택
  */
 
-import { ProgressIndicator } from "@/components/ui";
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import React from "react";
@@ -11,26 +10,13 @@ import {
     MEETING_ATMOSPHERE_OPTIONS,
     MEETING_FORM_OPTIONS,
     MEETING_FREQUENCY_OPTIONS,
-    STEP2_INSTRUCTION,
     STEP2_SECTION_TITLES,
 } from "./const";
+import { useSignUp } from "./context/SignUpContext";
 
 export type MeetingForm = "online" | "offline" | null;
 export type MeetingFrequency = "regular" | "one-time" | null;
 export type MeetingAtmosphere = "professional" | "casual" | null;
-
-export interface SignUpStep2Props {
-    // 상태 값들
-    meetingForm: MeetingForm;
-    meetingFrequency: MeetingFrequency;
-    meetingAtmosphere: MeetingAtmosphere;
-    loading: boolean;
-
-    // 상태 변경 핸들러들
-    onMeetingFormChange: (value: MeetingForm) => void;
-    onMeetingFrequencyChange: (value: MeetingFrequency) => void;
-    onMeetingAtmosphereChange: (value: MeetingAtmosphere) => void;
-}
 
 interface OptionButtonProps {
     icon: React.ComponentProps<typeof MaterialIcons>["name"];
@@ -61,31 +47,17 @@ function OptionButton({ icon, label, selected, onPress }: OptionButtonProps) {
     );
 }
 
-export function SignUpStep2({
-    meetingForm,
-    meetingFrequency,
-    meetingAtmosphere,
-    loading,
-    onMeetingFormChange,
-    onMeetingFrequencyChange,
-    onMeetingAtmosphereChange,
-}: SignUpStep2Props) {
+export function SignUpStep2() {
+    const {
+        meetingForm,
+        setMeetingForm,
+        meetingFrequency,
+        setMeetingFrequency,
+        meetingAtmosphere,
+        setMeetingAtmosphere,
+    } = useSignUp();
     return (
         <>
-            {/* 진행 상태 표시 */}
-            <ProgressIndicator totalSteps={3} currentStep={2} />
-
-            {/* 안내 문구 */}
-            <View style={styles.instructionContainer}>
-                <Text style={styles.instructionText}>
-                    {STEP2_INSTRUCTION.text}{" "}
-                    <Text style={styles.instructionHighlight}>
-                        {STEP2_INSTRUCTION.highlight}
-                    </Text>
-                    {STEP2_INSTRUCTION.suffix}
-                </Text>
-            </View>
-
             {/* 모임 형태 섹션 */}
             <View style={styles.section}>
                 <Text style={styles.sectionTitle}>
@@ -99,7 +71,7 @@ export function SignUpStep2({
                             label={option.label}
                             selected={meetingForm === option.value}
                             onPress={() =>
-                                onMeetingFormChange(
+                                setMeetingForm(
                                     meetingForm === option.value
                                         ? null
                                         : option.value
@@ -123,7 +95,7 @@ export function SignUpStep2({
                             label={option.label}
                             selected={meetingFrequency === option.value}
                             onPress={() =>
-                                onMeetingFrequencyChange(
+                                setMeetingFrequency(
                                     meetingFrequency === option.value
                                         ? null
                                         : option.value
@@ -147,7 +119,7 @@ export function SignUpStep2({
                             label={option.label}
                             selected={meetingAtmosphere === option.value}
                             onPress={() =>
-                                onMeetingAtmosphereChange(
+                                setMeetingAtmosphere(
                                     meetingAtmosphere === option.value
                                         ? null
                                         : option.value
@@ -162,19 +134,6 @@ export function SignUpStep2({
 }
 
 const styles = StyleSheet.create({
-    instructionContainer: {
-        marginBottom: 40,
-    },
-    instructionText: {
-        ...Typography.h2,
-        color: Colors.extra[700],
-        lineHeight: 28,
-    },
-    instructionHighlight: {
-        ...Typography.h2,
-        color: Colors.primary[300],
-        lineHeight: 28,
-    },
     section: {
         marginBottom: 32,
     },

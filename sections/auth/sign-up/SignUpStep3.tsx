@@ -2,7 +2,7 @@
  * 회원가입 3단계 컴포넌트 - 관심분야 선택
  */
 
-import { Chip, ProgressIndicator } from "@/components/ui";
+import { Chip } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import { StyleSheet, Text, View } from "react-native";
 import {
@@ -10,30 +10,20 @@ import {
     INTEREST_TAGS,
     InterestCategory,
     InterestTag,
-    STEP3_INSTRUCTION,
 } from "./const";
+import { useSignUp } from "./context/SignUpContext";
 
-export interface SignUpStep3Props {
-    // 상태 값들
-    selectedInterests: string[]; // 선택된 관심분야 ID 배열
-    loading: boolean;
-
-    // 상태 변경 핸들러들
-    onInterestsChange: (interests: string[]) => void;
-}
-
-export function SignUpStep3({
-    selectedInterests,
-    loading,
-    onInterestsChange,
-}: SignUpStep3Props) {
+export function SignUpStep3() {
+    const { selectedInterests, setSelectedInterests } = useSignUp();
     const handleTagPress = (tagId: string) => {
         if (selectedInterests.includes(tagId)) {
             // 이미 선택된 태그면 제거
-            onInterestsChange(selectedInterests.filter((id) => id !== tagId));
+            setSelectedInterests(
+                selectedInterests.filter((id) => id !== tagId)
+            );
         } else {
             // 선택되지 않은 태그면 추가
-            onInterestsChange([...selectedInterests, tagId]);
+            setSelectedInterests([...selectedInterests, tagId]);
         }
     };
 
@@ -48,20 +38,6 @@ export function SignUpStep3({
 
     return (
         <>
-            {/* 진행 상태 표시 */}
-            <ProgressIndicator totalSteps={3} currentStep={3} />
-
-            {/* 안내 문구 */}
-            <View style={styles.instructionContainer}>
-                <Text style={styles.instructionText}>
-                    {STEP3_INSTRUCTION.text}{" "}
-                    <Text style={styles.instructionHighlight}>
-                        {STEP3_INSTRUCTION.highlight}
-                    </Text>
-                    {STEP3_INSTRUCTION.suffix}
-                </Text>
-            </View>
-
             {/* 관심분야 카테고리별 섹션 */}
             {Object.entries(tagsByCategory).map(([category, tags]) => (
                 <View key={category} style={styles.categorySection}>
@@ -92,19 +68,6 @@ export function SignUpStep3({
 }
 
 const styles = StyleSheet.create({
-    instructionContainer: {
-        marginBottom: 32,
-    },
-    instructionText: {
-        ...Typography.h2,
-        color: Colors.extra[700],
-        lineHeight: 28,
-    },
-    instructionHighlight: {
-        ...Typography.h2,
-        color: Colors.primary[300],
-        lineHeight: 28,
-    },
     categorySection: {
         marginBottom: 24,
     },

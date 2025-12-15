@@ -6,12 +6,11 @@ import {
     Avatar,
     Chip,
     Input,
-    ProgressIndicator,
     RegionSelectModal,
     RegionTag,
 } from "@/components/ui";
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
-import { SelectedRegion } from "@/constants/regions";
+import { formatDate } from "@/util/date";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import {
@@ -26,77 +25,41 @@ import {
     DATE_PICKER_CONFIG,
     DATE_PICKER_TEXTS,
     GENDER_OPTIONS,
-    STEP1_INSTRUCTION,
     STEP1_LABELS,
     STEP1_PLACEHOLDERS,
 } from "./const";
+import { useSignUp } from "./context/SignUpContext";
 
-export interface SignUpStep1Props {
-    // 상태 값들
-    nickname: string;
-    gender: "male" | "female" | null;
-    birthDate: string;
-    selectedRegions: SelectedRegion[];
-    profileImage: string | null;
-    showRegionModal: boolean;
-    showDatePicker: boolean;
-    selectedDate: Date;
-    loading: boolean;
-
-    // 상태 변경 핸들러들
-    onNicknameChange: (value: string) => void;
-    onGenderChange: (value: "male" | "female") => void;
-    onBirthDateChange: (value: string) => void;
-    onSelectedRegionsChange: (regions: SelectedRegion[]) => void;
-    onProfileImageChange: (value: string | null) => void;
-    onShowRegionModalChange: (value: boolean) => void;
-    onShowDatePickerChange: (value: boolean) => void;
-    onSelectedDateChange: (date: Date) => void;
-
-    // 유틸 함수들
-    formatDate: (date: Date) => string;
-    formatRegions: (regions: SelectedRegion[]) => string;
-    handleDateChange: (event: any, date?: Date) => void;
-    handleRegionApply: (regions: SelectedRegion[]) => void;
-}
-
-export function SignUpStep1({
-    nickname,
-    gender,
-    birthDate,
-    selectedRegions,
-    profileImage,
-    showRegionModal,
-    showDatePicker,
-    selectedDate,
-    loading,
-    onNicknameChange,
-    onGenderChange,
-    onBirthDateChange,
-    onSelectedRegionsChange,
-    onProfileImageChange,
-    onShowRegionModalChange,
-    onShowDatePickerChange,
-    onSelectedDateChange,
-    formatDate,
-    formatRegions,
-    handleDateChange,
-    handleRegionApply,
-}: SignUpStep1Props) {
+export function SignUpStep1() {
+    const {
+        nickname,
+        setNickname,
+        gender,
+        setGender,
+        birthDate,
+        setBirthDate,
+        selectedRegions,
+        setSelectedRegions,
+        profileImage,
+        showRegionModal,
+        setShowRegionModal,
+        showDatePicker,
+        setShowDatePicker,
+        selectedDate,
+        loading,
+        handleDateChange,
+        handleRegionApply,
+    } = useSignUp();
     const openDatePicker = () => {
-        onShowDatePickerChange(true);
+        setShowDatePicker(true);
     };
+
+    function onShowDatePickerChange(arg0: boolean): void {
+        throw new Error("Function not implemented.");
+    }
 
     return (
         <>
-            {/* 진행 상태 표시 */}
-            <ProgressIndicator totalSteps={3} currentStep={1} />
-
-            {/* 안내 문구 */}
-            <View style={styles.instructionContainer}>
-                <Text style={styles.instructionText}>{STEP1_INSTRUCTION}</Text>
-            </View>
-
             {/* 프로필 사진 섹션 */}
             <View style={styles.avatarSection}>
                 <View style={styles.avatarWrapper}>
@@ -126,7 +89,7 @@ export function SignUpStep1({
                     <Input
                         placeholder={STEP1_PLACEHOLDERS.nickname}
                         value={nickname}
-                        onChangeText={onNicknameChange}
+                        onChangeText={setNickname}
                         state={nickname ? "typed" : "placeholder"}
                         editable={!loading}
                     />
@@ -150,7 +113,7 @@ export function SignUpStep1({
                                     selected={gender === option.value}
                                     variant="single"
                                     style="fill"
-                                    onPress={() => onGenderChange(option.value)}
+                                    onPress={() => setGender(option.value)}
                                 />
                             ))}
                         </View>
@@ -175,7 +138,7 @@ export function SignUpStep1({
                                 <Input
                                     placeholder={STEP1_PLACEHOLDERS.birthDate}
                                     value={birthDate}
-                                    onChangeText={onBirthDateChange}
+                                    onChangeText={setBirthDate}
                                     state={birthDate ? "typed" : "placeholder"}
                                     editable={false}
                                 />
@@ -193,15 +156,11 @@ export function SignUpStep1({
                                 visible={showDatePicker}
                                 transparent={true}
                                 animationType="slide"
-                                onRequestClose={() =>
-                                    onShowDatePickerChange(false)
-                                }
+                                onRequestClose={() => setShowDatePicker(false)}
                             >
                                 <Pressable
                                     style={styles.modalOverlay}
-                                    onPress={() =>
-                                        onShowDatePickerChange(false)
-                                    }
+                                    onPress={() => setShowDatePicker(false)}
                                 >
                                     <Pressable
                                         style={styles.modalContent}
@@ -226,12 +185,10 @@ export function SignUpStep1({
                                             </Text>
                                             <Pressable
                                                 onPress={() => {
-                                                    onBirthDateChange(
+                                                    setBirthDate(
                                                         formatDate(selectedDate)
                                                     );
-                                                    onShowDatePickerChange(
-                                                        false
-                                                    );
+                                                    setShowDatePicker(false);
                                                 }}
                                             >
                                                 <Text
@@ -281,7 +238,7 @@ export function SignUpStep1({
                     </View>
                     <Pressable
                         style={styles.regionInputContainer}
-                        onPress={() => onShowRegionModalChange(true)}
+                        onPress={() => setShowRegionModal(true)}
                     >
                         <View
                             style={styles.inputWrapperInner}
@@ -316,7 +273,7 @@ export function SignUpStep1({
                                             selectedRegions.filter(
                                                 (_, i) => i !== index
                                             );
-                                        onSelectedRegionsChange(newRegions);
+                                        setSelectedRegions(newRegions);
                                     }}
                                 />
                             ))}
@@ -329,7 +286,7 @@ export function SignUpStep1({
             <RegionSelectModal
                 visible={showRegionModal}
                 selectedRegions={selectedRegions}
-                onClose={() => onShowRegionModalChange(false)}
+                onClose={() => setShowRegionModal(false)}
                 onApply={handleRegionApply}
             />
         </>
@@ -337,13 +294,6 @@ export function SignUpStep1({
 }
 
 const styles = StyleSheet.create({
-    instructionContainer: {
-        marginBottom: 56,
-    },
-    instructionText: {
-        ...Typography.h2,
-        color: Colors.extra[700],
-    },
     avatarSection: {
         alignItems: "center",
         marginBottom: 32,
