@@ -11,11 +11,19 @@ export enum AuthProviderType {
 }
 
 export interface User {
-    uid: string;
-    email: string | null;
-    displayName: string | null;
-    photoURL: string | null;
-    provider: AuthProviderType;
+    id: number;
+    uuid: string;
+    nickname: string;
+    gender: "male" | "female";
+    birth_date: string;
+    introduction: string | null;
+    region_codes: string[];
+    interests: string[];
+    file_url: string;
+    created_at: string;
+    meeting_atmosphere: string;
+    meeting_form: string;
+    meeting_frequency: string;
     [key: string]: any;
 }
 
@@ -25,6 +33,7 @@ export interface AuthError {
 }
 
 export interface SignInResult {
+    uuid: string;
     user: User | null;
     credential?: any;
     hasUserRow?: boolean;

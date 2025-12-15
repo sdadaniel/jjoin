@@ -3,6 +3,7 @@
  */
 
 import { SelectedRegion } from "@/constants/regions";
+import { User } from "@/service/auth/types";
 import { useUserStore } from "@/store";
 import { formatDate } from "@/util/date";
 import { supabase } from "@/util/supabase";
@@ -61,14 +62,14 @@ interface SignUpContextValue {
     handleDateChange: (event: any, date?: Date) => void;
     handleRegionApply: (regions: SelectedRegion[]) => void;
     isFormValid: boolean;
-    handleSubmit: () => Promise<void>;
+    handleSubmit: ({ uuid }: { uuid: string }) => Promise<void>;
 }
 
 const SignUpContext = createContext<SignUpContextValue | undefined>(undefined);
 
 export function SignUpProvider({ children }: { children: React.ReactNode }) {
     const router = useRouter();
-    const { user } = useUserStore();
+    const { setUser } = useUserStore();
 
     // 단계 관리
     const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
@@ -168,19 +169,42 @@ export function SignUpProvider({ children }: { children: React.ReactNode }) {
     };
 
     // 최종 제출
-    const handleSubmit = async () => {
-        if (!user?.uid) {
-            Alert.alert("오류", "사용자 정보를 찾을 수 없습니다.");
-            return;
-        }
-
+    const handleSubmit = async ({ uuid }: { uuid: string }) => {
         setLoading(true);
         try {
             // 선택된 지역의 code 배열 추출
             const regionCodes = getRegionCodes(selectedRegions);
 
+            if (!profileImage) {
+                Alert.alert("오류", "프로필 이미지를 선택해주세요.");
+                return;
+            }
+            console.log({ profileImage });
+
+            // 파일 경로에서 파일명 추출
+            const originalFileName =
+                profileImage.split("/").pop() || "image.jpg";
+            // 파일명에서 확장자 분리
+            const [nameWithoutExt, ext] = originalFileName.split(".");
+            // 날짜 기반 랜덤 문자열 생성 (타임스탬프 + 랜덤 숫자)
+            const timestamp = Date.now();
+            const randomNum = Math.floor(Math.random() * 10000);
+            const fileName = `${nameWithoutExt}_${timestamp}_${randomNum}.${
+                ext || "jpg"
+            }`;
+
+            //profileImage 이미지를 supabase storage에 업로드
+            const { data: uploadData, error: uploadError } =
+                await supabase.storage
+                    .from("profile-image")
+                    .upload(fileName, profileImage);
+            if (uploadError) {
+                throw uploadError;
+            }
+            const file_url = uploadData.path;
+
             const insertData = {
-                user_id: user.uid,
+                uuid,
                 nickname: nickname.trim(),
                 gender: gender,
                 birth_date: birthDate.trim(),
@@ -189,8 +213,7 @@ export function SignUpProvider({ children }: { children: React.ReactNode }) {
                 meeting_frequency: meetingFrequency,
                 meeting_atmosphere: meetingAtmosphere,
                 interests: selectedInterests,
-                file_url:
-                    "https://yt3.ggpht.com/ytc/AIdro_nKpBrT7zzqTfdlfUHzw60wMU5KqV-kBmiFjU9dvMI8ePo=s88-c-k-c0x00ffffff-no-rj",
+                file_url: file_url,
             };
 
             // member 테이블에 데이터 삽입
@@ -203,6 +226,29 @@ export function SignUpProvider({ children }: { children: React.ReactNode }) {
             if (error) {
                 throw error;
             }
+            console.log({ data });
+
+            // member 데이터를 User 타입으로 변환
+            // data가 이미 member 테이블 구조이므로 그대로 사용
+            const user: User = {
+                id: data.id,
+                uuid: data.uuid,
+                nickname: data.nickname,
+                gender: data.gender,
+                birth_date: data.birth_date,
+                introduction:
+                    data.introduction === "NULL" ? null : data.introduction,
+                region_codes: data.region_codes || [],
+                interests: data.interests || [],
+                file_url: data.file_url,
+                created_at: data.created_at,
+                meeting_atmosphere: data.meeting_atmosphere,
+                meeting_form: data.meeting_form,
+                meeting_frequency: data.meeting_frequency,
+            };
+
+            // userStore에 User 객체 저장
+            setUser(user);
 
             // 회원가입 완료 후 메인 페이지로 이동
             router.replace("/");

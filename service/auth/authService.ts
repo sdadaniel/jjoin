@@ -38,12 +38,8 @@ export function getAuthService(): AuthServiceManager {
         // Zustand store와 자동 연동
         // 인증 상태 변경 시 자동으로 store 업데이트
         authServiceInstance.onAuthStateChanged((user) => {
-            // const { setUser, setInitializing, isInitializing } =
-            //     useUserStore.getState();
-            // setUser(user);
-            // if (isInitializing) {
-            //     setInitializing(false);
-            // }
+            const { setUser } = useUserStore.getState();
+            setUser(user);
         });
 
         // signIn 메서드를 래핑하여 로그인 후 store 업데이트
@@ -69,13 +65,9 @@ export function getAuthService(): AuthServiceManager {
 
             // 로그아웃 후 Zustand store 초기화 (모든 provider 공통)
             // 개별 provider의 signOut은 provider별 로그아웃만 처리하고, store 초기화는 여기서 처리
-            const { setUser, setInitializing, isInitializing } =
-                useUserStore.getState();
+            const { setUser } = useUserStore.getState();
             setUser(null);
 
-            if (isInitializing) {
-                setInitializing(false);
-            }
             console.log("로그아웃 완료, store 업데이트됨");
         };
     }

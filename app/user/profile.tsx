@@ -70,7 +70,7 @@ export default function ProfileScreen() {
 
     // Mock user data - in real app, this would come from user profile API
     const userProfile = {
-        name: user?.displayName || "잘생긴타마마",
+        name: user?.nickname || "잘생긴타마마",
         birthDate: "1997년 1월",
         location: "서울・종로구/서울・강서구",
         bio: "잘생긴 타마마님 자기소개를 작성해주세요.",
@@ -113,7 +113,8 @@ export default function ProfileScreen() {
     const handleLogout = async () => {
         try {
             await getAuthService().signOut();
-            // useAuthGuard will automatically redirect to /auth/login
+            // 로그아웃 후 로그인 페이지로 리다이렉트
+            router.replace("/");
         } catch (error) {
             console.error("로그아웃 실패:", error);
         }
@@ -137,6 +138,7 @@ export default function ProfileScreen() {
                 contentContainerStyle={styles.container}
                 showsVerticalScrollIndicator={false}
             >
+                <Text>{JSON.stringify(user)}</Text>
                 {/* Profile Section */}
                 <View style={styles.profileSection}>
                     <View style={styles.profileHeader}>

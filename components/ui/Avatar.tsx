@@ -6,7 +6,13 @@
 import { Colors } from "@/constants/designTokens";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { LinearGradient } from "expo-linear-gradient";
-import { Image, ImageSourcePropType, StyleSheet, View } from "react-native";
+import {
+    Image,
+    ImageSourcePropType,
+    Pressable,
+    StyleSheet,
+    View,
+} from "react-native";
 
 export type AvatarSize = "small" | "medium" | "large";
 
@@ -112,8 +118,17 @@ export function Avatar({
     const iconContainerSize = sizeStyle.iconContainer || 28;
     const iconSize = sizeStyle.icon || 24;
 
+    const handlePress = () => {
+        if (hasImage && onEditPress) {
+            onEditPress();
+        } else if (!hasImage && onAddPress) {
+            onAddPress();
+        }
+    };
+
     return (
-        <View
+        <Pressable
+            onPress={handlePress}
             style={[
                 styles.container,
                 { width: containerSize, height: containerSize },
@@ -185,7 +200,7 @@ export function Avatar({
                     )}
                 </>
             )}
-        </View>
+        </Pressable>
     );
 }
 

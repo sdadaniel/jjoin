@@ -13,7 +13,9 @@ import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { formatDate } from "@/util/date";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import * as ImagePicker from "expo-image-picker";
 import {
+    Alert,
     Modal,
     Platform,
     Pressable,
@@ -41,6 +43,7 @@ export function SignUpStep1() {
         selectedRegions,
         setSelectedRegions,
         profileImage,
+        setProfileImage,
         showRegionModal,
         setShowRegionModal,
         showDatePicker,
@@ -50,8 +53,34 @@ export function SignUpStep1() {
         handleDateChange,
         handleRegionApply,
     } = useSignUp();
+
     const openDatePicker = () => {
         setShowDatePicker(true);
+    };
+
+    const pickImage = async () => {
+        console.log("pickImage");
+        // 미디어 라이브러리 권한 요청
+        const permissionResult =
+            await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+        if (!permissionResult.granted) {
+            Alert.alert("권한 필요", "갤러리에 접근하려면 권한이 필요합니다.");
+            return;
+        }
+
+        // 이미지 선택
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ["images"],
+            allowsEditing: true,
+            aspect: [1, 1], // 정사각형 비율
+            quality: 0.8,
+        });
+        console.log({ result });
+
+        if (!result.canceled && result.assets[0]) {
+            setProfileImage(result.assets[0].uri);
+        }
     };
 
     function onShowDatePickerChange(arg0: boolean): void {
@@ -66,12 +95,8 @@ export function SignUpStep1() {
                     <Avatar
                         imageUri={profileImage || undefined}
                         size="large"
-                        onAddPress={() => {
-                            console.log("사진 추가");
-                        }}
-                        onEditPress={() => {
-                            console.log("사진 편집");
-                        }}
+                        onAddPress={pickImage}
+                        onEditPress={pickImage}
                     />
                 </View>
             </View>

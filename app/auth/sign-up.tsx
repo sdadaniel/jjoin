@@ -9,12 +9,16 @@ import { InstructionInfo } from "@/sections/auth/sign-up/InstructionInfo";
 import { SignUpStep1 } from "@/sections/auth/sign-up/SignUpStep1";
 import { SignUpStep2 } from "@/sections/auth/sign-up/SignUpStep2";
 import { SignUpStep3 } from "@/sections/auth/sign-up/SignUpStep3";
+import { useRoute } from "@react-navigation/native";
 import { useRouter } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 const SignUpScreenContent = () => {
     const router = useRouter();
+    const route = useRoute();
+    const { uuid } = route.params as { uuid: string };
+
     const {
         currentStep,
         goToNextStep,
@@ -26,7 +30,7 @@ const SignUpScreenContent = () => {
 
     const handleNext = async () => {
         if (currentStep === 3) {
-            await handleSubmit();
+            await handleSubmit({ uuid });
         } else {
             goToNextStep();
         }

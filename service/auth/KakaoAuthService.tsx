@@ -73,7 +73,7 @@ export class KakaoAuthService implements IAuthProvider {
                 token: kakaoToken.idToken,
             });
 
-            const uuid = data?.user?.id;
+            const uuid = data?.user?.id || "";
 
             const supabaseUser = data.user;
 
@@ -89,6 +89,7 @@ export class KakaoAuthService implements IAuthProvider {
 
             if (!appUserRow) {
                 return {
+                    uuid,
                     user: null,
                     credential: null,
                     hasUserRow: false,
@@ -117,6 +118,7 @@ export class KakaoAuthService implements IAuthProvider {
 
             // 🔹 6. SignInResult에 "온보딩 필요 여부" 같은 플래그를 포함해서 리턴
             return {
+                uuid,
                 user,
                 credential: {
                     idToken: kakaoToken.idToken,

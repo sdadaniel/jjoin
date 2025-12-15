@@ -3,6 +3,7 @@
  * 여러 인증 제공자를 관리하고 통합 인터페이스를 제공합니다.
  */
 
+import { useUserStore } from "@/store";
 import { supabase } from "@/util/supabase";
 import { IAuthProvider } from "./AuthProvider";
 import { AuthProviderType, User } from "./types";
@@ -78,37 +79,13 @@ export class AuthServiceManager {
 
     /**
      * 현재 사용자 정보 가져오기
+     * 1. 먼저 Zustand store에서 확인
+     * 2. 없으면 Supabase 세션에서 가져오기
      */
     async getCurrentUser(): Promise<User | null> {
-        // Supabase에서 세션 확인
-        const { supabase } = await import("@/util/supabase");
-        const {
-            data: { session },
-        } = await supabase.auth.getSession();
-
-        if (!session?.user) {
-            return null;
-        }
-
-        // 세션의 user_metadata에서 provider 정보 확인
-        const providerType =
-            session.user.app_metadata?.provider ||
-            session.user.user_metadata?.provider ||
-            AuthProviderType.GOOGLE; // 기본값
-
-        return {
-            uid: session.user.id,
-            email: session.user.email || null,
-            displayName:
-                session.user.user_metadata?.full_name ||
-                session.user.user_metadata?.name ||
-                null,
-            photoURL:
-                session.user.user_metadata?.avatar_url ||
-                session.user.user_metadata?.picture ||
-                null,
-            provider: providerType as AuthProviderType,
-        };
+        // 1. Zustand store에서 먼저 확인
+        const { user } = useUserStore.getState();
+        return user;
     }
 
     /**
@@ -120,29 +97,7 @@ export class AuthServiceManager {
         const {
             data: { subscription },
         } = supabase.auth.onAuthStateChange(async (_event, session) => {
-            if (session?.user) {
-                const providerType =
-                    session.user.app_metadata?.provider ||
-                    session.user.user_metadata?.provider ||
-                    AuthProviderType.GOOGLE;
-
-                const user: User = {
-                    uid: session.user.id,
-                    email: session.user.email || null,
-                    displayName:
-                        session.user.user_metadata?.full_name ||
-                        session.user.user_metadata?.name ||
-                        null,
-                    photoURL:
-                        session.user.user_metadata?.avatar_url ||
-                        session.user.user_metadata?.picture ||
-                        null,
-                    provider: providerType as AuthProviderType,
-                };
-                callback(user);
-            } else {
-                callback(null);
-            }
+            console.log("auth changed", session);
         });
 
         const unsubscribe = () => {

@@ -35,9 +35,10 @@ const profileImages = [
 const kakaoLoginImage = require("../../assets/login/0afc9a6a97277925ed7dd7aec85ab9f96e2c5ad9.png");
 
 const LoginScreen = () => {
-    const { isInitializing, user } = useUserStore();
+    const { user } = useUserStore();
     const authService = getAuthService();
     const router = useRouter();
+    const { setUser } = useUserStore();
 
     const rotateAnim = useRef(new Animated.Value(0)).current;
     const loadUser = async () => {
@@ -93,32 +94,22 @@ const LoginScreen = () => {
             const result = await authService.signIn(AuthProviderType.KAKAO);
             console.log({ result });
             console.log({ needSignUp: result?.needSignUp });
-            router.push("/auth/sign-up");
+
             // 유저가 없으면 sign-up 페이지로 이동
-            // if (result?.needSignUp) {
-            //     router.push("/auth/sign-up");
-            // }
+            if (result?.needSignUp) {
+                router.push({
+                    pathname: "/auth/sign-up",
+                    params: { uuid: result?.uuid },
+                });
+            } else {
+                setUser(result?.user);
+                router.replace("/");
+            }
             // 로그인 성공 시 리다이렉트는 useAuthGuard에서 처리됨
         } catch (error) {
             console.error("Kakao Sign in error:", error);
         }
     };
-
-    // 초기화 중이면 로딩 화면 표시
-    if (isInitializing) {
-        return (
-            <View
-                style={{
-                    flex: 1,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: "#FAFAFA",
-                }}
-            >
-                <Text>Loading...</Text>
-            </View>
-        );
-    }
 
     const rotateInterpolate = rotateAnim.interpolate({
         inputRange: [0, 1],
