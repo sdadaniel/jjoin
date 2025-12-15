@@ -81,9 +81,11 @@ export class KakaoAuthService implements IAuthProvider {
             //    - member 테이블의 user_id가 uuid인 값이 있는지 조회
             const { data: appUserRow, error: appUserError } = await supabase
                 .from("member") // 👉 테이블명만 지정 (스키마는 supabase.ts에서 설정됨)
-                .select("id, is_completed") // 👉 필요한 컬럼만 선택 (예: is_completed)
-                .eq("user_id", uuid)
+                .select("*") // 👉 필요한 컬럼만 선택 (예: is_completed)
+                .eq("uuid", uuid)
                 .maybeSingle(); // 없으면 null, 있으면 row 하나
+
+            console.log({ appUserRow });
 
             if (!appUserRow) {
                 return {

@@ -5,8 +5,8 @@
 
 import { useUserStore } from "@/store";
 import { AppleAuthService } from "./AppleAuthService";
-import { KakaoAuthService } from "./KakaoAuthService";
 import { AuthServiceManager } from "./AuthServiceManager";
+import { KakaoAuthService } from "./KakaoAuthService";
 import { AuthProviderType } from "./types";
 
 // 싱글톤 인스턴스

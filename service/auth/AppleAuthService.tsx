@@ -93,15 +93,8 @@ export class AppleAuthService implements IAuthProvider {
      */
     async signOut(): Promise<void> {
         try {
-            // Apple 로그아웃 (iOS에서만)
-            if (Platform.OS === "ios") {
-                try {
-                    await AppleAuthentication.signOut();
-                } catch (error) {
-                    console.warn("Apple 로그아웃 실패 (무시됨):", error);
-                }
-            }
-            // Supabase 로그아웃
+            // Apple Sign In은 시스템 레벨에서 관리되므로 별도의 로그아웃이 필요 없습니다.
+            // Supabase 세션만 로그아웃하면 됩니다.
             await supabase.auth.signOut();
         } catch (error: any) {
             const authError = this.mapErrorToAuthError(error);
