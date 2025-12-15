@@ -1,7 +1,7 @@
 import { Colors } from "@/constants/designTokens";
 import Svg, { Path } from "react-native-svg";
 
-export type MenuIconName = "explore" | "join" | "profile";
+export type MenuIconName = "home" | "join" | "profile";
 
 export interface MenuIconProps {
     name: MenuIconName;
@@ -79,7 +79,7 @@ export function MenuIcon({ name, active = false, size = 20 }: MenuIconProps) {
     const color = active ? palette.active : palette.inactive;
 
     switch (name) {
-        case "explore":
+        case "home":
             return <ExploreIcon color={color} size={size} />;
         case "join":
             return <JoinIcon color={color} size={size} />;

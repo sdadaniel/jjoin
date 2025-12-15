@@ -78,7 +78,7 @@ const StoryScreen = () => {
             setShowToast(true);
             // 회원가입 완료 후 메인 페이지로 이동
             setTimeout(() => {
-                router.replace("/");
+                router.replace("/home");
             }, 2000);
         } catch (error: any) {
             console.error("회원가입 에러:", error);

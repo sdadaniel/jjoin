@@ -251,7 +251,7 @@ export function SignUpProvider({ children }: { children: React.ReactNode }) {
             setUser(user);
 
             // 회원가입 완료 후 메인 페이지로 이동
-            router.replace("/");
+            router.replace("/home");
         } catch (error: any) {
             console.error("회원가입 에러:", error);
             Alert.alert(

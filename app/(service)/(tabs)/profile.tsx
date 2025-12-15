@@ -1,10 +1,4 @@
-import {
-    Avatar,
-    BottomTabBar,
-    BottomTabKey,
-    Button,
-    Spacer,
-} from "@/components/ui";
+import { Avatar, BottomTabKey, Button, Spacer } from "@/components/ui";
 import {
     BorderRadius,
     Colors,
@@ -90,8 +84,8 @@ export default function ProfileScreen() {
 
     const handleTabPress = (tab: BottomTabKey) => {
         switch (tab) {
-            case "explore":
-                router.replace("/");
+            case "home":
+                router.replace("/home");
                 break;
             case "join":
                 // Navigate to my joins
@@ -114,7 +108,7 @@ export default function ProfileScreen() {
         try {
             await signOut();
             // 로그아웃 후 로그인 페이지로 리다이렉트
-            router.replace("/");
+            router.replace("/home");
         } catch (error) {
             console.error("로그아웃 실패:", error);
         }
@@ -138,7 +132,6 @@ export default function ProfileScreen() {
                 contentContainerStyle={styles.container}
                 showsVerticalScrollIndicator={false}
             >
-                <Text>{JSON.stringify(user)}</Text>
                 {/* Profile Section */}
                 <View style={styles.profileSection}>
                     <View style={styles.profileHeader}>
@@ -262,8 +255,6 @@ export default function ProfileScreen() {
 
                 <Spacer size={Spacing.xxxl} />
             </ScrollView>
-
-            <BottomTabBar activeTab="profile" onTabPress={handleTabPress} />
         </View>
     );
 }

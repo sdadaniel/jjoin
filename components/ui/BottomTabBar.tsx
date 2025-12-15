@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MenuIcon } from "./icon/MenuIcon";
 
-export type BottomTabKey = "explore" | "join" | "profile";
+export type BottomTabKey = "home" | "join" | "profile";
 
 export interface BottomTabBarProps {
     /**
@@ -22,7 +22,7 @@ export interface BottomTabBarProps {
 }
 
 const tabs: { key: BottomTabKey; label: string }[] = [
-    { key: "explore", label: "탐색" },
+    { key: "home", label: "탐색" },
     { key: "join", label: "내 쪼인" },
     { key: "profile", label: "프로필" },
 ];

@@ -3,7 +3,6 @@ import { AuthProviderType, SignInResult } from "@/service/auth/types";
 import { fetchMemberByUuid } from "@/service/member";
 import { User } from "@/service/member/type";
 import { useUserStore } from "@/store";
-import { supabase } from "@/util/supabase";
 import { useRouter } from "expo-router";
 import React, { createContext, useCallback, useContext, useMemo } from "react";
 
@@ -11,7 +10,6 @@ interface AuthContextValue {
     user: User | null;
     signIn: (providerType: AuthProviderType) => Promise<SignInResult>;
     signOut: () => Promise<void>;
-    refreshUser: () => Promise<User | null>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -20,21 +18,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { user, setUser } = useUserStore();
     const authService = getAuthService();
     const router = useRouter();
-
-    const refreshUser = useCallback(async () => {
-        const {
-            data: { session },
-        } = await supabase.auth.getSession();
-
-        if (!session?.user?.id) {
-            setUser(null);
-            return null;
-        }
-
-        const member = await fetchMemberByUuid(session.user.id);
-        setUser(member);
-        return member;
-    }, [setUser]);
 
     const signIn = useCallback(
         async (providerType: AuthProviderType) => {
@@ -77,9 +60,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             user,
             signIn,
             signOut,
-            refreshUser,
         }),
-        [user, signIn, signOut, refreshUser]
+        [user, signIn, signOut]
     );
 
     return (

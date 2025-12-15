@@ -1,6 +1,6 @@
-import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { Colors, Typography } from "@/constants/designTokens";
-import { View, Text, StyleSheet } from "react-native";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { StyleSheet, Text, View } from "react-native";
 
 export default function JoinPlaceholder() {
     useAuthGuard({ requireAuth: true });

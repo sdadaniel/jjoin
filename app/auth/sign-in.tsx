@@ -2,7 +2,6 @@ import { useAuth } from "@/context";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { getAuthService } from "@/service/auth";
 import { AuthProviderType } from "@/service/auth/types";
-import { fetchMemberByUuid } from "@/service/member";
 import { useUserStore } from "@/store";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
@@ -48,14 +47,6 @@ const LoginScreen = () => {
 
     const rotateAnim = useRef(new Animated.Value(0)).current;
 
-    const uuid = "095523fa-0e7e-4ce5-a15c-709f2b4f30dc";
-
-    useEffect(() => {
-        fetchMemberByUuid(uuid).then((member) => {
-            console.log("member", member);
-        });
-    }, []);
-
     useEffect(() => {
         // 회전 애니메이션
         Animated.loop(
@@ -95,7 +86,7 @@ const LoginScreen = () => {
                     params: { uuid: result?.uuid },
                 });
             } else {
-                router.replace("/");
+                router.replace("/home");
             }
         } catch (error) {
             console.error("Kakao Sign in error:", error);

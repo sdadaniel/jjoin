@@ -31,10 +31,9 @@ export default function RootLayout() {
                             }
                         >
                             <Stack screenOptions={{ headerShown: false }}>
-                                <Stack.Screen name="(tabs)" />
+                                <Stack.Screen name="(service)" />
                                 <Stack.Screen name="auth/sign-in" />
                                 <Stack.Screen name="auth/sign-up" />
-                                <Stack.Screen name="story" />
                             </Stack>
                             <StatusBar style="auto" />
                         </KeyboardAvoidingView>
