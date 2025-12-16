@@ -85,7 +85,7 @@ export default function ProfileScreen() {
     }, [user]);
 
     const handleEditProfile = () => {
-        router.push("/profile/edit");
+        router.push("/(service)/profile/edit");
     };
 
     const handlePostPress = (post: PostItem) => {
