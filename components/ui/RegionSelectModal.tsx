@@ -6,7 +6,6 @@
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { REGIONS, SelectedRegion } from "@/constants/regions";
 import { useToast } from "@/context";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useEffect, useState } from "react";
 import {
     Platform,
@@ -19,6 +18,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Checkbox } from "./Checkbox";
 import { PortalModal } from "./PortalModal";
+import { Tag } from "./Tag";
 
 export interface RegionSelectModalProps {
     visible: boolean;
@@ -214,24 +214,11 @@ export function RegionSelectModal({
                                 </Text>
                             ) : (
                                 selectedRegions.map((region, index) => (
-                                    <View
+                                    <Tag
                                         key={index}
-                                        style={styles.selectedChip}
-                                    >
-                                        <Text style={styles.selectedChipText}>
-                                            {region.fullName}
-                                        </Text>
-                                        <Pressable
-                                            onPress={() => removeRegion(index)}
-                                            style={styles.removeButton}
-                                        >
-                                            <MaterialIcons
-                                                name="close"
-                                                size={16}
-                                                color={Colors.extra[700]}
-                                            />
-                                        </Pressable>
-                                    </View>
+                                        label={region.fullName}
+                                        onRemove={() => removeRegion(index)}
+                                    />
                                 ))
                             )}
                         </View>
