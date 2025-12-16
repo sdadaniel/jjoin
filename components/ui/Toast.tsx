@@ -99,10 +99,13 @@ export function Toast({
 const styles = StyleSheet.create({
     container: {
         position: "absolute",
-        bottom: Platform.OS === "ios" ? 100 : 80,
+        top: 0,
         left: 0,
         right: 0,
+        bottom: 0,
         alignItems: "center",
+        justifyContent: "flex-end",
+        paddingBottom: Platform.OS === "ios" ? 100 : 80,
         zIndex: 9999,
         pointerEvents: "none",
     },

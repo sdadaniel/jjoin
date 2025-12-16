@@ -4,6 +4,7 @@
  */
 
 import { Toast } from "@/components/ui/Toast";
+import { Portal } from "@gorhom/portal";
 import React, {
     createContext,
     useCallback,
@@ -47,12 +48,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     return (
         <ToastContext.Provider value={value}>
             {children}
-            <Toast
-                message={message}
-                visible={visible}
-                onHide={handleHide}
-                duration={duration}
-            />
+            <Portal hostName="toast">
+                <Toast
+                    message={message}
+                    visible={visible}
+                    onHide={handleHide}
+                    duration={duration}
+                />
+            </Portal>
         </ToastContext.Provider>
     );
 }
