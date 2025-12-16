@@ -1,4 +1,5 @@
 import { BottomTabBar, BottomTabKey } from "@/components/ui/BottomTabBar";
+import { ScreenStyles } from "@/constants/designTokens";
 import { Tabs } from "expo-router";
 
 type RouteName = "home" | "join" | "profile";
@@ -18,7 +19,10 @@ const tabKeyToRoute: Record<BottomTabKey, RouteName> = {
 export default function TabsLayout() {
     return (
         <Tabs
-            screenOptions={{ headerShown: false }}
+            screenOptions={{
+                headerShown: false,
+                sceneStyle: ScreenStyles.contentStyle,
+            }}
             initialRouteName="home"
             tabBar={({ state, navigation }) => {
                 const activeRoute = state.routeNames[state.index] as RouteName;

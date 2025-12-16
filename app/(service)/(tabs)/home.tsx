@@ -294,7 +294,6 @@ function PressableCard({
 const styles = StyleSheet.create({
     screen: {
         flex: 1,
-        backgroundColor: Colors.extra[100],
     },
     container: {
         padding: Spacing.lg,

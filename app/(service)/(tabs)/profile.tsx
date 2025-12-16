@@ -258,7 +258,6 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
     screen: {
         flex: 1,
-        backgroundColor: Colors.white,
     },
     headerGradient: {
         position: "absolute",

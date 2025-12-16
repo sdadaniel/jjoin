@@ -1,10 +1,11 @@
+import { ScreenStyles } from "@/constants/designTokens";
 import { AuthProvider, ToastProvider } from "@/context";
 import { PortalProvider } from "@gorhom/portal";
 import { defaultConfig } from "@tamagui/config/v4";
 import { TamaguiProvider, createTamagui } from "@tamagui/core";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
+import { KeyboardAvoidingView, Platform } from "react-native";
 import "react-native-reanimated";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -36,7 +37,11 @@ export default function RootLayout() {
                                     }
                                 >
                                     <Stack
-                                        screenOptions={{ headerShown: false }}
+                                        screenOptions={{
+                                            headerShown: false,
+                                            contentStyle:
+                                                ScreenStyles.contentStyle,
+                                        }}
                                         initialRouteName="(service)"
                                     >
                                         <Stack.Screen name="(service)" />
@@ -53,14 +58,3 @@ export default function RootLayout() {
         </TamaguiProvider>
     );
 }
-
-const styles = StyleSheet.create({
-    portalHostContainer: {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        zIndex: 9999,
-    },
-});

@@ -138,5 +138,12 @@ export const BorderRadius = {
     lg: 16,
 } as const;
 
-
-
+/**
+ * 공통 스크린 스타일 설정
+ */
+export const ScreenStyles = {
+    defaultBackgroundColor: Colors.white,
+    contentStyle: {
+        backgroundColor: Colors.white,
+    },
+} as const;
