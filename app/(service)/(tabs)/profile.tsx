@@ -61,9 +61,6 @@ const mockPosts: PostItem[] = [
     },
 ];
 
-// Mock interest tags
-const mockInterests = ["맛집탐방", "쇼핑", "러닝", "등산"];
-
 export default function ProfileScreen() {
     const router = useRouter();
     const { user } = useUserStore();
@@ -126,7 +123,7 @@ export default function ProfileScreen() {
                         />
                         <View style={styles.profileInfo}>
                             <Text style={styles.userName}>
-                                {user?.nickname || "잘생긴타마마"}
+                                {user?.nickname}
                             </Text>
                             <View style={styles.infoRow}>
                                 <Ionicons
@@ -157,9 +154,8 @@ export default function ProfileScreen() {
                         </View>
                     </View>
 
-                    <Text style={styles.bio}>
-                        {user?.introduction ||
-                            "잘생긴 타마마님 자기소개를 작성해주세요."}
+                    <Text style={styles.bio} numberOfLines={3}>
+                        {user?.introduction}
                     </Text>
 
                     <View style={styles.interestsContainer}>

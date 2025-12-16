@@ -7,4 +7,3 @@ import { Redirect } from "expo-router";
 export default function ServiceIndex() {
     return <Redirect href="/home" />;
 }
-
