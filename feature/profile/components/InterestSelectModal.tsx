@@ -3,6 +3,7 @@
  * Figma 디자인 기반 관심분야 선택 UI
  */
 
+import { Chip } from "@/components/ui";
 import { PortalModal } from "@/components/ui/PortalModal";
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { useToast } from "@/context";
@@ -88,11 +89,6 @@ export function InterestSelectModal({
         }
     };
 
-    // 초기화
-    const handleReset = () => {
-        setSelectedInterests([]);
-    };
-
     // 선택 완료
     const handleApply = () => {
         // 최소 개수 검증
@@ -143,29 +139,18 @@ export function InterestSelectModal({
                                                         tag.id
                                                     );
                                                 return (
-                                                    <Pressable
+                                                    <Chip
                                                         key={tag.id}
+                                                        label={tag.label}
+                                                        selected={isSelected}
+                                                        variant="multi"
+                                                        style="line"
                                                         onPress={() =>
                                                             toggleInterest(
                                                                 tag.id
                                                             )
                                                         }
-                                                        style={[
-                                                            styles.tag,
-                                                            isSelected &&
-                                                                styles.tagSelected,
-                                                        ]}
-                                                    >
-                                                        <Text
-                                                            style={[
-                                                                styles.tagText,
-                                                                isSelected &&
-                                                                    styles.tagTextSelected,
-                                                            ]}
-                                                        >
-                                                            {tag.label}
-                                                        </Text>
-                                                    </Pressable>
+                                                    />
                                                 );
                                             })}
                                         </View>
@@ -253,28 +238,6 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         flexWrap: "wrap",
         gap: 8,
-    },
-    tag: {
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: BorderRadius.sm,
-        borderWidth: 1,
-        borderColor: Colors.extra[300],
-        backgroundColor: Colors.white,
-        minHeight: 36,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    tagSelected: {
-        backgroundColor: Colors.primary[300],
-        borderColor: Colors.primary[300],
-    },
-    tagText: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[700],
-    },
-    tagTextSelected: {
-        color: Colors.white,
     },
     buttonContainer: {
         position: "absolute",
