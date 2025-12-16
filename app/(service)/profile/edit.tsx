@@ -8,7 +8,7 @@ import {
 } from "@/feature/profile/components";
 import { ProfileEditProvider, useProfileEdit } from "@/feature/profile/context";
 import { useRouter } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 const EditProfileScreenContent = () => {
@@ -17,6 +17,7 @@ const EditProfileScreenContent = () => {
         showToast("최대 2개까지 선택할 수 있어요");
     }, [showToast]);
     const router = useRouter();
+    const [showInterestModal, setShowInterestModal] = useState(false);
     const {
         nickname,
         setNickname,
@@ -83,6 +84,8 @@ const EditProfileScreenContent = () => {
                 <InterestsForm
                     selectedInterests={selectedInterests}
                     onSelectedInterestsChange={setSelectedInterests}
+                    showInterestModal={showInterestModal}
+                    onShowInterestModalChange={setShowInterestModal}
                 />
 
                 <Spacer size={24} />

@@ -121,5 +121,6 @@ export const CATEGORY_LABELS: Record<InterestCategory, string> = {
 // ==================== 제한 ====================
 
 export const MAX_REGIONS = 2;
-export const MAX_INTERESTS = 5;
+export const MAX_INTERESTS = 3;
+export const MIN_INTERESTS = 1;
 export const MAX_INTRODUCTION_LENGTH = 300;
