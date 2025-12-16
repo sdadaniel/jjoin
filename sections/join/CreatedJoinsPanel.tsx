@@ -4,8 +4,8 @@
 
 import { Button } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
+import { JoinCard } from "@/feature/join/components/JoinCard";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { JoinCard } from "../../feature/join/components/JoinCard";
 
 // 더미 데이터
 const DUMMY_JOINS = [
@@ -59,13 +59,8 @@ const DUMMY_JOINS = [
     },
 ];
 
-interface CreatedJoinsPanelProps {
-    hasData?: boolean; // 테스트용 prop, 실제로는 데이터에서 판단
-}
-
-export default function CreatedJoinsPanel({
-    hasData = true, // 더미 데이터로 테스트
-}: CreatedJoinsPanelProps = {}) {
+export default function CreatedJoinsPanel() {
+    const hasData = true;
     const joins = hasData ? DUMMY_JOINS : [];
 
     if (joins.length === 0) {
@@ -113,8 +108,7 @@ export default function CreatedJoinsPanel({
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
-        backgroundColor: Colors.white,
+        backgroundColor: "blue",
     },
     emptyContainer: {
         flex: 1,
