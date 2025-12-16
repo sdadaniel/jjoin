@@ -182,3 +182,4 @@ export const CATEGORY_LABELS: Record<InterestCategory, string> = {
     "self-improvement": "자기계발",
     other: "기타",
 };
+

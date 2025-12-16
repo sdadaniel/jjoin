@@ -49,6 +49,3 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.primary[300],
     },
 });
-
-
-
