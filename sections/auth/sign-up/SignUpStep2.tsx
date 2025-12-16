@@ -1,10 +1,12 @@
 /**
  * 회원가입 2단계 컴포넌트 - 모임 유형 선택
+ * react-hook-form Controller를 사용한 구현
  */
 
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import React from "react";
+import { Controller, useFormContext } from "react-hook-form";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
     MEETING_ATMOSPHERE_OPTIONS,
@@ -12,11 +14,7 @@ import {
     MEETING_FREQUENCY_OPTIONS,
     STEP2_SECTION_TITLES,
 } from "./const";
-import { useSignUp } from "./context/SignUpContext";
-
-export type MeetingForm = "online" | "offline" | null;
-export type MeetingFrequency = "regular" | "one-time" | null;
-export type MeetingAtmosphere = "professional" | "casual" | null;
+import { SignUpFormValues } from "./schemas/signUpSchema";
 
 interface OptionButtonProps {
     icon: React.ComponentProps<typeof MaterialIcons>["name"];
@@ -49,86 +47,116 @@ function OptionButton({ icon, label, selected, onPress }: OptionButtonProps) {
 
 export function SignUpStep2() {
     const {
-        meetingForm,
-        setMeetingForm,
-        meetingFrequency,
-        setMeetingFrequency,
-        meetingAtmosphere,
-        setMeetingAtmosphere,
-    } = useSignUp();
+        control,
+        formState: { errors },
+    } = useFormContext<SignUpFormValues>();
+
     return (
         <>
             {/* 모임 형태 섹션 */}
-            <View style={styles.section}>
-                <Text style={styles.sectionTitle}>
-                    {STEP2_SECTION_TITLES.form}
-                </Text>
-                <View style={styles.optionsRow}>
-                    {MEETING_FORM_OPTIONS.map((option) => (
-                        <OptionButton
-                            key={option.value}
-                            icon={option.icon}
-                            label={option.label}
-                            selected={meetingForm === option.value}
-                            onPress={() =>
-                                setMeetingForm(
-                                    meetingForm === option.value
-                                        ? null
-                                        : option.value
-                                )
-                            }
-                        />
-                    ))}
-                </View>
-            </View>
+            <Controller
+                control={control}
+                name="meetingForm"
+                render={({ field: { onChange, value } }) => (
+                    <View style={styles.section}>
+                        <Text style={styles.sectionTitle}>
+                            {STEP2_SECTION_TITLES.form}
+                        </Text>
+                        <View style={styles.optionsRow}>
+                            {MEETING_FORM_OPTIONS.map((option) => (
+                                <OptionButton
+                                    key={option.value}
+                                    icon={option.icon}
+                                    label={option.label}
+                                    selected={value === option.value}
+                                    onPress={() =>
+                                        onChange(
+                                            value === option.value
+                                                ? null
+                                                : option.value
+                                        )
+                                    }
+                                />
+                            ))}
+                        </View>
+                        {errors.meetingForm && (
+                            <Text style={styles.errorText}>
+                                {errors.meetingForm.message}
+                            </Text>
+                        )}
+                    </View>
+                )}
+            />
 
             {/* 모임 빈도 섹션 */}
-            <View style={styles.section}>
-                <Text style={styles.sectionTitle}>
-                    {STEP2_SECTION_TITLES.frequency}
-                </Text>
-                <View style={styles.optionsRow}>
-                    {MEETING_FREQUENCY_OPTIONS.map((option) => (
-                        <OptionButton
-                            key={option.value}
-                            icon={option.icon}
-                            label={option.label}
-                            selected={meetingFrequency === option.value}
-                            onPress={() =>
-                                setMeetingFrequency(
-                                    meetingFrequency === option.value
-                                        ? null
-                                        : option.value
-                                )
-                            }
-                        />
-                    ))}
-                </View>
-            </View>
+            <Controller
+                control={control}
+                name="meetingFrequency"
+                render={({ field: { onChange, value } }) => (
+                    <View style={styles.section}>
+                        <Text style={styles.sectionTitle}>
+                            {STEP2_SECTION_TITLES.frequency}
+                        </Text>
+                        <View style={styles.optionsRow}>
+                            {MEETING_FREQUENCY_OPTIONS.map((option) => (
+                                <OptionButton
+                                    key={option.value}
+                                    icon={option.icon}
+                                    label={option.label}
+                                    selected={value === option.value}
+                                    onPress={() =>
+                                        onChange(
+                                            value === option.value
+                                                ? null
+                                                : option.value
+                                        )
+                                    }
+                                />
+                            ))}
+                        </View>
+                        {errors.meetingFrequency && (
+                            <Text style={styles.errorText}>
+                                {errors.meetingFrequency.message}
+                            </Text>
+                        )}
+                    </View>
+                )}
+            />
 
             {/* 모임 분위기 섹션 */}
-            <View style={styles.section}>
-                <Text style={styles.sectionTitle}>
-                    {STEP2_SECTION_TITLES.atmosphere}
-                </Text>
-                <View style={styles.optionsRow}>
-                    {MEETING_ATMOSPHERE_OPTIONS.map((option) => (
-                        <OptionButton
-                            key={option.value}
-                            icon={option.icon}
-                            label={option.label}
-                            selected={meetingAtmosphere === option.value}
-                            onPress={() =>
-                                setMeetingAtmosphere(
-                                    meetingAtmosphere === option.value
-                                        ? null
-                                        : option.value
-                                )
-                            }
-                        />
-                    ))}
-                </View>
-            </View>
+            <Controller
+                control={control}
+                name="meetingAtmosphere"
+                render={({ field: { onChange, value } }) => (
+                    <View style={styles.section}>
+                        <Text style={styles.sectionTitle}>
+                            {STEP2_SECTION_TITLES.atmosphere}
+                        </Text>
+                        <View style={styles.optionsRow}>
+                            {MEETING_ATMOSPHERE_OPTIONS.map((option) => (
+                                <OptionButton
+                                    key={option.value}
+                                    icon={option.icon}
+                                    label={option.label}
+                                    selected={value === option.value}
+                                    onPress={() =>
+                                        onChange(
+                                            value === option.value
+                                                ? null
+                                                : option.value
+                                        )
+                                    }
+                                />
+                            ))}
+                        </View>
+                        {errors.meetingAtmosphere && (
+                            <Text style={styles.errorText}>
+                                {errors.meetingAtmosphere.message}
+                            </Text>
+                        )}
+                    </View>
+                )}
+            />
         </>
     );
 }
@@ -171,5 +199,10 @@ const styles = StyleSheet.create({
     optionLabelSelected: {
         color: Colors.extra[700],
         fontWeight: "600",
+    },
+    errorText: {
+        ...Typography.caption,
+        color: Colors.error,
+        marginTop: 8,
     },
 });
