@@ -4,11 +4,14 @@
 
 import { Colors, Typography } from "@/constants/designTokens";
 import * as ImagePicker from "expo-image-picker";
+import DraggableFlatList, {
+    RenderItemParams,
+    ScaleDecorator,
+} from "react-native-draggable-flatlist";
 import {
     Alert,
     Image,
     Pressable,
-    ScrollView,
     StyleSheet,
     Text,
     View,
@@ -53,37 +56,72 @@ export function ImageUploader({
         }
     };
 
-    const removeImage = (index: number) => {
-        const updatedImages = images.filter((_, i) => i !== index);
+    const removeImage = (uri: string) => {
+        const updatedImages = images.filter((img) => img !== uri);
         onImagesChange(updatedImages);
+    };
+
+    const handleDragEnd = ({
+        data,
+    }: {
+        data: string[];
+    }) => {
+        onImagesChange(data);
+    };
+
+    const renderItem = ({
+        item,
+        index,
+        drag,
+        isActive,
+    }: RenderItemParams<string>) => {
+        return (
+            <ScaleDecorator>
+                <Pressable
+                    onLongPress={drag}
+                    disabled={isActive}
+                    style={[
+                        styles.imageWrapper,
+                        isActive && styles.imageWrapperActive,
+                    ]}
+                >
+                    <Image source={{ uri: item }} style={styles.image} />
+                    <Pressable
+                        style={styles.removeButton}
+                        onPress={() => removeImage(item)}
+                    >
+                        <Text style={styles.removeButtonText}>×</Text>
+                    </Pressable>
+                </Pressable>
+            </ScaleDecorator>
+        );
+    };
+
+    const ListHeaderComponent = () => {
+        if (images.length >= maxImages) {
+            return null;
+        }
+        return (
+            <Pressable style={styles.addButton} onPress={pickImage}>
+                <Text style={styles.addButtonText}>+</Text>
+                <Text style={styles.addButtonLabel}>사진 추가</Text>
+            </Pressable>
+        );
     };
 
     return (
         <View style={styles.container}>
-            <ScrollView
+            <DraggableFlatList
+                data={images}
+                onDragEnd={handleDragEnd}
+                keyExtractor={(item) => item}
+                renderItem={renderItem}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.imageScrollContent}
                 style={styles.imageScroll}
-            >
-                {images.length < maxImages && (
-                    <Pressable style={styles.addButton} onPress={pickImage}>
-                        <Text style={styles.addButtonText}>+</Text>
-                        <Text style={styles.addButtonLabel}>사진 추가</Text>
-                    </Pressable>
-                )}
-                {images.map((uri, index) => (
-                    <View key={index} style={styles.imageWrapper}>
-                        <Image source={{ uri }} style={styles.image} />
-                        <Pressable
-                            style={styles.removeButton}
-                            onPress={() => removeImage(index)}
-                        >
-                            <Text style={styles.removeButtonText}>×</Text>
-                        </Pressable>
-                    </View>
-                ))}
-            </ScrollView>
+                ListHeaderComponent={ListHeaderComponent}
+            />
         </View>
     );
 }
@@ -96,7 +134,6 @@ const styles = StyleSheet.create({
         width: "100%",
     },
     imageScrollContent: {
-        flexDirection: "row",
         gap: 12,
         paddingRight: 12,
     },
@@ -106,6 +143,9 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         overflow: "hidden",
         position: "relative",
+    },
+    imageWrapperActive: {
+        opacity: 0.8,
     },
     image: {
         width: "100%",
