@@ -43,7 +43,7 @@ export default function CreatedJoinsPanel() {
                     <Button
                         title="쪼인 만들기"
                         onPress={() => {
-                            router.push("/join/make");
+                            router.push("/join/create");
                         }}
                         variant="line"
                         color="extra"
