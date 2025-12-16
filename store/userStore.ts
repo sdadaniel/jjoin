@@ -3,8 +3,9 @@
  */
 
 import { User } from "@/service/member/type";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
-import { devtools } from "zustand/middleware";
+import { createJSONStorage, devtools, persist } from "zustand/middleware";
 
 interface UserState {
     user: User | null;
@@ -13,10 +14,16 @@ interface UserState {
 
 export const useUserStore = create<UserState>()(
     devtools(
-        (set) => ({
-            user: null,
-            setUser: (user) => set({ user }, false, "setUser"),
-        }),
+        persist(
+            (set) => ({
+                user: null,
+                setUser: (user) => set({ user }, false, "setUser"),
+            }),
+            {
+                name: "user-storage",
+                storage: createJSONStorage(() => AsyncStorage),
+            }
+        ),
         { name: "UserStore" }
     )
 );
