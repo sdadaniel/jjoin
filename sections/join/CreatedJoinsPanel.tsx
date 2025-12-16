@@ -1,11 +1,82 @@
-/**
- * 만든 쪼인 목록 패널 컴포넌트
- */
-
 import { Button } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import { JoinCard } from "@/feature/join/components/JoinCard";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { FlatList, StyleSheet, Text, View } from "react-native";
+
+export default function CreatedJoinsPanel() {
+    const router = useRouter();
+    const hasData = false;
+    const joins = hasData ? DUMMY_JOINS : [];
+
+    const renderItem = ({ item }: { item: (typeof DUMMY_JOINS)[number] }) => (
+        <JoinCard
+            category={item.category}
+            title={item.title}
+            description={item.description}
+            location={item.location}
+            recruitmentStatus={item.recruitmentStatus}
+            isRecruiting={item.isRecruiting}
+            imageUrl={item.imageUrl}
+            isOperator={item.isOperator}
+            onPress={() => {
+                console.log("쪼인 상세:", item.id);
+            }}
+        />
+    );
+
+    return (
+        <FlatList
+            data={joins}
+            keyExtractor={(item) => item.id}
+            renderItem={renderItem}
+            contentContainerStyle={
+                joins.length === 0
+                    ? styles.emptyContainer
+                    : styles.listContainer
+            }
+            ListEmptyComponent={
+                <View style={styles.emptyInner}>
+                    <Text style={styles.emptyMessage}>
+                        내가 만든 쪼인이 없어요!
+                    </Text>
+                    <Button
+                        title="쪼인 만들기"
+                        onPress={() => {
+                            router.push("/join/make");
+                        }}
+                        variant="line"
+                        color="extra"
+                        size="medium"
+                    />
+                </View>
+            }
+            showsVerticalScrollIndicator={false}
+        />
+    );
+}
+
+const styles = StyleSheet.create({
+    listContainer: {
+        paddingVertical: 8,
+    },
+    emptyContainer: {
+        flexGrow: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        paddingBottom: 100,
+        minHeight: "100%",
+    },
+    emptyInner: {
+        alignItems: "center",
+        gap: 16,
+    },
+    emptyMessage: {
+        ...Typography.bodyMedium,
+        color: Colors.extra[500],
+        textAlign: "center",
+    },
+});
 
 // 더미 데이터
 const DUMMY_JOINS = [
@@ -57,69 +128,88 @@ const DUMMY_JOINS = [
             "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
         isOperator: true,
     },
+    {
+        id: "4",
+        category: "사교·카페탐방",
+        title: "카페 브런치 탐방 하실분 쪼인",
+        description: "맛따라 길따라 분위기 맛집을 찾는...",
+        location: "서울·종로구",
+        recruitmentStatus: "1/100 모집중",
+        isRecruiting: true,
+        imageUrl:
+            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
+        isOperator: true,
+    },
+    {
+        id: "4",
+        category: "사교·카페탐방",
+        title: "카페 브런치 탐방 하실분 쪼인",
+        description: "맛따라 길따라 분위기 맛집을 찾는...",
+        location: "서울·종로구",
+        recruitmentStatus: "1/100 모집중",
+        isRecruiting: true,
+        imageUrl:
+            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
+        isOperator: true,
+    },
+    {
+        id: "4",
+        category: "사교·카페탐방",
+        title: "카페 브런치 탐방 하실분 쪼인",
+        description: "맛따라 길따라 분위기 맛집을 찾는...",
+        location: "서울·종로구",
+        recruitmentStatus: "1/100 모집중",
+        isRecruiting: true,
+        imageUrl:
+            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
+        isOperator: true,
+    },
+    {
+        id: "4",
+        category: "사교·카페탐방",
+        title: "카페 브런치 탐방 하실분 쪼인",
+        description: "맛따라 길따라 분위기 맛집을 찾는...",
+        location: "서울·종로구",
+        recruitmentStatus: "1/100 모집중",
+        isRecruiting: true,
+        imageUrl:
+            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
+        isOperator: true,
+    },
+    {
+        id: "4",
+        category: "사교·카페탐방",
+        title: "카페 브런치 탐방 하실분 쪼인",
+        description: "맛따라 길따라 분위기 맛집을 찾는...",
+        location: "서울·종로구",
+        recruitmentStatus: "1/100 모집중",
+        isRecruiting: true,
+        imageUrl:
+            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
+        isOperator: true,
+    },
+    {
+        id: "4",
+        category: "사교·카페탐방",
+        title: "카페 브런치 탐방 하실분 쪼인",
+        description: "맛따라 길따라 분위기 맛집을 찾는...",
+        location: "서울·종로구",
+        recruitmentStatus: "1/100 모집중",
+        isRecruiting: true,
+        imageUrl:
+            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
+        isOperator: true,
+    },
+    {
+        id: "4",
+        category: "사교·카페탐방",
+        title: "카페 브런치 탐방 하실분 쪼인",
+        description: "맛따라 길따라 분위기 맛집을 찾는...",
+        location: "서울·종로구",
+        recruitmentStatus: "1/100 모집중",
+        isRecruiting: true,
+        imageUrl:
+            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
+        isOperator: true,
+    },
 ];
-
-export default function CreatedJoinsPanel() {
-    const hasData = true;
-    const joins = hasData ? DUMMY_JOINS : [];
-
-    if (joins.length === 0) {
-        return (
-            <View style={styles.emptyContainer}>
-                <Text style={styles.emptyMessage}>
-                    내가 만든 쪼인이 없어요!
-                </Text>
-                <Button
-                    title="쪼인 만들기"
-                    onPress={() => {
-                        // TODO: 쪼인 만들기 화면으로 이동
-                        console.log("쪼인 만들기");
-                    }}
-                    variant="line"
-                    color="extra"
-                    size="medium"
-                />
-            </View>
-        );
-    }
-
-    return (
-        <ScrollView style={styles.container}>
-            {joins.map((join) => (
-                <JoinCard
-                    key={join.id}
-                    category={join.category}
-                    title={join.title}
-                    description={join.description}
-                    location={join.location}
-                    recruitmentStatus={join.recruitmentStatus}
-                    isRecruiting={join.isRecruiting}
-                    imageUrl={join.imageUrl}
-                    isOperator={join.isOperator}
-                    onPress={() => {
-                        // TODO: 쪼인 상세 화면으로 이동
-                        console.log("쪼인 상세:", join.id);
-                    }}
-                />
-            ))}
-        </ScrollView>
-    );
-}
-
-const styles = StyleSheet.create({
-    container: {
-        backgroundColor: "blue",
-    },
-    emptyContainer: {
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-        gap: 16,
-        paddingHorizontal: 20,
-    },
-    emptyMessage: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[500],
-        textAlign: "center",
-    },
-});
