@@ -1,10 +1,10 @@
 import { AuthProvider, ToastProvider } from "@/context";
-import { PortalHost, PortalProvider } from "@gorhom/portal";
+import { PortalProvider } from "@gorhom/portal";
 import { defaultConfig } from "@tamagui/config/v4";
 import { TamaguiProvider, createTamagui } from "@tamagui/core";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
 import "react-native-reanimated";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -23,12 +23,6 @@ export default function RootLayout() {
     return (
         <TamaguiProvider config={config}>
             <PortalProvider>
-                <View
-                    style={styles.portalHostContainer}
-                    pointerEvents="box-none"
-                >
-                    <PortalHost name="toast" />
-                </View>
                 <AuthProvider>
                     <ToastProvider>
                         <SafeAreaProvider>
