@@ -3,27 +3,28 @@
  * Figma 디자인 기반 지역 선택 UI
  */
 
-import { Colors, Typography, BorderRadius } from "@/constants/designTokens";
+import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { REGIONS, SelectedRegion } from "@/constants/regions";
-import { Checkbox } from "./Checkbox";
-import { Toast } from "./Toast";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
     Modal,
-    View,
-    Text,
-    Pressable,
-    StyleSheet,
-    ScrollView,
     Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
+import { Checkbox } from "./Checkbox";
+import { Toast } from "./Toast";
 
 export interface RegionSelectModalProps {
     visible: boolean;
     selectedRegions: SelectedRegion[];
     onClose: () => void;
     onApply: (regions: SelectedRegion[]) => void;
+    maxRegions?: number; // 기본값: 3
 }
 
 export function RegionSelectModal({
@@ -31,6 +32,7 @@ export function RegionSelectModal({
     selectedRegions: initialSelectedRegions,
     onClose,
     onApply,
+    maxRegions = 3,
 }: RegionSelectModalProps) {
     const [selectedRegionId, setSelectedRegionId] = useState<string>("seoul");
     const [selectedRegions, setSelectedRegions] = useState<SelectedRegion[]>(
@@ -44,7 +46,8 @@ export function RegionSelectModal({
         setSelectedRegions(initialSelectedRegions);
     }, [initialSelectedRegions]);
 
-    const currentRegion = REGIONS.find((r) => r.id === selectedRegionId) || REGIONS[0];
+    const currentRegion =
+        REGIONS.find((r) => r.id === selectedRegionId) || REGIONS[0];
     const currentDistricts = currentRegion.districts;
 
     // 지역이 선택되어 있는지 확인
@@ -64,13 +67,16 @@ export function RegionSelectModal({
             setSelectedRegions(
                 selectedRegions.filter(
                     (r) =>
-                        !(r.regionId === selectedRegionId && r.district === district)
+                        !(
+                            r.regionId === selectedRegionId &&
+                            r.district === district
+                        )
                 )
             );
         } else {
-            // 선택 (최대 3개)
-            if (selectedRegions.length >= 3) {
-                setToastMessage("최대 3개까지 선택할 수 있어요");
+            // 선택 (최대 개수 체크)
+            if (selectedRegions.length >= maxRegions) {
+                setToastMessage(`최대 ${maxRegions}개까지 선택할 수 있어요`);
                 setShowToast(true);
                 return;
             }
@@ -139,7 +145,9 @@ export function RegionSelectModal({
                                         selectedRegionId === region.id &&
                                             styles.regionItemSelected,
                                     ]}
-                                    onPress={() => setSelectedRegionId(region.id)}
+                                    onPress={() =>
+                                        setSelectedRegionId(region.id)
+                                    }
                                 >
                                     <Text
                                         style={[
@@ -172,7 +180,9 @@ export function RegionSelectModal({
                                     >
                                         <Checkbox
                                             checked={isSelected}
-                                            onPress={() => toggleDistrict(district)}
+                                            onPress={() =>
+                                                toggleDistrict(district)
+                                            }
                                         />
                                         <Text style={styles.districtText}>
                                             {district}
@@ -185,7 +195,9 @@ export function RegionSelectModal({
 
                     {/* 선택한 활동 지역 */}
                     <View style={styles.selectedContainer}>
-                        <Text style={styles.selectedTitle}>선택한 활동 지역</Text>
+                        <Text style={styles.selectedTitle}>
+                            선택한 활동 지역
+                        </Text>
                         <View style={styles.selectedList}>
                             {selectedRegions.length === 0 ? (
                                 <Text style={styles.emptyText}>
@@ -193,7 +205,10 @@ export function RegionSelectModal({
                                 </Text>
                             ) : (
                                 selectedRegions.map((region, index) => (
-                                    <View key={index} style={styles.selectedChip}>
+                                    <View
+                                        key={index}
+                                        style={styles.selectedChip}
+                                    >
                                         <Text style={styles.selectedChipText}>
                                             {region.fullName}
                                         </Text>
@@ -220,7 +235,9 @@ export function RegionSelectModal({
                                 style={[styles.button, styles.resetButton]}
                                 onPress={handleReset}
                             >
-                                <Text style={styles.resetButtonText}>초기화</Text>
+                                <Text style={styles.resetButtonText}>
+                                    초기화
+                                </Text>
                             </Pressable>
                             <Pressable
                                 style={[
@@ -415,4 +432,3 @@ const styles = StyleSheet.create({
         color: Colors.extra[500],
     },
 });
-
