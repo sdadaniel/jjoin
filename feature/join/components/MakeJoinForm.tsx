@@ -260,7 +260,6 @@ export function MakeJoinForm() {
                                             ? "typed"
                                             : "placeholder"
                                     }
-                                    errorMessage={errors.description?.message}
                                     multiline
                                     style={styles.textAreaInput}
                                 />

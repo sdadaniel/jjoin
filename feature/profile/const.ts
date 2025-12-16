@@ -128,4 +128,4 @@ export const CATEGORY_LABELS: CategoryLabel[] = [
 export const MAX_REGIONS = 2;
 export const MAX_INTERESTS = 3;
 export const MIN_INTERESTS = 1;
-export const MAX_INTRODUCTION_LENGTH = 300;
+export const MAX_INTRODUCTION_LENGTH = 500;
