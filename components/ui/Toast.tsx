@@ -1,11 +1,11 @@
 /**
- * Toast 컴포넌트 (Tamagui 기반)
+ * Toast 컴포넌트
  * Figma 디자인 시스템 기반 토스트 알림 컴포넌트
  */
 
-import { Colors, Typography, BorderRadius } from "@/constants/designTokens";
+import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { useEffect, useRef } from "react";
-import { styled, YStack, Text, AnimatePresence } from "tamagui";
+import { Animated, Platform, StyleSheet, Text, View } from "react-native";
 
 export interface ToastProps {
     message: string;
@@ -14,48 +14,53 @@ export interface ToastProps {
     duration?: number;
 }
 
-const ToastContainer = styled(YStack, {
-    position: "absolute",
-    top: 60,
-    left: 0,
-    right: 0,
-    alignItems: "center",
-    zIndex: 9999,
-});
-
-const ToastBox = styled(YStack, {
-    backgroundColor: Colors.extra[700],
-    borderRadius: BorderRadius.md,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    minWidth: 200,
-    maxWidth: "90%",
-});
-
-const ToastText = styled(Text, {
-    fontSize: Typography.bodyMedium.fontSize,
-    lineHeight: Typography.bodyMedium.lineHeight,
-    fontWeight: Typography.bodyMedium.fontWeight,
-    color: Colors.white,
-    textAlign: "center",
-});
-
 export function Toast({
     message,
     visible,
     onHide,
-    duration = 3000,
+    duration = 2000,
 }: ToastProps) {
+    const fadeAnim = useRef(new Animated.Value(0)).current;
+    const slideAnim = useRef(new Animated.Value(-20)).current;
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
         if (visible) {
+            // Clear any existing timer
             if (timerRef.current) {
                 clearTimeout(timerRef.current);
             }
 
+            // Animate in
+            Animated.parallel([
+                Animated.timing(fadeAnim, {
+                    toValue: 1,
+                    duration: 200,
+                    useNativeDriver: true,
+                }),
+                Animated.timing(slideAnim, {
+                    toValue: 0,
+                    duration: 200,
+                    useNativeDriver: true,
+                }),
+            ]).start();
+
+            // Auto hide after duration
             timerRef.current = setTimeout(() => {
-                onHide();
+                Animated.parallel([
+                    Animated.timing(fadeAnim, {
+                        toValue: 0,
+                        duration: 200,
+                        useNativeDriver: true,
+                    }),
+                    Animated.timing(slideAnim, {
+                        toValue: -20,
+                        duration: 200,
+                        useNativeDriver: true,
+                    }),
+                ]).start(() => {
+                    onHide();
+                });
             }, duration);
 
             return () => {
@@ -63,30 +68,69 @@ export function Toast({
                     clearTimeout(timerRef.current);
                 }
             };
+        } else {
+            // Reset animations when hidden
+            fadeAnim.setValue(0);
+            slideAnim.setValue(-20);
         }
-    }, [visible, duration, onHide]);
+    }, [visible, duration, onHide, fadeAnim, slideAnim]);
+
+    if (!visible) {
+        return null;
+    }
 
     return (
-        <AnimatePresence>
-            {visible && (
-                <ToastContainer
-                    animation="quick"
-                    enterStyle={{
-                        opacity: 0,
-                        y: -20,
-                    }}
-                    exitStyle={{
-                        opacity: 0,
-                        y: -20,
-                    }}
-                    opacity={1}
-                    y={0}
-                >
-                    <ToastBox>
-                        <ToastText>{message}</ToastText>
-                    </ToastBox>
-                </ToastContainer>
-            )}
-        </AnimatePresence>
+        <View style={styles.container} pointerEvents="none">
+            <Animated.View
+                style={[
+                    styles.toastBox,
+                    {
+                        opacity: fadeAnim,
+                        transform: [{ translateY: slideAnim }],
+                    },
+                ]}
+            >
+                <Text style={styles.toastText}>{message}</Text>
+            </Animated.View>
+        </View>
     );
 }
+
+const styles = StyleSheet.create({
+    container: {
+        position: "absolute",
+        top: Platform.OS === "ios" ? 60 : 40,
+        left: 0,
+        right: 0,
+        alignItems: "center",
+        zIndex: 9999,
+        pointerEvents: "none",
+    },
+    toastBox: {
+        backgroundColor: Colors.extra[700],
+        borderRadius: BorderRadius.md,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        minWidth: 200,
+        maxWidth: "90%",
+        ...Platform.select({
+            ios: {
+                shadowColor: "#000",
+                shadowOffset: {
+                    width: 0,
+                    height: 2,
+                },
+                shadowOpacity: 0.25,
+                shadowRadius: 3.84,
+            },
+            android: {
+                elevation: 5,
+            },
+        }),
+    },
+    toastText: {
+        ...Typography.bodyLarge,
+        color: Colors.white,
+        textAlign: "center",
+    },
+});
