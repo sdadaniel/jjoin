@@ -1,8 +1,9 @@
-import { SegmentedTabBar, Title } from "@/components/ui";
-import { Colors, Typography } from "@/constants/designTokens";
+import { SegmentedPanel, SegmentedTabBar, Title } from "@/components/ui";
+import { Colors } from "@/constants/designTokens";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { CreatedJoinsPanel, JoinedJoinsPanel } from "@/sections/join";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 export default function JoinPlaceholder() {
     useAuthGuard({ requireAuth: true });
@@ -10,7 +11,7 @@ export default function JoinPlaceholder() {
 
     return (
         <View style={styles.container}>
-            <Title text="내 쪼인" style={styles.title} />
+            <Title text="내 쪼인" />
             <View style={styles.tabs}>
                 <SegmentedTabBar
                     tabs={[
@@ -21,8 +22,13 @@ export default function JoinPlaceholder() {
                     onTabPress={(key) => setActiveTab(key)}
                 />
             </View>
-            <Text style={styles.title}>내 쪼인 준비 중이에요</Text>
-            <Text style={styles.subtitle}>곧 기능이 연결될 예정입니다.</Text>
+
+            <SegmentedPanel value="joined" active={activeTab}>
+                <JoinedJoinsPanel />
+            </SegmentedPanel>
+            <SegmentedPanel value="created" active={activeTab}>
+                <CreatedJoinsPanel />
+            </SegmentedPanel>
         </View>
     );
 }
@@ -35,15 +41,5 @@ const styles = StyleSheet.create({
     },
     tabs: {
         width: "100%",
-    },
-    title: {
-        ...Typography.h3,
-        color: Colors.extra[700],
-        textAlign: "center",
-    },
-    subtitle: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[500],
-        textAlign: "center",
     },
 });
