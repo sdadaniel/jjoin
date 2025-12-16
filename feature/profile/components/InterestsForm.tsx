@@ -1,10 +1,13 @@
 /**
  * 관심분야 선택 폼 컴포넌트
+ * react-hook-form Controller를 사용한 구현
  */
 
 import { Input, Tag } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useState } from "react";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
     INTEREST_TAGS,
@@ -12,21 +15,21 @@ import {
     PROFILE_LABELS,
     PROFILE_PLACEHOLDERS,
 } from "../const";
+import { ProfileEditFormValues } from "../schemas/profileEditSchema";
 import { InterestSelectModal } from "./InterestSelectModal";
 
-interface InterestsFormProps {
-    selectedInterests: string[];
-    onSelectedInterestsChange: (interests: string[]) => void;
-    showInterestModal: boolean;
-    onShowInterestModalChange: (show: boolean) => void;
-}
+export function InterestsForm() {
+    const {
+        control,
+        setValue,
+        watch,
+        formState: { errors },
+    } = useFormContext<ProfileEditFormValues>();
 
-export function InterestsForm({
-    selectedInterests,
-    onSelectedInterestsChange,
-    showInterestModal,
-    onShowInterestModalChange,
-}: InterestsFormProps) {
+    const [showInterestModal, setShowInterestModal] = useState(false);
+
+    const selectedInterests = useWatch({ control, name: "selectedInterests" });
+
     // 선택된 태그 정보 가져오기
     const selectedTags = INTEREST_TAGS.filter((tag) =>
         selectedInterests.includes(tag.id)
@@ -35,65 +38,85 @@ export function InterestsForm({
     const maxInterests = MAX_INTERESTS;
 
     const handleInterestApply = (interests: string[]) => {
-        onSelectedInterestsChange(interests);
+        setValue("selectedInterests", interests);
+        setShowInterestModal(false);
+    };
+
+    const handleInterestRemove = (interestId: string) => {
+        const newInterests = selectedInterests.filter(
+            (id) => id !== interestId
+        );
+        setValue("selectedInterests", newInterests);
     };
 
     return (
         <>
-            <View style={styles.inputWrapper}>
-                <View style={styles.labelRow}>
-                    <Text style={styles.label}>{PROFILE_LABELS.interests}</Text>
-                    <Text style={styles.required}>*</Text>
-                </View>
-                <Pressable
-                    style={styles.interestsInputContainer}
-                    onPress={() => onShowInterestModalChange(true)}
-                >
-                    <View style={styles.inputWrapperInner} pointerEvents="none">
-                        <Input
-                            placeholder={PROFILE_PLACEHOLDERS.interests.replace(
-                                "5",
-                                maxInterests.toString()
-                            )}
-                            value=""
-                            onChangeText={() => {}}
-                            state="placeholder"
-                            editable={false}
-                        />
-                        <View style={styles.iconWrapper}>
-                            <MaterialIcons
-                                name="search"
-                                size={24}
-                                color={Colors.extra[400]}
-                            />
+            <Controller
+                control={control}
+                name="selectedInterests"
+                render={({ field: { value } }) => (
+                    <View style={styles.inputWrapper}>
+                        <View style={styles.labelRow}>
+                            <Text style={styles.label}>
+                                {PROFILE_LABELS.interests}
+                            </Text>
+                            <Text style={styles.required}>*</Text>
                         </View>
-                    </View>
-                </Pressable>
-                {/* 선택된 관심사 태그 */}
-                {selectedTags.length > 0 && (
-                    <View style={styles.selectedInterestTags}>
-                        {selectedTags.map((tag) => (
-                            <Tag
-                                key={tag.id}
-                                label={tag.label}
-                                onPress={() => {
-                                    onSelectedInterestsChange(
-                                        selectedInterests.filter(
-                                            (id) => id !== tag.id
-                                        )
-                                    );
-                                }}
-                            />
-                        ))}
+                        <Pressable
+                            style={styles.interestsInputContainer}
+                            onPress={() => setShowInterestModal(true)}
+                        >
+                            <View
+                                style={styles.inputWrapperInner}
+                                pointerEvents="none"
+                            >
+                                <Input
+                                    placeholder={PROFILE_PLACEHOLDERS.interests.replace(
+                                        "5",
+                                        maxInterests.toString()
+                                    )}
+                                    value=""
+                                    onChangeText={() => {}}
+                                    state="placeholder"
+                                    editable={false}
+                                />
+                                <View style={styles.iconWrapper}>
+                                    <MaterialIcons
+                                        name="search"
+                                        size={24}
+                                        color={Colors.extra[400]}
+                                    />
+                                </View>
+                            </View>
+                        </Pressable>
+                        {/* 선택된 관심사 태그 */}
+                        {selectedTags.length > 0 && (
+                            <View style={styles.selectedInterestTags}>
+                                {selectedTags.map((tag) => (
+                                    <Tag
+                                        key={tag.id}
+                                        label={tag.label}
+                                        onPress={() =>
+                                            handleInterestRemove(tag.id)
+                                        }
+                                    />
+                                ))}
+                            </View>
+                        )}
+                        {errors.selectedInterests && (
+                            <Text style={styles.errorText}>
+                                {errors.selectedInterests.message}
+                            </Text>
+                        )}
                     </View>
                 )}
-            </View>
+            />
 
             {/* 관심분야 선택 모달 */}
             <InterestSelectModal
                 visible={showInterestModal}
                 selectedInterests={selectedInterests}
-                onClose={() => onShowInterestModalChange(false)}
+                onClose={() => setShowInterestModal(false)}
                 onApply={handleInterestApply}
                 maxInterests={maxInterests}
             />
@@ -138,5 +161,10 @@ const styles = StyleSheet.create({
         flexWrap: "wrap",
         gap: 8,
         marginTop: 8,
+    },
+    errorText: {
+        ...Typography.caption,
+        color: Colors.error,
+        marginTop: 4,
     },
 });

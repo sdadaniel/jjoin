@@ -1,53 +1,66 @@
 /**
  * 자기소개 입력 폼 컴포넌트
+ * react-hook-form Controller를 사용한 구현
  */
 
 import { Colors, Typography } from "@/constants/designTokens";
+import { Controller, useFormContext } from "react-hook-form";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import {
     MAX_INTRODUCTION_LENGTH,
     PROFILE_LABELS,
     PROFILE_PLACEHOLDERS,
 } from "../const";
+import { ProfileEditFormValues } from "../schemas/profileEditSchema";
 
-interface IntroductionFormProps {
-    introduction: string;
-    onIntroductionChange: (value: string) => void;
-    maxLength?: number; // 기본값: MAX_INTRODUCTION_LENGTH
-}
+export function IntroductionForm() {
+    const {
+        control,
+        watch,
+        formState: { errors },
+    } = useFormContext<ProfileEditFormValues>();
 
-export function IntroductionForm({
-    introduction,
-    onIntroductionChange,
-    maxLength = MAX_INTRODUCTION_LENGTH,
-}: IntroductionFormProps) {
-    const handleTextChange = (text: string) => {
-        if (text.length <= maxLength) {
-            onIntroductionChange(text);
-        }
-    };
+    const introduction = watch("introduction");
+    const maxLength = MAX_INTRODUCTION_LENGTH;
 
     return (
-        <View style={styles.inputWrapper}>
-            <View style={styles.labelRow}>
-                <Text style={styles.label}>{PROFILE_LABELS.introduction}</Text>
-            </View>
-            <View style={styles.textAreaContainer}>
-                <TextInput
-                    style={styles.textArea}
-                    placeholder={PROFILE_PLACEHOLDERS.introduction}
-                    placeholderTextColor={Colors.extra[400]}
-                    value={introduction}
-                    onChangeText={handleTextChange}
-                    multiline
-                    maxLength={maxLength}
-                    textAlignVertical="top"
-                />
-                <Text style={styles.charCount}>
-                    {introduction.length}/{maxLength}
-                </Text>
-            </View>
-        </View>
+        <Controller
+            control={control}
+            name="introduction"
+            render={({ field: { onChange, value } }) => (
+                <View style={styles.inputWrapper}>
+                    <View style={styles.labelRow}>
+                        <Text style={styles.label}>
+                            {PROFILE_LABELS.introduction}
+                        </Text>
+                    </View>
+                    <View style={styles.textAreaContainer}>
+                        <TextInput
+                            style={styles.textArea}
+                            placeholder={PROFILE_PLACEHOLDERS.introduction}
+                            placeholderTextColor={Colors.extra[400]}
+                            value={value || ""}
+                            onChangeText={(text) => {
+                                if (text.length <= maxLength) {
+                                    onChange(text);
+                                }
+                            }}
+                            multiline
+                            maxLength={maxLength}
+                            textAlignVertical="top"
+                        />
+                        <Text style={styles.charCount}>
+                            {(value || "").length}/{maxLength}
+                        </Text>
+                    </View>
+                    {errors.introduction && (
+                        <Text style={styles.errorText}>
+                            {errors.introduction.message}
+                        </Text>
+                    )}
+                </View>
+            )}
+        />
     );
 }
 
@@ -87,5 +100,10 @@ const styles = StyleSheet.create({
         position: "absolute",
         bottom: 12,
         right: 16,
+    },
+    errorText: {
+        ...Typography.caption,
+        color: Colors.error,
+        marginTop: 4,
     },
 });
