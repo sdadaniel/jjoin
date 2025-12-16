@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
         position: "absolute",
         right: 16,
         top: "50%",
-        transform: [{ translateY: -12 }],
+        transform: [{ translateY: "-50%" }],
         zIndex: 1,
         pointerEvents: "none",
     },
