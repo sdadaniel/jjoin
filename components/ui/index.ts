@@ -16,6 +16,7 @@ export type { InputProps, InputState } from "./Input";
 export { Chip } from "./Chip";
 export type { ChipProps, ChipStyle, ChipVariant } from "./Chip";
 
+export { useToast } from "@/context/toast";
 export { Toast } from "./Toast";
 export type { ToastProps } from "./Toast";
 
