@@ -3,7 +3,7 @@
  * 레이아웃에서 간격을 만들기 위한 컴포넌트
  */
 
-import { View, StyleSheet } from "react-native";
+import { View } from "react-native";
 
 export type SpacerDirection = "horizontal" | "vertical";
 
@@ -28,10 +28,3 @@ export function Spacer({ direction = "vertical", size = 8 }: SpacerProps) {
 
     return <View style={style} />;
 }
-
-
-
-
-
-
-

@@ -22,4 +22,3 @@ export function formatInterests(interestIds?: string[] | null): string[] {
 
     return interestIds.map((id) => getInterestLabel(id));
 }
-
