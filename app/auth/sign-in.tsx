@@ -114,6 +114,7 @@ const LoginScreen = () => {
                                 ]}
                             >
                                 <View style={styles.profileImageContainer}>
+                                    {/* TODO: expo image로 개선 */}
                                     <Image
                                         source={profileImages[index]}
                                         style={styles.profileImage}
