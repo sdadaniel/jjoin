@@ -6,30 +6,15 @@ import { SelectedRegion } from "@/constants/regions";
 import { User } from "@/service/member/type";
 import { useUserStore } from "@/store";
 import { formatDate } from "@/util/date";
-import { STORAGE_BUCKET_PROFILE_IMAGE } from "@/util/storage";
+import {
+    STORAGE_BUCKET_PROFILE_IMAGE,
+    uploadProfileImage,
+} from "@/util/storage";
 import { supabase } from "@/util/supabase";
 import { useRouter } from "expo-router";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Alert, Platform } from "react-native";
 import { convertRegionCodesToSelectedRegions, getRegionCodes } from "../utils";
-
-const inferMimeType = (uri: string) => {
-    const ext = uri.split(".").pop()?.toLowerCase();
-    switch (ext) {
-        case "jpg":
-        case "jpeg":
-            return "image/jpeg";
-        case "png":
-            return "image/png";
-        case "heic":
-        case "heif":
-            return "image/heic";
-        case "webp":
-            return "image/webp";
-        default:
-            return "application/octet-stream";
-    }
-};
 
 interface ProfileEditContextValue {
     // 기본 정보 상태
@@ -202,72 +187,13 @@ export function ProfileEditProvider({
             const regionCodes = getRegionCodes(selectedRegions);
 
             let file_url = currentUser.file_url;
-            const oldFileUrl = currentUser.file_url; // 기존 이미지 경로 저장
 
             // 프로필 이미지가 변경된 경우 업로드
             if (profileImage && profileImage !== currentUser.file_url) {
-                // 로컬 파일인 경우 (file:// 또는 http://localhost로 시작)
-                if (
-                    profileImage.startsWith("file://") ||
-                    profileImage.startsWith("http://localhost")
-                ) {
-                    // profileImage를 파일로 읽어 Supabase Storage에 업로드
-                    const fetchRes = await fetch(profileImage);
-                    const contentType =
-                        fetchRes.headers.get("content-type") ||
-                        inferMimeType(profileImage);
-                    const arrayBuffer = await fetchRes.arrayBuffer();
-
-                    // 항상 새로운 파일명 생성 (캐싱 문제 방지)
-                    const originalFileName =
-                        profileImage.split("/").pop() || "image.jpg";
-                    const [nameWithoutExt, ext] = originalFileName.split(".");
-                    const timestamp = Date.now();
-                    const randomNum = Math.floor(Math.random() * 10000);
-                    const fileName = `${nameWithoutExt}_${timestamp}_${randomNum}.${
-                        ext || "jpg"
-                    }`;
-
-                    const { data: uploadData, error: uploadError } =
-                        await supabase.storage
-                            .from(STORAGE_BUCKET_PROFILE_IMAGE)
-                            .upload(fileName, arrayBuffer, {
-                                contentType,
-                            });
-                    if (uploadError) {
-                        throw uploadError;
-                    }
-
-                    file_url = uploadData.path;
-
-                    // 기존 이미지가 Supabase Storage에 있는 경우 삭제
-                    if (
-                        oldFileUrl &&
-                        !oldFileUrl.startsWith("http://") &&
-                        !oldFileUrl.startsWith("https://")
-                    ) {
-                        // 기존 이미지가 Storage 경로인 경우에만 삭제
-                        const { error: deleteError } = await supabase.storage
-                            .from(STORAGE_BUCKET_PROFILE_IMAGE)
-                            .remove([oldFileUrl]);
-
-                        // 삭제 에러는 로그만 남기고 계속 진행 (이미 새 이미지 업로드 성공)
-                        if (deleteError) {
-                            console.warn(
-                                "기존 이미지 삭제 실패:",
-                                deleteError.message
-                            );
-                        }
-                    }
-                } else if (
-                    profileImage.startsWith("http://") ||
-                    profileImage.startsWith("https://")
-                ) {
-                    // 이미 Supabase URL인 경우 경로만 추출
-                    // URL에서 경로 부분만 추출하는 로직 필요
-                    // 일단 그대로 사용
-                    file_url = profileImage;
-                }
+                file_url = await uploadProfileImage(
+                    profileImage,
+                    currentUser.file_url
+                );
             }
 
             const updateData = {

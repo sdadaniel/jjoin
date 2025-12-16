@@ -82,3 +82,111 @@ export function resolveSupabaseImageUrl(path?: string | null) {
 
     return data.publicUrl;
 }
+
+/**
+ * URI에서 MIME 타입 추론
+ */
+function inferMimeType(uri: string): string {
+    const ext = uri.split(".").pop()?.toLowerCase();
+    switch (ext) {
+        case "jpg":
+        case "jpeg":
+            return "image/jpeg";
+        case "png":
+            return "image/png";
+        case "heic":
+        case "heif":
+            return "image/heic";
+        case "webp":
+            return "image/webp";
+        default:
+            return "application/octet-stream";
+    }
+}
+
+/**
+ * 로컬 파일인지 확인 (file:// 또는 http://localhost로 시작)
+ */
+function isLocalFile(uri: string): boolean {
+    return uri.startsWith("file://") || uri.startsWith("http://localhost");
+}
+
+/**
+ * Storage 경로인지 확인 (http:// 또는 https://로 시작하지 않는 경우)
+ */
+function isStoragePath(path: string): boolean {
+    return !path.startsWith("http://") && !path.startsWith("https://");
+}
+
+/**
+ * 고유한 파일명 생성 (캐싱 문제 방지)
+ */
+function generateUniqueFileName(originalFileName: string): string {
+    const [nameWithoutExt, ext] = originalFileName.split(".");
+    const timestamp = Date.now();
+    const randomNum = Math.floor(Math.random() * 10000);
+    return `${nameWithoutExt}_${timestamp}_${randomNum}.${ext || "jpg"}`;
+}
+
+/**
+ * 기존 프로필 이미지 삭제
+ */
+async function deleteOldProfileImage(oldFileUrl: string): Promise<void> {
+    if (!isStoragePath(oldFileUrl)) {
+        return; // 외부 URL은 삭제하지 않음
+    }
+
+    const { error } = await supabase.storage
+        .from(STORAGE_BUCKET_PROFILE_IMAGE)
+        .remove([oldFileUrl]);
+
+    if (error) {
+        console.warn("기존 이미지 삭제 실패:", error.message);
+    }
+}
+
+/**
+ * 프로필 이미지를 Supabase Storage에 업로드
+ * @param profileImageUri - 업로드할 이미지 URI (file:// 또는 http://localhost)
+ * @param oldFileUrl - 기존 이미지 경로 (삭제용, null 가능)
+ * @returns 새로 업로드된 파일 경로
+ */
+export async function uploadProfileImage(
+    profileImageUri: string,
+    oldFileUrl: string | null
+): Promise<string> {
+    // 로컬 파일이 아니면 그대로 반환
+    if (!isLocalFile(profileImageUri)) {
+        return profileImageUri;
+    }
+
+    // 파일 읽기
+    const fetchRes = await fetch(profileImageUri);
+    const contentType =
+        fetchRes.headers.get("content-type") || inferMimeType(profileImageUri);
+    const arrayBuffer = await fetchRes.arrayBuffer();
+
+    // 고유 파일명 생성
+    const originalFileName = profileImageUri.split("/").pop() || "image.jpg";
+    const fileName = generateUniqueFileName(originalFileName);
+
+    // 업로드
+    const { data: uploadData, error: uploadError } = await supabase.storage
+        .from(STORAGE_BUCKET_PROFILE_IMAGE)
+        .upload(fileName, arrayBuffer, {
+            contentType,
+        });
+
+    if (uploadError) {
+        throw uploadError;
+    }
+
+    // 기존 이미지 삭제 (비동기, 에러는 무시)
+    if (oldFileUrl) {
+        deleteOldProfileImage(oldFileUrl).catch((error) => {
+            console.warn("기존 이미지 삭제 중 오류:", error);
+        });
+    }
+
+    return uploadData.path;
+}
