@@ -3,7 +3,7 @@
  * react-hook-form Controller를 사용한 구현
  */
 
-import { Avatar, Chip, Input, RegionSelectModal, Tag } from "@/components/ui";
+import { Avatar, Input, RegionSelectModal, Tag } from "@/components/ui";
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { MAX_REGIONS } from "@/feature/profile/const";
 import { formatDate } from "@/util/date";
@@ -29,6 +29,7 @@ import {
     STEP1_LABELS,
     STEP1_PLACEHOLDERS,
 } from "./const";
+import { GenderChip } from "./GenderChip";
 import { SignUpFormValues } from "./schemas/signUpSchema";
 
 export function SignUpStep1() {
@@ -171,13 +172,11 @@ export function SignUpStep1() {
                                                 key={option.value}
                                                 style={styles.genderOption}
                                             >
-                                                <Chip
+                                                <GenderChip
                                                     label={option.label}
                                                     selected={
                                                         value === option.value
                                                     }
-                                                    variant="single"
-                                                    style="fill"
                                                     onPress={() =>
                                                         onChange(option.value)
                                                     }
