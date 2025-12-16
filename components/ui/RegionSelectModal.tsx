@@ -43,19 +43,22 @@ export function RegionSelectModal({
 
     const { showToast } = useToast();
 
-    // 초기 선택 지역이 변경되면 내부 상태 업데이트
+    // 모달이 열릴 때마다 초기 상태로 리셋
     useEffect(() => {
-        setSelectedRegions(initialSelectedRegions);
-        // 선택된 지역이 있으면 첫 번째 선택된 지역의 regionId로 이동
-        if (initialSelectedRegions.length > 0) {
-            setSelectedRegionId(initialSelectedRegions[0].regionId);
-        }
-    }, [initialSelectedRegions]);
-
-    // 모달이 열릴 때 선택된 지역이 있으면 해당 지역으로 이동
-    useEffect(() => {
-        if (visible && initialSelectedRegions.length > 0) {
-            setSelectedRegionId(initialSelectedRegions[0].regionId);
+        if (visible) {
+            console.log("visible", initialSelectedRegions);
+            setSelectedRegions(initialSelectedRegions);
+            // 선택된 지역이 있으면 첫 번째 선택된 지역의 regionId로 이동
+            if (initialSelectedRegions.length > 0) {
+                console.log(
+                    "initialSelectedRegions",
+                    initialSelectedRegions[0].regionId
+                );
+                setSelectedRegionId(initialSelectedRegions[0].regionId);
+            } else {
+                console.log("setSelectedRegionId ");
+                // 선택된 지역이 없으면 기본값(seoul)으로 설정
+            }
         }
     }, [visible, initialSelectedRegions]);
 
@@ -217,7 +220,7 @@ export function RegionSelectModal({
                                     <Tag
                                         key={index}
                                         label={region.fullName}
-                                        onRemove={() => removeRegion(index)}
+                                        onPress={() => removeRegion(index)}
                                     />
                                 ))
                             )}
