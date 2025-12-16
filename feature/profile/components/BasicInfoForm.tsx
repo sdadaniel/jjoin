@@ -3,13 +3,7 @@
  * 프로필 이미지, 닉네임, 성별, 생년월일, 활동지역 입력
  */
 
-import {
-    Avatar,
-    Chip,
-    Input,
-    RegionSelectModal,
-    RegionTag,
-} from "@/components/ui";
+import { Avatar, Chip, Input, RegionSelectModal, Tag } from "@/components/ui";
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { SelectedRegion } from "@/constants/regions";
 import { formatBirthDateDisplay, formatDate } from "@/util/date";
@@ -338,7 +332,7 @@ export function BasicInfoForm({
                     {selectedRegions.length > 0 && (
                         <View style={styles.selectedRegionTags}>
                             {selectedRegions.map((region, index) => (
-                                <RegionTag
+                                <Tag
                                     key={index}
                                     label={region.fullName}
                                     onRemove={() => handleRegionRemove(index)}
