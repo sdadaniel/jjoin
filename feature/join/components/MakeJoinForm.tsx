@@ -9,7 +9,7 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
-import { INTEREST_TAGS } from "@/sections/auth/sign-up/const";
+import { CATEGORY_LABELS, INTEREST_TAGS } from "@/sections/auth/sign-up/const";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
@@ -73,9 +73,7 @@ export function MakeJoinForm() {
                     />
                 )}
             />
-
             <Spacer size={24} />
-
             {/* 카테고리 */}
             <Controller
                 control={control}
@@ -98,8 +96,7 @@ export function MakeJoinForm() {
                             <Pressable
                                 style={[
                                     styles.selectButton,
-                                    errors.category &&
-                                        styles.selectButtonError,
+                                    errors.category && styles.selectButtonError,
                                 ]}
                                 onPress={() => setShowCategoryModal(true)}
                             >
@@ -127,24 +124,34 @@ export function MakeJoinForm() {
                     );
                 }}
             />
-
             {/* 선택된 카테고리 표시 (input 밖) */}
-            {watchCategory && (
-                <View style={styles.tagsContainer}>
-                    <Tag
-                        label={
-                            INTEREST_TAGS.find((tag) => tag.id === watchCategory)
-                                ?.label || ""
-                        }
-                        onPress={() => {
-                            setValue("category", null);
-                        }}
-                    />
-                </View>
-            )}
+            {watchCategory &&
+                (() => {
+                    const selectedTag = INTEREST_TAGS.find(
+                        (tag) => tag.id === watchCategory
+                    );
+                    if (!selectedTag) return null;
 
+                    const mainCategory = CATEGORY_LABELS.find(
+                        (cat) => cat.key === selectedTag.category
+                    )?.value;
+                    const subCategory = selectedTag.label;
+                    const formattedLabel = mainCategory
+                        ? `${mainCategory}•${subCategory}`
+                        : subCategory;
+
+                    return (
+                        <View style={styles.tagsContainer}>
+                            <Tag
+                                label={formattedLabel}
+                                onPress={() => {
+                                    setValue("category", null);
+                                }}
+                            />
+                        </View>
+                    );
+                })()}
             <Spacer size={24} />
-
             {/* 활동지역 */}
             <Controller
                 control={control}
@@ -202,9 +209,7 @@ export function MakeJoinForm() {
                     ))}
                 </View>
             )}
-
             <Spacer size={24} />
-
             {/* 모임소개 */}
             <Controller
                 control={control}
@@ -254,9 +259,7 @@ export function MakeJoinForm() {
                     </View>
                 )}
             />
-
             <Spacer size={24} />
-
             {/* 대표사진 */}
             <Controller
                 control={control}
@@ -276,9 +279,7 @@ export function MakeJoinForm() {
                     </View>
                 )}
             />
-
             <Spacer size={24} />
-
             {/* 최대정원 */}
             <Controller
                 control={control}
@@ -310,9 +311,7 @@ export function MakeJoinForm() {
                     </View>
                 )}
             />
-
             <Spacer size={100} />
-
             {/* 모달들 */}
             <CategorySelectModal
                 visible={showCategoryModal}
@@ -323,7 +322,6 @@ export function MakeJoinForm() {
                     setShowCategoryModal(false);
                 }}
             />
-
             <RegionSelectModal
                 visible={showRegionModal}
                 selectedRegions={regions}

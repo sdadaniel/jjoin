@@ -98,7 +98,6 @@ export function CategorySelectModal({
                 <View style={styles.contentContainer}>
                     {/* 대카테고리 선택 (라디오) - 왼쪽 */}
                     <View style={styles.leftSection}>
-                        <Text style={styles.sectionTitle}>대카테고리</Text>
                         <ScrollView
                             style={styles.scrollView}
                             contentContainerStyle={styles.scrollContent}
@@ -107,12 +106,7 @@ export function CategorySelectModal({
                             <View style={styles.mainCategoryList}>
                                 {CATEGORY_LABELS.map((category) => {
                                     // 현재 대카테고리에 선택된 소카테고리가 있는지 확인
-                                    const hasSelectedSub =
-                                        selectedSubCategoryId &&
-                                        INTEREST_TAGS.find(
-                                            (tag) =>
-                                                tag.id === selectedSubCategoryId
-                                        )?.category === category.key;
+
                                     return (
                                         <Pressable
                                             key={category.key}
@@ -128,12 +122,6 @@ export function CategorySelectModal({
                                                 );
                                             }}
                                         >
-                                            <Radio
-                                                selected={
-                                                    currentMainCategory ===
-                                                    category.key
-                                                }
-                                            />
                                             <Text
                                                 style={[
                                                     styles.mainCategoryLabel,
@@ -144,15 +132,6 @@ export function CategorySelectModal({
                                             >
                                                 {category.value}
                                             </Text>
-                                            {hasSelectedSub && (
-                                                <View style={styles.badge}>
-                                                    <Text
-                                                        style={styles.badgeText}
-                                                    >
-                                                        ✓
-                                                    </Text>
-                                                </View>
-                                            )}
                                         </Pressable>
                                     );
                                 })}
@@ -163,7 +142,6 @@ export function CategorySelectModal({
                     {/* 소카테고리 선택 (체크박스) - 오른쪽 */}
                     {currentMainCategory && (
                         <View style={styles.rightSection}>
-                            <Text style={styles.sectionTitle}>소카테고리</Text>
                             <ScrollView
                                 style={styles.scrollView}
                                 contentContainerStyle={styles.scrollContent}
@@ -176,11 +154,7 @@ export function CategorySelectModal({
                                         return (
                                             <Pressable
                                                 key={tag.id}
-                                                style={[
-                                                    styles.subCategoryItem,
-                                                    isSelected &&
-                                                        styles.subCategoryItemSelected,
-                                                ]}
+                                                style={[styles.subCategoryItem]}
                                                 onPress={() =>
                                                     toggleSubCategory(tag.id)
                                                 }
@@ -238,11 +212,9 @@ const styles = StyleSheet.create({
         flex: 1,
         borderRightWidth: 1,
         borderRightColor: Colors.extra[200],
-        padding: Spacing.lg,
     },
     rightSection: {
         flex: 1,
-        padding: Spacing.lg,
     },
     scrollView: {
         flex: 1,
@@ -262,9 +234,8 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         gap: Spacing.md,
-        paddingVertical: Spacing.sm,
-        paddingHorizontal: Spacing.sm,
-        borderRadius: 8,
+        paddingVertical: 12,
+        paddingHorizontal: 20,
     },
     mainCategoryItemSelected: {
         backgroundColor: Colors.primary[100],
@@ -284,9 +255,8 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         gap: Spacing.md,
-        paddingVertical: Spacing.sm,
-        paddingHorizontal: Spacing.sm,
-        borderRadius: 8,
+        paddingVertical: 12,
+        paddingHorizontal: 20,
     },
     subCategoryItemSelected: {
         backgroundColor: Colors.primary[100],
