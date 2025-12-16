@@ -1,0 +1,435 @@
+/**
+ * 쪼인 만들기 폼 컴포넌트
+ */
+
+import { Input, RegionSelectModal, Spacer, Tag } from "@/components/ui";
+import {
+    BorderRadius,
+    Colors,
+    Spacing,
+    Typography,
+} from "@/constants/designTokens";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useState } from "react";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { MakeJoinFormValues } from "../schemas/makeJoinSchema";
+import { CategorySelectModal } from "./CategorySelectModal";
+import { ImageUploader } from "./ImageUploader";
+
+export function MakeJoinForm() {
+    const {
+        control,
+        setValue,
+        watch,
+        formState: { errors },
+    } = useFormContext<MakeJoinFormValues>();
+
+    const [showCategoryModal, setShowCategoryModal] = useState(false);
+    const [showRegionModal, setShowRegionModal] = useState(false);
+
+    const regions = watch("regions");
+    const description = watch("description");
+
+    const watchCategories = useWatch({
+        control,
+        name: "categories",
+    });
+    const watchRegions = useWatch({
+        control,
+        name: "regions",
+    });
+
+    // 글자수 카운트 (띄어쓰기 제외)
+    const characterCount = description.replace(/\s/g, "").length;
+
+    return (
+        <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+        >
+            {/* 쪼인명 */}
+            <Controller
+                control={control}
+                name="title"
+                render={({ field: { onChange, value } }) => (
+                    <Input
+                        label="쪼인명"
+                        required
+                        placeholder="2~30자 이내로 작성해주세요"
+                        value={value}
+                        onChangeText={onChange}
+                        autoCapitalize="sentences"
+                        state={
+                            errors.title
+                                ? "error"
+                                : value
+                                ? "typed"
+                                : "placeholder"
+                        }
+                        errorMessage={errors.title?.message}
+                    />
+                )}
+            />
+
+            <Spacer size={24} />
+
+            {/* 카테고리 */}
+            <Controller
+                control={control}
+                name="categories"
+                render={({ field: { value, onChange } }) => {
+                    const displayText =
+                        value.length > 0 ? `${value.length}개 선택됨` : "";
+
+                    return (
+                        <View style={styles.section}>
+                            <View style={styles.labelRow}>
+                                <Text style={styles.sectionLabel}>
+                                    카테고리
+                                </Text>
+                                <Text style={styles.required}>*</Text>
+                            </View>
+                            <Pressable
+                                style={[
+                                    styles.selectButton,
+                                    errors.categories &&
+                                        styles.selectButtonError,
+                                ]}
+                                onPress={() => setShowCategoryModal(true)}
+                            >
+                                {displayText ? (
+                                    <Text style={styles.selectedText}>
+                                        {displayText}
+                                    </Text>
+                                ) : (
+                                    <Text style={styles.placeholderText}>
+                                        카테고리를 선택해주세요
+                                    </Text>
+                                )}
+                                <MaterialIcons
+                                    name="search"
+                                    size={24}
+                                    color={Colors.extra[400]}
+                                />
+                            </Pressable>
+                            {errors.categories && (
+                                <Text style={styles.errorText}>
+                                    {errors.categories.message}
+                                </Text>
+                            )}
+                        </View>
+                    );
+                }}
+            />
+
+            {/* 선택된 카테고리들 표시 (input 밖) */}
+            {watchCategories.length > 0 && (
+                <View style={styles.tagsContainer}>
+                    {watchCategories.map((category, index) => (
+                        <Tag
+                            key={index}
+                            label={`${category.mainCategory}•${category.subCategory}`}
+                            onRemove={() => {
+                                const newCategories = watchCategories.filter(
+                                    (_, i) => i !== index
+                                );
+                                setValue("categories", newCategories);
+                            }}
+                        />
+                    ))}
+                </View>
+            )}
+
+            <Spacer size={24} />
+
+            {/* 활동지역 */}
+            <Controller
+                control={control}
+                name="regions"
+                render={({ field: { value } }) => (
+                    <View style={styles.section}>
+                        <View style={styles.labelRow}>
+                            <Text style={styles.sectionLabel}>활동지역</Text>
+                            <Text style={styles.required}>*</Text>
+                        </View>
+                        <Pressable
+                            style={[
+                                styles.selectButton,
+                                errors.regions && styles.selectButtonError,
+                            ]}
+                            onPress={() => setShowRegionModal(true)}
+                        >
+                            {value.length > 0 ? (
+                                <Text style={styles.selectedText}>
+                                    {value.length}개 선택됨
+                                </Text>
+                            ) : (
+                                <Text style={styles.placeholderText}>
+                                    활동지역을 선택해주세요
+                                </Text>
+                            )}
+                            <MaterialIcons
+                                name="search"
+                                size={24}
+                                color={Colors.extra[400]}
+                            />
+                        </Pressable>
+                        {errors.regions && (
+                            <Text style={styles.errorText}>
+                                {errors.regions.message}
+                            </Text>
+                        )}
+                    </View>
+                )}
+            />
+            {/* 선택된 활동지역들 표시 (input 밖) */}
+            {watchRegions.length > 0 && (
+                <View style={styles.tagsContainer}>
+                    {watchRegions.map((region, index) => (
+                        <Tag
+                            key={index}
+                            label={region.fullName}
+                            onRemove={() => {
+                                const newRegions = watchRegions.filter(
+                                    (_, i) => i !== index
+                                );
+                                setValue("regions", newRegions);
+                            }}
+                        />
+                    ))}
+                </View>
+            )}
+
+            <Spacer size={24} />
+
+            {/* 모임소개 */}
+            <Controller
+                control={control}
+                name="description"
+                render={({ field: { onChange, value } }) => (
+                    <View style={styles.section}>
+                        <View style={styles.labelRow}>
+                            <Text style={styles.sectionLabel}>모임소개</Text>
+                            <Text style={styles.required}>*</Text>
+                        </View>
+                        <View style={styles.textAreaWrapper}>
+                            <View style={styles.textAreaContainer}>
+                                <Input
+                                    placeholder="우리 모임을 간단하게 소개해주세요"
+                                    value={value}
+                                    onChangeText={(text) => {
+                                        // 500자 제한
+                                        if (
+                                            text.replace(/\s/g, "").length <=
+                                            500
+                                        ) {
+                                            onChange(text);
+                                        }
+                                    }}
+                                    autoCapitalize="sentences"
+                                    state={
+                                        errors.description
+                                            ? "error"
+                                            : value
+                                            ? "typed"
+                                            : "placeholder"
+                                    }
+                                    errorMessage={errors.description?.message}
+                                    multiline
+                                    style={styles.textAreaInput}
+                                />
+                            </View>
+                            <Text style={styles.characterCount}>
+                                {characterCount}/500
+                            </Text>
+                        </View>
+                        {errors.description && (
+                            <Text style={styles.errorText}>
+                                {errors.description.message}
+                            </Text>
+                        )}
+                    </View>
+                )}
+            />
+
+            <Spacer size={24} />
+
+            {/* 대표사진 */}
+            <Controller
+                control={control}
+                name="images"
+                render={({ field: { value, onChange } }) => (
+                    <View style={styles.section}>
+                        <ImageUploader
+                            images={value}
+                            onImagesChange={onChange}
+                            maxImages={5}
+                        />
+                        {errors.images && (
+                            <Text style={styles.errorText}>
+                                {errors.images.message}
+                            </Text>
+                        )}
+                    </View>
+                )}
+            />
+
+            <Spacer size={24} />
+
+            {/* 최대정원 */}
+            <Controller
+                control={control}
+                name="maxParticipants"
+                render={({ field: { onChange, value } }) => (
+                    <View style={styles.section}>
+                        <View style={styles.labelRow}>
+                            <Text style={styles.sectionLabel}>최대정원</Text>
+                            <Text style={styles.required}>*</Text>
+                        </View>
+                        <View style={styles.maxParticipantsWrapper}>
+                            <Input
+                                placeholder="300"
+                                value={value}
+                                onChangeText={onChange}
+                                keyboardType="number-pad"
+                                state={
+                                    errors.maxParticipants
+                                        ? "error"
+                                        : value
+                                        ? "typed"
+                                        : "placeholder"
+                                }
+                                errorMessage={errors.maxParticipants?.message}
+                                style={styles.maxParticipantsInput}
+                            />
+                            <Text style={styles.suffix}>명</Text>
+                        </View>
+                    </View>
+                )}
+            />
+
+            <Spacer size={100} />
+
+            {/* 모달들 */}
+            <CategorySelectModal
+                visible={showCategoryModal}
+                selectedCategories={watch("categories")}
+                onClose={() => setShowCategoryModal(false)}
+                onApply={(selectedCategories) => {
+                    setValue("categories", selectedCategories);
+                    setShowCategoryModal(false);
+                }}
+            />
+
+            <RegionSelectModal
+                visible={showRegionModal}
+                selectedRegions={regions}
+                onClose={() => setShowRegionModal(false)}
+                onApply={(selectedRegions) => {
+                    setValue("regions", selectedRegions);
+                    setShowRegionModal(false);
+                }}
+                maxRegions={5}
+            />
+        </ScrollView>
+    );
+}
+
+const styles = StyleSheet.create({
+    scrollContent: {
+        flexGrow: 1,
+        paddingHorizontal: Spacing.lg,
+        paddingTop: 24,
+        paddingBottom: 100,
+    },
+    section: {
+        gap: Spacing.md,
+    },
+    labelRow: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    sectionLabel: {
+        ...Typography.subtitleMedium,
+        color: Colors.extra[700],
+    },
+    required: {
+        ...Typography.subtitleMedium,
+        color: Colors.error,
+        marginLeft: 2,
+    },
+    selectButton: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingVertical: Spacing.md,
+        paddingHorizontal: Spacing.md,
+        borderRadius: BorderRadius.md,
+        borderWidth: 1,
+        borderColor: Colors.extra[300],
+        backgroundColor: Colors.white,
+        minHeight: 52,
+    },
+    selectedText: {
+        ...Typography.bodyLarge,
+        color: Colors.extra[700],
+        flex: 1,
+    },
+    placeholderText: {
+        ...Typography.bodyLarge,
+        color: Colors.extra[400],
+        flex: 1,
+    },
+    regionTagsContainer: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: Spacing.sm,
+        flex: 1,
+    },
+    textAreaWrapper: {
+        gap: Spacing.xs,
+    },
+    textAreaContainer: {
+        minHeight: 100,
+    },
+    textAreaInput: {
+        minHeight: 100,
+        textAlignVertical: "top",
+        paddingTop: 14,
+    },
+    characterCount: {
+        ...Typography.caption,
+        color: Colors.extra[500],
+        textAlign: "right",
+        marginTop: Spacing.xs,
+    },
+    maxParticipantsWrapper: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: Spacing.sm,
+    },
+    maxParticipantsInput: {
+        flex: 1,
+    },
+    suffix: {
+        ...Typography.bodyLarge,
+        color: Colors.extra[700],
+    },
+    selectButtonError: {
+        borderColor: Colors.error,
+    },
+    errorText: {
+        ...Typography.caption,
+        color: Colors.error,
+        marginTop: Spacing.xs,
+    },
+    tagsContainer: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: Spacing.sm,
+        marginTop: Spacing.md,
+        paddingHorizontal: Spacing.lg,
+    },
+});
