@@ -5,7 +5,7 @@
 
 import { Chip } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
-import { Controller, useFormContext } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { StyleSheet, Text, View } from "react-native";
 import {
     CATEGORY_LABELS,
@@ -19,23 +19,20 @@ export function SignUpStep3() {
     const {
         control,
         setValue,
-        watch,
         formState: { errors },
     } = useFormContext<SignUpFormValues>();
 
-    const selectedInterests = watch("selectedInterests");
+    const selectedInterests =
+        useWatch({ control, name: "selectedInterests" }) || [];
 
     const handleTagPress = (tagId: string) => {
-        if (selectedInterests.includes(tagId)) {
-            // 이미 선택된 태그면 제거
-            setValue(
-                "selectedInterests",
-                selectedInterests.filter((id) => id !== tagId)
-            );
-        } else {
-            // 선택되지 않은 태그면 추가
-            setValue("selectedInterests", [...selectedInterests, tagId]);
-        }
+        const next = selectedInterests.includes(tagId)
+            ? selectedInterests.filter((id) => id !== tagId)
+            : [...selectedInterests, tagId];
+        setValue("selectedInterests", next, {
+            shouldValidate: true,
+            shouldDirty: true,
+        });
     };
 
     // 카테고리별로 태그 그룹화
