@@ -125,22 +125,9 @@ export function RegionSelectModal({
                 animationType="slide"
                 transparent={false}
                 onRequestClose={onClose}
+                title="활동지역"
             >
                 <View style={styles.container}>
-                    {/* 헤더 (GNB) */}
-                    <View style={styles.header}>
-                        <Pressable onPress={onClose} style={styles.backButton}>
-                            <MaterialIcons
-                                name="arrow-back-ios"
-                                size={24}
-                                color={Colors.extra[700]}
-                            />
-                        </Pressable>
-                        <Text style={styles.headerTitle}>활동지역</Text>
-                        <View style={styles.headerSpacer} />
-                    </View>
-
-                    {/* 지역 선택 영역 */}
                     <View style={styles.regionContainer}>
                         {/* 왼쪽: 광역자치단체 */}
                         <ScrollView
@@ -412,6 +399,7 @@ const styles = StyleSheet.create({
         justifyContent: "center",
     },
     resetButton: {
+        flex: 1,
         backgroundColor: Colors.extra[200],
     },
     resetButtonText: {
@@ -420,6 +408,7 @@ const styles = StyleSheet.create({
         fontWeight: "600",
     },
     applyButton: {
+        flex: 2,
         backgroundColor: Colors.primary[300],
     },
     applyButtonDisabled: {
