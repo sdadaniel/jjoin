@@ -130,11 +130,11 @@ export function InterestSelectModal({
                                         style={styles.categorySection}
                                     >
                                         <Text style={styles.categoryTitle}>
-                                            {
-                                                CATEGORY_LABELS[
-                                                    category as InterestCategory
-                                                ]
-                                            }
+                                            {CATEGORY_LABELS.find(
+                                                (cat) =>
+                                                    cat.key ===
+                                                    (category as InterestCategory)
+                                            )?.value || category}
                                         </Text>
                                         <View style={styles.tagsContainer}>
                                             {tags.map((tag) => {

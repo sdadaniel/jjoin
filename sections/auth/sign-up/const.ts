@@ -173,14 +173,17 @@ export const INTEREST_TAGS: InterestTag[] = [
     { id: "other", label: "기타", category: "other" },
 ];
 
-export const CATEGORY_LABELS: Record<InterestCategory, string> = {
-    exercise: "운동",
-    outdoor: "아웃도어",
-    social: "사교",
-    hobby: "취미",
-    culture: "문화예술",
-    "self-improvement": "자기계발",
-    other: "기타",
-};
+export interface CategoryLabel {
+    key: InterestCategory;
+    value: string;
+}
 
-
+export const CATEGORY_LABELS: CategoryLabel[] = [
+    { key: "exercise", value: "운동" },
+    { key: "outdoor", value: "아웃도어" },
+    { key: "social", value: "사교" },
+    { key: "hobby", value: "취미" },
+    { key: "culture", value: "문화예술" },
+    { key: "self-improvement", value: "자기계발" },
+    { key: "other", value: "기타" },
+] as const;
