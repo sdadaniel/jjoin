@@ -14,7 +14,7 @@ interface RegionGuData {
 /**
  * 시/도 이름을 간단한 형식으로 변환 (예: "서울특별시" → "서울")
  */
-function simplifyCityName(cityName: string): string {
+export function simplifyCityName(cityName: string): string {
     return cityName.replace(/특별자치도|특별시|광역시|도/g, "").trim();
 }
 

@@ -16,6 +16,7 @@ import {
 } from "@/sections/auth/sign-up/const";
 import { GenderChip } from "@/sections/auth/sign-up/GenderChip";
 import { formatDate } from "@/util/date";
+import { simplifyCityName } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
@@ -375,15 +376,26 @@ export function ProfileBasicInfoForm() {
                             {/* 선택된 지역 태그 */}
                             {value.length > 0 && (
                                 <View style={styles.selectedRegionTags}>
-                                    {value.map((region, index) => (
-                                        <Tag
-                                            key={index}
-                                            label={region.fullName}
-                                            onPress={() =>
-                                                handleRegionRemove(index)
-                                            }
-                                        />
-                                    ))}
+                                    {value.map((region, index) => {
+                                        // "서울특별시 도봉구" → "서울•도봉구" 형식으로 변환
+                                        const parts =
+                                            region.fullName.split(" ");
+                                        const city = simplifyCityName(parts[0]);
+                                        const district = parts
+                                            .slice(1)
+                                            .join(" ");
+                                        const formattedLabel = `${city}•${district}`;
+
+                                        return (
+                                            <Tag
+                                                key={index}
+                                                label={formattedLabel}
+                                                onPress={() =>
+                                                    handleRegionRemove(index)
+                                                }
+                                            />
+                                        );
+                                    })}
                                 </View>
                             )}
                             {errors.selectedRegions && (
