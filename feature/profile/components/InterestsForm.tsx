@@ -2,7 +2,7 @@
  * 관심분야 선택 폼 컴포넌트
  */
 
-import { Chip, Input } from "@/components/ui";
+import { Input, Tag } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -73,12 +73,9 @@ export function InterestsForm({
                 {selectedTags.length > 0 && (
                     <View style={styles.selectedInterestTags}>
                         {selectedTags.map((tag) => (
-                            <Chip
+                            <Tag
                                 key={tag.id}
                                 label={tag.label}
-                                selected={true}
-                                variant="multi"
-                                style="line"
                                 onPress={() => {
                                     onSelectedInterestsChange(
                                         selectedInterests.filter(
