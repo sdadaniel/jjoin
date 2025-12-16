@@ -5,9 +5,9 @@
 import { SelectedRegion } from "@/constants/regions";
 import * as yup from "yup";
 
-export type MeetingForm = "online" | "offline" | null;
-export type MeetingFrequency = "regular" | "one-time" | null;
-export type MeetingAtmosphere = "professional" | "casual" | null;
+export type MeetingForm = "online" | "offline";
+export type MeetingFrequency = "regular" | "one-time";
+export type MeetingAtmosphere = "professional" | "casual";
 
 export interface SignUpFormValues {
     // 1단계: 기본 정보
@@ -36,7 +36,7 @@ export const step1Schema = yup.object().shape({
         .min(2, "닉네임은 2자 이상 입력해주세요")
         .max(10, "닉네임은 10자 이내로 입력해주세요"),
     gender: yup
-        .mixed<"male" | "female" | null>()
+        .mixed<"male" | "female">()
         .required("성별을 선택해주세요")
         .test("is-gender", "성별을 선택해주세요", (value) => value !== null),
     birthDate: yup
