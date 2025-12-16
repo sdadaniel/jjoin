@@ -50,12 +50,7 @@ export type { MenuIconName, MenuIconProps } from "./icon/MenuIcon";
 export { BottomTabBar } from "./BottomTabBar";
 export type { BottomTabBarProps, BottomTabKey } from "./BottomTabBar";
 
-export { SegmentedTabBar } from "./SegmentedTabBar";
-export type {
-    SegmentedTabBarProps,
-    SegmentedTabItem,
-    SegmentedTabKey,
-} from "./SegmentedTabBar";
+export * from "./SegmentedTabBar";
 
 export { Title } from "./Title";
 export type { TitleProps } from "./Title";

@@ -28,7 +28,7 @@ export type SegmentedTabBarProps<T extends string = string> = {
     style?: ViewStyle;
 };
 
-export function SegmentedTabBar<T extends string = string>({
+export default function SegmentedTabBar<T extends string = string>({
     tabs,
     activeKey,
     onTabPress,
@@ -113,5 +113,3 @@ const styles = StyleSheet.create({
         color: Colors.extra[400],
     },
 });
-
-
