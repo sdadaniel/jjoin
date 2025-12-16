@@ -4,7 +4,11 @@
 
 import { Colors, Typography } from "@/constants/designTokens";
 import { StyleSheet, Text, TextInput, View } from "react-native";
-import { MAX_INTRODUCTION_LENGTH, PROFILE_LABELS, PROFILE_PLACEHOLDERS } from "../const";
+import {
+    MAX_INTRODUCTION_LENGTH,
+    PROFILE_LABELS,
+    PROFILE_PLACEHOLDERS,
+} from "../const";
 
 interface IntroductionFormProps {
     introduction: string;
@@ -85,4 +89,3 @@ const styles = StyleSheet.create({
         right: 16,
     },
 });
-
