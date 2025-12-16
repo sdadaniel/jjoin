@@ -8,7 +8,7 @@ import * as yup from "yup";
 export interface MakeJoinFormValues {
     title: string;
     category: string | null; // 영어 카테고리 ID (단일 값)
-    regions: SelectedRegion[];
+    region: SelectedRegion | null; // 활동지역 (단일 값)
     description: string;
     images: string[];
     maxParticipants: string;
@@ -25,26 +25,36 @@ export const makeJoinSchema = yup.object().shape({
         .string()
         .nullable()
         .required("카테고리를 선택해주세요")
-        .test("is-category", "카테고리를 선택해주세요", (value) => value !== null),
-    regions: yup
-        .array()
-        .of(
-            yup.object().shape({
-                regionId: yup.string().required(),
-                regionName: yup.string().required(),
-                district: yup.string().required(),
-                fullName: yup.string().required(),
-            })
-        )
-        .min(1, "활동지역을 선택해주세요")
-        .max(5, "활동지역은 최대 5개까지 선택할 수 있어요"),
+        .test(
+            "is-category",
+            "카테고리를 선택해주세요",
+            (value) => value !== null
+        ),
+    region: yup
+        .object()
+        .shape({
+            regionId: yup.string().required(),
+            regionName: yup.string().required(),
+            district: yup.string().required(),
+            fullName: yup.string().required(),
+        })
+        .nullable()
+        .required("활동지역을 선택해주세요")
+        .test(
+            "is-region",
+            "활동지역을 선택해주세요",
+            (value) => value !== null
+        ),
     description: yup
         .string()
         .required("모임소개를 입력해주세요")
         .test(
             "character-count",
-            "모임소개를 입력해주세요",
-            (value) => !!(value && value.replace(/\s/g, "").length > 0)
+            "모임소개를 20자 이상 입력해주세요",
+            (value) => {
+                if (!value) return false;
+                return value.replace(/\s/g, "").length >= 20;
+            }
         )
         .test(
             "character-limit",
