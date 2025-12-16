@@ -1,5 +1,5 @@
 import { Header } from "@/components/layout";
-import { Button, Spacer } from "@/components/ui";
+import { Button, Spacer, useToast } from "@/components/ui";
 import { Colors, Spacing } from "@/constants/designTokens";
 import {
     BasicInfoForm,
@@ -8,9 +8,14 @@ import {
 } from "@/feature/profile/components";
 import { ProfileEditProvider, useProfileEdit } from "@/feature/profile/context";
 import { useRouter } from "expo-router";
+import { useEffect } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 const EditProfileScreenContent = () => {
+    const { showToast } = useToast();
+    useEffect(() => {
+        showToast("최대 2개까지 선택할 수 있어요");
+    }, [showToast]);
     const router = useRouter();
     const {
         nickname,
