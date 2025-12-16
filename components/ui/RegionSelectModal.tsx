@@ -5,10 +5,10 @@
 
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { REGIONS, SelectedRegion } from "@/constants/regions";
+import { useToast } from "@/context";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useEffect, useState } from "react";
 import {
-    Modal,
     Platform,
     Pressable,
     ScrollView,
@@ -17,7 +17,7 @@ import {
     View,
 } from "react-native";
 import { Checkbox } from "./Checkbox";
-import { Toast } from "./Toast";
+import { PortalModal } from "./PortalModal";
 
 export interface RegionSelectModalProps {
     visible: boolean;
@@ -38,8 +38,8 @@ export function RegionSelectModal({
     const [selectedRegions, setSelectedRegions] = useState<SelectedRegion[]>(
         initialSelectedRegions
     );
-    const [showToast, setShowToast] = useState(false);
-    const [toastMessage, setToastMessage] = useState("");
+
+    const { showToast } = useToast();
 
     // 초기 선택 지역이 변경되면 내부 상태 업데이트
     useEffect(() => {
@@ -76,8 +76,7 @@ export function RegionSelectModal({
         } else {
             // 선택 (최대 개수 체크)
             if (selectedRegions.length >= maxRegions) {
-                setToastMessage(`최대 ${maxRegions}개까지 선택할 수 있어요`);
-                setShowToast(true);
+                showToast(`최대 ${maxRegions}개까지 선택할 수 있어요`);
                 return;
             }
             setSelectedRegions([
@@ -110,7 +109,7 @@ export function RegionSelectModal({
 
     return (
         <>
-            <Modal
+            <PortalModal
                 visible={visible}
                 animationType="slide"
                 transparent={false}
@@ -262,15 +261,7 @@ export function RegionSelectModal({
                         </View>
                     </View>
                 </View>
-            </Modal>
-
-            {/* 토스트 알림 */}
-            <Toast
-                message={toastMessage}
-                visible={showToast}
-                onHide={() => setShowToast(false)}
-                duration={2000}
-            />
+            </PortalModal>
         </>
     );
 }
