@@ -30,7 +30,10 @@ export default function RootLayout() {
                                 Platform.OS === "ios" ? "padding" : "height"
                             }
                         >
-                            <Stack screenOptions={{ headerShown: false }}>
+                            <Stack
+                                screenOptions={{ headerShown: false }}
+                                initialRouteName="(service)"
+                            >
                                 <Stack.Screen name="(service)" />
                                 <Stack.Screen name="auth/sign-in" />
                                 <Stack.Screen name="auth/sign-up" />
