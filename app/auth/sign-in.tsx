@@ -4,8 +4,8 @@ import { getAuthService } from "@/service/auth";
 import { AuthProviderType } from "@/service/auth/types";
 import { useUserStore } from "@/store";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
-import { useEffect, useRef } from "react";
+import { debounce } from "lodash-es";
+import { useEffect, useMemo, useRef } from "react";
 import {
     Animated,
     Image,
@@ -39,11 +39,11 @@ const LoginScreen = () => {
         requireAuth: false,
     });
 
+    const { user } = useUserStore();
+
     const { signIn } = useAuth();
 
-    const { user } = useUserStore();
     const authService = getAuthService();
-    const router = useRouter();
 
     const rotateAnim = useRef(new Animated.Value(0)).current;
 
@@ -58,40 +58,13 @@ const LoginScreen = () => {
         ).start();
     }, [rotateAnim]);
 
-    const onAppleSignIn = async () => {
-        try {
-            const result = await signIn(AuthProviderType.APPLE);
-
-            if (result?.needSignUp) {
-                router.push({
-                    pathname: "/auth/sign-up",
-                    params: { uuid: result?.uuid },
-                });
-            }
-
-            // 로그인 성공 시 리다이렉트는 useAuthGuard에서 처리됨
-        } catch (error) {
-            console.error("Apple Sign in error:", error);
-        }
-    };
-
-    const onKakaoSignIn = async () => {
-        try {
-            const result = await signIn(AuthProviderType.KAKAO);
-
-            // 유저가 없으면 sign-up 페이지로 이동
-            if (result?.needSignUp) {
-                router.push({
-                    pathname: "/auth/sign-up",
-                    params: { uuid: result?.uuid },
-                });
-            } else {
-                router.replace("/home");
-            }
-        } catch (error) {
-            console.error("Kakao Sign in error:", error);
-        }
-    };
+    const onSnsLogin = useMemo(
+        () =>
+            debounce(async (providerType: AuthProviderType) => {
+                await signIn(providerType);
+            }, 1000),
+        [signIn]
+    );
 
     const rotateInterpolate = rotateAnim.interpolate({
         inputRange: [0, 1],
@@ -112,6 +85,8 @@ const LoginScreen = () => {
 
     return (
         <View style={styles.container}>
+            <Text>{JSON.stringify(user)}</Text>
+
             {/* 하단 프로필 이미지 원형 배치 */}
             <View style={styles.profileContainer}>
                 <Animated.View
@@ -177,7 +152,10 @@ const LoginScreen = () => {
 
             {/* 카카오 로그인 버튼 */}
             <View style={styles.buttonContainer}>
-                <Pressable style={styles.kakaoButton} onPress={onKakaoSignIn}>
+                <Pressable
+                    style={styles.kakaoButton}
+                    onPress={() => onSnsLogin(AuthProviderType.KAKAO)}
+                >
                     <View style={styles.kakaoButtonBackground} />
                     <Image
                         source={kakaoLoginImage}
@@ -193,10 +171,16 @@ const LoginScreen = () => {
                     {(() => {
                         const AppleButton = authService
                             .getProvider(AuthProviderType.APPLE)
-                            ?.getSignInButton?.(onAppleSignIn);
+                            ?.getSignInButton?.(() =>
+                                onSnsLogin(AuthProviderType.APPLE)
+                            );
                         return AppleButton ? (
                             <View style={styles.appleButtonWrapper}>
-                                <AppleButton onPress={onAppleSignIn} />
+                                <AppleButton
+                                    onPress={() =>
+                                        onSnsLogin(AuthProviderType.APPLE)
+                                    }
+                                />
                             </View>
                         ) : null;
                     })()}

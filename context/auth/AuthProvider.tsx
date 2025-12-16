@@ -28,9 +28,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 setUser(member);
             }
 
+            // 유저가 없으면 sign-up 페이지로 이동
+            if (result?.needSignUp) {
+                router.push({
+                    pathname: "/auth/sign-up",
+                    params: { uuid: result?.uuid },
+                });
+            } else if (providerType === AuthProviderType.KAKAO) {
+                router.replace("/home");
+            }
+            // Apple 로그인 성공 시 리다이렉트는 useAuthGuard에서 처리됨
+
             return result;
         },
-        [setUser, authService]
+        [setUser, authService, router]
     );
 
     const signOut = useCallback(async () => {
