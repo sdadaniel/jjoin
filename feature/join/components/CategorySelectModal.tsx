@@ -4,7 +4,6 @@
  */
 
 import { Button } from "@/components/ui";
-import { Checkbox } from "@/components/ui/Checkbox";
 import { PortalModal } from "@/components/ui/PortalModal";
 import { Radio } from "@/components/ui/Radio";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
@@ -16,18 +15,17 @@ import {
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { SelectedCategory } from "../schemas/makeJoinSchema";
 
 export interface CategorySelectModalProps {
     visible: boolean;
-    selectedCategories: SelectedCategory[];
+    selectedCategory: string | null; // 영어 카테고리 ID
     onClose: () => void;
-    onApply: (categories: SelectedCategory[]) => void;
+    onApply: (categoryId: string) => void; // 영어 카테고리 ID 반환
 }
 
 export function CategorySelectModal({
     visible,
-    selectedCategories: initialSelectedCategories,
+    selectedCategory: initialSelectedCategory,
     onClose,
     onApply,
 }: CategorySelectModalProps) {
@@ -35,77 +33,22 @@ export function CategorySelectModal({
     // 현재 보고 있는 대카테고리 (UI용 - 오른쪽 패널 표시용)
     const [currentMainCategory, setCurrentMainCategory] =
         useState<InterestCategory>("exercise");
-    // 각 대카테고리별로 선택된 소카테고리들
-    const [selectedSubCategoriesByMain, setSelectedSubCategoriesByMain] =
-        useState<Record<InterestCategory, Set<string>>>(() => {
-            const initial: Record<InterestCategory, Set<string>> = {} as Record<
-                InterestCategory,
-                Set<string>
-            >;
-            // 초기 선택값에서 상태 복원
-            if (initialSelectedCategories.length > 0) {
-                initialSelectedCategories.forEach((cat) => {
-                    const mainKey = CATEGORY_LABELS.find(
-                        (c) => c.value === cat.mainCategory
-                    )?.key;
-                    if (mainKey) {
-                        if (!initial[mainKey]) {
-                            initial[mainKey] = new Set();
-                        }
-                        const subTag = INTEREST_TAGS.find(
-                            (tag) =>
-                                tag.label === cat.subCategory &&
-                                tag.category === mainKey
-                        );
-                        if (subTag) {
-                            initial[mainKey].add(subTag.id);
-                        }
-                    }
-                });
-                // 첫 번째 카테고리의 대카테고리를 현재 보는 대카테고리로 설정
-                const firstMainKey = CATEGORY_LABELS.find(
-                    (c) => c.value === initialSelectedCategories[0].mainCategory
-                )?.key;
-                if (firstMainKey) {
-                    setCurrentMainCategory(firstMainKey);
-                }
-            }
-            return initial;
-        });
+    // 선택된 소카테고리 ID (단일 값)
+    const [selectedSubCategoryId, setSelectedSubCategoryId] = useState<
+        string | null
+    >(initialSelectedCategory);
 
     // 모달이 열릴 때 초기 선택값 복원
     useEffect(() => {
         if (visible) {
-            const initial: Record<InterestCategory, Set<string>> = {} as Record<
-                InterestCategory,
-                Set<string>
-            >;
-            if (initialSelectedCategories.length > 0) {
-                initialSelectedCategories.forEach((cat) => {
-                    const mainKey = CATEGORY_LABELS.find(
-                        (c) => c.value === cat.mainCategory
-                    )?.key;
-                    if (mainKey) {
-                        if (!initial[mainKey]) {
-                            initial[mainKey] = new Set();
-                        }
-                        const subTag = INTEREST_TAGS.find(
-                            (tag) =>
-                                tag.label === cat.subCategory &&
-                                tag.category === mainKey
-                        );
-                        if (subTag) {
-                            initial[mainKey].add(subTag.id);
-                        }
-                    }
-                });
-                setSelectedSubCategoriesByMain(initial);
-                // 첫 번째 카테고리의 대카테고리를 현재 보는 대카테고리로 설정
-                const firstMainKey = CATEGORY_LABELS.find(
-                    (c) => c.value === initialSelectedCategories[0].mainCategory
-                )?.key;
-                if (firstMainKey) {
-                    setCurrentMainCategory(firstMainKey);
+            setSelectedSubCategoryId(initialSelectedCategory);
+            // 선택된 카테고리가 있으면 해당 대카테고리로 이동
+            if (initialSelectedCategory) {
+                const selectedTag = INTEREST_TAGS.find(
+                    (tag) => tag.id === initialSelectedCategory
+                );
+                if (selectedTag) {
+                    setCurrentMainCategory(selectedTag.category);
                 } else {
                     setCurrentMainCategory("exercise");
                 }
@@ -113,77 +56,36 @@ export function CategorySelectModal({
                 setCurrentMainCategory("exercise");
             }
         }
-    }, [visible, initialSelectedCategories]);
+    }, [visible, initialSelectedCategory]);
 
     // 현재 보고 있는 대카테고리의 소카테고리 목록
     const currentSubCategories = INTEREST_TAGS.filter(
         (tag) => tag.category === currentMainCategory
     );
 
-    // 현재 대카테고리에서 선택된 소카테고리들
-    const currentSelectedSubCategories =
-        selectedSubCategoriesByMain[currentMainCategory] || new Set<string>();
-
-    // 소카테고리 선택/해제
+    // 소카테고리 선택/해제 (단일 선택)
     const toggleSubCategory = (subCategoryId: string) => {
-        setSelectedSubCategoriesByMain((prev) => {
-            const newState = { ...prev };
-            if (!newState[currentMainCategory]) {
-                newState[currentMainCategory] = new Set();
-            }
-            const currentSet = new Set(newState[currentMainCategory]);
-            if (currentSet.has(subCategoryId)) {
-                currentSet.delete(subCategoryId);
-            } else {
-                currentSet.add(subCategoryId);
-            }
-            newState[currentMainCategory] = currentSet;
-            return newState;
-        });
+        if (selectedSubCategoryId === subCategoryId) {
+            // 이미 선택된 것을 다시 클릭하면 해제
+            setSelectedSubCategoryId(null);
+        } else {
+            // 새로운 것을 선택
+            setSelectedSubCategoryId(subCategoryId);
+        }
     };
 
     // 적용
     const handleApply = () => {
-        const result: SelectedCategory[] = [];
-
-        // 모든 대카테고리에 대해 선택된 소카테고리들을 조합
-        Object.entries(selectedSubCategoriesByMain).forEach(
-            ([mainKey, subIds]) => {
-                const mainCategoryKey = mainKey as InterestCategory;
-                const categoryLabel = CATEGORY_LABELS.find(
-                    (cat) => cat.key === mainCategoryKey
-                );
-
-                if (categoryLabel && subIds.size > 0) {
-                    subIds.forEach((subId) => {
-                        const subTag = INTEREST_TAGS.find(
-                            (tag) =>
-                                tag.id === subId &&
-                                tag.category === mainCategoryKey
-                        );
-                        if (subTag) {
-                            result.push({
-                                mainCategory: categoryLabel.value,
-                                subCategory: subTag.label,
-                            });
-                        }
-                    });
-                }
-            }
-        );
-
-        if (result.length === 0) {
+        if (!selectedSubCategoryId) {
             return;
         }
 
-        onApply(result);
+        onApply(selectedSubCategoryId);
         onClose();
     };
 
-    // 최소 하나의 소카테고리가 선택되어야 함
-    const isFormValid = Object.values(selectedSubCategoriesByMain).some(
-        (subIds) => subIds.size > 0
-    );
+    // 하나의 소카테고리가 선택되어야 함
+    const isFormValid = selectedSubCategoryId !== null;
 
     return (
         <PortalModal
@@ -204,10 +106,13 @@ export function CategorySelectModal({
                         >
                             <View style={styles.mainCategoryList}>
                                 {CATEGORY_LABELS.map((category) => {
-                                    const hasSelectedSubs =
-                                        (selectedSubCategoriesByMain[
-                                            category.key
-                                        ]?.size || 0) > 0;
+                                    // 현재 대카테고리에 선택된 소카테고리가 있는지 확인
+                                    const hasSelectedSub =
+                                        selectedSubCategoryId &&
+                                        INTEREST_TAGS.find(
+                                            (tag) =>
+                                                tag.id === selectedSubCategoryId
+                                        )?.category === category.key;
                                     return (
                                         <Pressable
                                             key={category.key}
@@ -239,14 +144,12 @@ export function CategorySelectModal({
                                             >
                                                 {category.value}
                                             </Text>
-                                            {hasSelectedSubs && (
+                                            {hasSelectedSub && (
                                                 <View style={styles.badge}>
                                                     <Text
                                                         style={styles.badgeText}
                                                     >
-                                                        {selectedSubCategoriesByMain[
-                                                            category.key
-                                                        ]?.size || 0}
+                                                        ✓
                                                     </Text>
                                                 </View>
                                             )}
@@ -269,9 +172,7 @@ export function CategorySelectModal({
                                 <View style={styles.subCategoryList}>
                                     {currentSubCategories.map((tag) => {
                                         const isSelected =
-                                            currentSelectedSubCategories.has(
-                                                tag.id
-                                            );
+                                            selectedSubCategoryId === tag.id;
                                         return (
                                             <Pressable
                                                 key={tag.id}
@@ -284,9 +185,7 @@ export function CategorySelectModal({
                                                     toggleSubCategory(tag.id)
                                                 }
                                             >
-                                                <Checkbox
-                                                    checked={isSelected}
-                                                />
+                                                <Radio selected={isSelected} />
                                                 <Text
                                                     style={[
                                                         styles.subCategoryLabel,

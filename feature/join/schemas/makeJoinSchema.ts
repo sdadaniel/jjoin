@@ -5,14 +5,9 @@
 import { SelectedRegion } from "@/constants/regions";
 import * as yup from "yup";
 
-export interface SelectedCategory {
-    mainCategory: string;
-    subCategory: string;
-}
-
 export interface MakeJoinFormValues {
     title: string;
-    categories: SelectedCategory[];
+    category: string | null; // 영어 카테고리 ID (단일 값)
     regions: SelectedRegion[];
     description: string;
     images: string[];
@@ -26,17 +21,11 @@ export const makeJoinSchema = yup.object().shape({
         .trim()
         .min(2, "2자 이상 입력해주세요")
         .max(30, "30자 이내로 작성해주세요"),
-    categories: yup
-        .array()
-        .of(
-            yup.object().shape({
-                mainCategory: yup.string().required(),
-                subCategory: yup.string().required(),
-            })
-        )
-        .min(1, "카테고리를 선택해주세요")
-        .max(5, "카테고리는 최대 5개까지 선택할 수 있어요")
-        .required("카테고리를 선택해주세요"),
+    category: yup
+        .string()
+        .nullable()
+        .required("카테고리를 선택해주세요")
+        .test("is-category", "카테고리를 선택해주세요", (value) => value !== null),
     regions: yup
         .array()
         .of(

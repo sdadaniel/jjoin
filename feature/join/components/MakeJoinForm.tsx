@@ -9,6 +9,7 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
+import { INTEREST_TAGS } from "@/sections/auth/sign-up/const";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
@@ -31,9 +32,9 @@ export function MakeJoinForm() {
     const regions = watch("regions");
     const description = watch("description");
 
-    const watchCategories = useWatch({
+    const watchCategory = useWatch({
         control,
-        name: "categories",
+        name: "category",
     });
     const watchRegions = useWatch({
         control,
@@ -78,10 +79,13 @@ export function MakeJoinForm() {
             {/* 카테고리 */}
             <Controller
                 control={control}
-                name="categories"
+                name="category"
                 render={({ field: { value, onChange } }) => {
-                    const displayText =
-                        value.length > 0 ? `${value.length}개 선택됨` : "";
+                    // 선택된 카테고리의 라벨 찾기
+                    const selectedCategoryLabel = value
+                        ? INTEREST_TAGS.find((tag) => tag.id === value)?.label
+                        : null;
+                    const displayText = selectedCategoryLabel || "";
 
                     return (
                         <View style={styles.section}>
@@ -94,7 +98,7 @@ export function MakeJoinForm() {
                             <Pressable
                                 style={[
                                     styles.selectButton,
-                                    errors.categories &&
+                                    errors.category &&
                                         styles.selectButtonError,
                                 ]}
                                 onPress={() => setShowCategoryModal(true)}
@@ -114,9 +118,9 @@ export function MakeJoinForm() {
                                     color={Colors.extra[400]}
                                 />
                             </Pressable>
-                            {errors.categories && (
+                            {errors.category && (
                                 <Text style={styles.errorText}>
-                                    {errors.categories.message}
+                                    {errors.category.message}
                                 </Text>
                             )}
                         </View>
@@ -124,21 +128,18 @@ export function MakeJoinForm() {
                 }}
             />
 
-            {/* 선택된 카테고리들 표시 (input 밖) */}
-            {watchCategories.length > 0 && (
+            {/* 선택된 카테고리 표시 (input 밖) */}
+            {watchCategory && (
                 <View style={styles.tagsContainer}>
-                    {watchCategories.map((category, index) => (
-                        <Tag
-                            key={index}
-                            label={`${category.mainCategory}•${category.subCategory}`}
-                            onRemove={() => {
-                                const newCategories = watchCategories.filter(
-                                    (_, i) => i !== index
-                                );
-                                setValue("categories", newCategories);
-                            }}
-                        />
-                    ))}
+                    <Tag
+                        label={
+                            INTEREST_TAGS.find((tag) => tag.id === watchCategory)
+                                ?.label || ""
+                        }
+                        onPress={() => {
+                            setValue("category", null);
+                        }}
+                    />
                 </View>
             )}
 
@@ -191,7 +192,7 @@ export function MakeJoinForm() {
                         <Tag
                             key={index}
                             label={region.fullName}
-                            onRemove={() => {
+                            onPress={() => {
                                 const newRegions = watchRegions.filter(
                                     (_, i) => i !== index
                                 );
@@ -315,10 +316,10 @@ export function MakeJoinForm() {
             {/* 모달들 */}
             <CategorySelectModal
                 visible={showCategoryModal}
-                selectedCategories={watch("categories")}
+                selectedCategory={watch("category")}
                 onClose={() => setShowCategoryModal(false)}
-                onApply={(selectedCategories) => {
-                    setValue("categories", selectedCategories);
+                onApply={(categoryId) => {
+                    setValue("category", categoryId);
                     setShowCategoryModal(false);
                 }}
             />
