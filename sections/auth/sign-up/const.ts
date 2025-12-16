@@ -183,3 +183,4 @@ export const CATEGORY_LABELS: Record<InterestCategory, string> = {
     other: "기타",
 };
 
+
