@@ -4,7 +4,15 @@
 
 import { Colors, Typography } from "@/constants/designTokens";
 import * as ImagePicker from "expo-image-picker";
-import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+    Alert,
+    Image,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from "react-native";
 
 export interface ImageUploaderProps {
     images: string[];
@@ -52,7 +60,18 @@ export function ImageUploader({
 
     return (
         <View style={styles.container}>
-            <View style={styles.imageGrid}>
+            <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.imageScrollContent}
+                style={styles.imageScroll}
+            >
+                {images.length < maxImages && (
+                    <Pressable style={styles.addButton} onPress={pickImage}>
+                        <Text style={styles.addButtonText}>+</Text>
+                        <Text style={styles.addButtonLabel}>사진 추가</Text>
+                    </Pressable>
+                )}
                 {images.map((uri, index) => (
                     <View key={index} style={styles.imageWrapper}>
                         <Image source={{ uri }} style={styles.image} />
@@ -64,13 +83,7 @@ export function ImageUploader({
                         </Pressable>
                     </View>
                 ))}
-                {images.length < maxImages && (
-                    <Pressable style={styles.addButton} onPress={pickImage}>
-                        <Text style={styles.addButtonText}>+</Text>
-                        <Text style={styles.addButtonLabel}>사진 추가</Text>
-                    </Pressable>
-                )}
-            </View>
+            </ScrollView>
         </View>
     );
 }
@@ -79,10 +92,13 @@ const styles = StyleSheet.create({
     container: {
         width: "100%",
     },
-    imageGrid: {
+    imageScroll: {
+        width: "100%",
+    },
+    imageScrollContent: {
         flexDirection: "row",
-        flexWrap: "wrap",
         gap: 12,
+        paddingRight: 12,
     },
     imageWrapper: {
         width: 100,
