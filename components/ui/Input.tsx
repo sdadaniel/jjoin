@@ -53,7 +53,7 @@ const getInputStyle = (state: InputState, isFocused: boolean) => {
     if (state === "error") {
         borderColor = Colors.error;
     } else if (isFocused || state === "typing" || state === "typed") {
-        borderColor = Colors.primary[300];
+        borderColor = Colors.extra[300];
     }
 
     return [baseStyle, { borderColor }];

@@ -37,13 +37,7 @@ export function Chip({
     onPress,
 }: ChipProps) {
     // 배경색 결정
-    const bg =
-        style === "fill"
-            ? selected
-                ? Colors.primary[300]
-                : Colors.extra[200]
-            : "transparent";
-
+    const bg = selected ? Colors.primary[300] : "transparent";
     // 테두리 색상 결정
     const borderColor =
         style === "line"

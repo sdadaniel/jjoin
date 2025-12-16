@@ -5,7 +5,7 @@
 
 import { Avatar, Chip, Input, RegionSelectModal, Tag } from "@/components/ui";
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
-import { formatBirthDateDisplay, formatDate } from "@/util/date";
+import { formatDate } from "@/util/date";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
@@ -20,6 +20,7 @@ import {
     Text,
     View,
 } from "react-native";
+import { BirthDateInput } from "./BirthDateInput";
 import {
     DATE_PICKER_CONFIG,
     DATE_PICKER_TEXTS,
@@ -76,14 +77,20 @@ export function SignUpStep1() {
                 setValue("birthDate", formatDate(date));
             }
         } else {
+            // iOS에서는 날짜 변경 시 selectedDate와 birthDate 모두 업데이트
             if (date) {
                 setValue("selectedDate", date);
+                setValue("birthDate", formatDate(date));
             }
         }
     };
 
     const handleDateConfirm = () => {
-        setValue("birthDate", formatDate(selectedDate));
+        // iOS에서 확인 버튼을 누를 때 최신 selectedDate 값을 사용하여 birthDate 업데이트
+        const currentDate = watch("selectedDate");
+        if (currentDate) {
+            setValue("birthDate", formatDate(currentDate));
+        }
         setShowDatePicker(false);
     };
 
@@ -143,196 +150,188 @@ export function SignUpStep1() {
                 />
 
                 {/* 성별 / 생년월일 */}
-                <View style={styles.rowContainer}>
-                    {/* 성별 */}
-                    <Controller
-                        control={control}
-                        name="gender"
-                        render={({ field: { onChange, value } }) => (
-                            <View style={styles.halfWidth}>
-                                <View style={styles.labelRow}>
-                                    <Text style={styles.label}>
-                                        {STEP1_LABELS.gender}
-                                    </Text>
-                                    <Text style={styles.required}>*</Text>
-                                </View>
-                                <View style={styles.genderContainer}>
-                                    {GENDER_OPTIONS.map((option) => (
-                                        <Chip
-                                            key={option.value}
-                                            label={option.label}
-                                            selected={value === option.value}
-                                            variant="single"
-                                            style="fill"
-                                            onPress={() =>
-                                                onChange(option.value)
-                                            }
-                                        />
-                                    ))}
-                                </View>
-                                {errors.gender && (
-                                    <Text style={styles.errorText}>
-                                        {errors.gender.message}
-                                    </Text>
-                                )}
-                            </View>
-                        )}
-                    />
-
-                    {/* 생년월일 */}
-                    <Controller
-                        control={control}
-                        name="birthDate"
-                        render={({ field: { value } }) => (
-                            <View style={styles.halfWidth}>
-                                <View style={styles.labelRow}>
-                                    <Text style={styles.label}>
-                                        {STEP1_LABELS.birthDate}
-                                    </Text>
-                                    <Text style={styles.required}>*</Text>
-                                </View>
-                                <Pressable
-                                    style={styles.dateInputContainer}
-                                    onPress={openDatePicker}
-                                >
-                                    <View
-                                        style={styles.inputWrapperInner}
-                                        pointerEvents="none"
-                                    >
-                                        <Input
-                                            placeholder={
-                                                STEP1_PLACEHOLDERS.birthDate
-                                            }
-                                            value={
-                                                value
-                                                    ? formatBirthDateDisplay(
-                                                          value
-                                                      )
-                                                    : ""
-                                            }
-                                            onChangeText={() => {}}
-                                            state={
-                                                value ? "typed" : "placeholder"
-                                            }
-                                            editable={false}
-                                        />
-                                        <View style={styles.iconWrapper}>
-                                            <MaterialIcons
-                                                name="calendar-month"
-                                                size={24}
-                                                color={Colors.extra[400]}
-                                            />
-                                        </View>
+                <View style={[styles.rowContainer]}>
+                    <View style={{ flex: 2 }}>
+                        {/* 성별 */}
+                        <Controller
+                            control={control}
+                            name="gender"
+                            render={({ field: { onChange, value } }) => (
+                                <View style={styles.genderSection}>
+                                    <View style={styles.labelRow}>
+                                        <Text style={styles.label}>
+                                            {STEP1_LABELS.gender}
+                                        </Text>
+                                        <Text style={styles.required}>*</Text>
                                     </View>
-                                </Pressable>
-                                {showDatePicker && Platform.OS === "ios" && (
-                                    <Modal
-                                        visible={showDatePicker}
-                                        transparent={true}
-                                        animationType="slide"
-                                        onRequestClose={() =>
-                                            setShowDatePicker(false)
-                                        }
-                                    >
-                                        <Pressable
-                                            style={styles.modalOverlay}
-                                            onPress={() =>
-                                                setShowDatePicker(false)
-                                            }
-                                        >
-                                            <Pressable
-                                                style={styles.modalContent}
-                                                onPress={(e) =>
-                                                    e.stopPropagation()
-                                                }
+                                    <View style={styles.genderContainer}>
+                                        {GENDER_OPTIONS.map((option) => (
+                                            <View
+                                                key={option.value}
+                                                style={styles.genderOption}
                                             >
-                                                <View
-                                                    style={styles.modalHeader}
-                                                >
-                                                    <Pressable
-                                                        onPress={() =>
-                                                            setShowDatePicker(
-                                                                false
-                                                            )
-                                                        }
-                                                    >
-                                                        <Text
-                                                            style={
-                                                                styles.modalCancel
-                                                            }
-                                                        >
-                                                            {
-                                                                DATE_PICKER_TEXTS.cancel
-                                                            }
-                                                        </Text>
-                                                    </Pressable>
-                                                    <Text
-                                                        style={
-                                                            styles.modalTitle
-                                                        }
-                                                    >
-                                                        {
-                                                            DATE_PICKER_TEXTS.title
-                                                        }
-                                                    </Text>
-                                                    <Pressable
-                                                        onPress={
-                                                            handleDateConfirm
-                                                        }
-                                                    >
-                                                        <Text
-                                                            style={
-                                                                styles.modalConfirm
-                                                            }
-                                                        >
-                                                            {
-                                                                DATE_PICKER_TEXTS.confirm
-                                                            }
-                                                        </Text>
-                                                    </Pressable>
-                                                </View>
-                                                <DateTimePicker
-                                                    value={selectedDate}
-                                                    mode="date"
-                                                    display="spinner"
-                                                    onChange={handleDateChange}
-                                                    maximumDate={
-                                                        DATE_PICKER_CONFIG.maximumDate
+                                                <Chip
+                                                    label={option.label}
+                                                    selected={
+                                                        value === option.value
                                                     }
-                                                    minimumDate={
-                                                        DATE_PICKER_CONFIG.minimumDate
-                                                    }
-                                                    locale={
-                                                        DATE_PICKER_CONFIG.locale
+                                                    variant="single"
+                                                    style="fill"
+                                                    onPress={() =>
+                                                        onChange(option.value)
                                                     }
                                                 />
-                                            </Pressable>
-                                        </Pressable>
-                                    </Modal>
-                                )}
-                                {showDatePicker &&
-                                    Platform.OS === "android" && (
-                                        <DateTimePicker
-                                            value={selectedDate}
-                                            mode="date"
-                                            display="default"
-                                            onChange={handleDateChange}
-                                            maximumDate={
-                                                DATE_PICKER_CONFIG.maximumDate
-                                            }
-                                            minimumDate={
-                                                DATE_PICKER_CONFIG.minimumDate
-                                            }
-                                        />
+                                            </View>
+                                        ))}
+                                    </View>
+                                    {errors.gender && (
+                                        <Text style={styles.errorText}>
+                                            {errors.gender.message}
+                                        </Text>
                                     )}
-                                {errors.birthDate && (
-                                    <Text style={styles.errorText}>
-                                        {errors.birthDate.message}
-                                    </Text>
-                                )}
-                            </View>
-                        )}
-                    />
+                                </View>
+                            )}
+                        />
+                    </View>
+
+                    {/* 생년월일 */}
+                    <View style={{ flex: 3 }}>
+                        <Controller
+                            control={control}
+                            name="birthDate"
+                            render={({ field: { value } }) => (
+                                <View
+                                    style={[
+                                        styles.birthDateSection,
+                                        styles.halfWidth,
+                                    ]}
+                                >
+                                    <BirthDateInput
+                                        value={value}
+                                        onPress={openDatePicker}
+                                        label={STEP1_LABELS.birthDate}
+                                        placeholder={
+                                            STEP1_PLACEHOLDERS.birthDate
+                                        }
+                                        required
+                                        errorMessage={errors.birthDate?.message}
+                                    />
+                                    {showDatePicker &&
+                                        Platform.OS === "ios" && (
+                                            <Modal
+                                                visible={showDatePicker}
+                                                transparent={true}
+                                                animationType="slide"
+                                                onRequestClose={() =>
+                                                    setShowDatePicker(false)
+                                                }
+                                            >
+                                                <Pressable
+                                                    style={styles.modalOverlay}
+                                                    onPress={() =>
+                                                        setShowDatePicker(false)
+                                                    }
+                                                >
+                                                    <Pressable
+                                                        style={
+                                                            styles.modalContent
+                                                        }
+                                                        onPress={(e) =>
+                                                            e.stopPropagation()
+                                                        }
+                                                    >
+                                                        <View
+                                                            style={
+                                                                styles.modalHeader
+                                                            }
+                                                        >
+                                                            <Pressable
+                                                                onPress={() =>
+                                                                    setShowDatePicker(
+                                                                        false
+                                                                    )
+                                                                }
+                                                            >
+                                                                <Text
+                                                                    style={
+                                                                        styles.modalCancel
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        DATE_PICKER_TEXTS.cancel
+                                                                    }
+                                                                </Text>
+                                                            </Pressable>
+                                                            <Text
+                                                                style={
+                                                                    styles.modalTitle
+                                                                }
+                                                            >
+                                                                {
+                                                                    DATE_PICKER_TEXTS.title
+                                                                }
+                                                            </Text>
+                                                            <Pressable
+                                                                onPress={
+                                                                    handleDateConfirm
+                                                                }
+                                                            >
+                                                                <Text
+                                                                    style={
+                                                                        styles.modalConfirm
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        DATE_PICKER_TEXTS.confirm
+                                                                    }
+                                                                </Text>
+                                                            </Pressable>
+                                                        </View>
+                                                        <DateTimePicker
+                                                            value={selectedDate}
+                                                            mode="date"
+                                                            display="spinner"
+                                                            onChange={
+                                                                handleDateChange
+                                                            }
+                                                            maximumDate={
+                                                                DATE_PICKER_CONFIG.maximumDate
+                                                            }
+                                                            minimumDate={
+                                                                DATE_PICKER_CONFIG.minimumDate
+                                                            }
+                                                            locale={
+                                                                DATE_PICKER_CONFIG.locale
+                                                            }
+                                                        />
+                                                    </Pressable>
+                                                </Pressable>
+                                            </Modal>
+                                        )}
+                                    {showDatePicker &&
+                                        Platform.OS === "android" && (
+                                            <DateTimePicker
+                                                value={selectedDate}
+                                                mode="date"
+                                                display="default"
+                                                onChange={handleDateChange}
+                                                maximumDate={
+                                                    DATE_PICKER_CONFIG.maximumDate
+                                                }
+                                                minimumDate={
+                                                    DATE_PICKER_CONFIG.minimumDate
+                                                }
+                                            />
+                                        )}
+                                    {errors.birthDate && (
+                                        <Text style={styles.errorText}>
+                                            {errors.birthDate.message}
+                                        </Text>
+                                    )}
+                                </View>
+                            )}
+                        />
+                    </View>
                 </View>
 
                 {/* 활동지역 */}
@@ -444,19 +443,28 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         gap: 12,
     },
-    halfWidth: {
+
+    genderSection: {
         flex: 1,
+        gap: 8,
+    },
+    birthDateSection: {
+        flex: 1,
+    },
+    halfWidth: {
         gap: 8,
     },
     genderContainer: {
         flexDirection: "row",
-        gap: 6,
+        gap: 8,
         backgroundColor: Colors.extra[100],
-        padding: 6,
+        height: 52,
         borderRadius: BorderRadius.md,
+        justifyContent: "space-between",
+        alignItems: "center",
     },
-    dateInputContainer: {
-        position: "relative",
+    genderOption: {
+        flex: 1,
     },
     regionInputContainer: {
         position: "relative",

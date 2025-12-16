@@ -3,14 +3,16 @@
  * react-hook-form Controller를 사용한 구현
  */
 
-import { Chip, Input } from "@/components/ui";
+import { Chip } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
-import { InterestSelectModal } from "@/feature/profile/components/InterestSelectModal";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { INTEREST_TAGS } from "./const";
+import { StyleSheet, Text, View } from "react-native";
+import {
+    CATEGORY_LABELS,
+    INTEREST_TAGS,
+    InterestCategory,
+    InterestTag,
+} from "./const";
 import { SignUpFormValues } from "./schemas/signUpSchema";
 
 export function SignUpStep3() {
@@ -21,133 +23,92 @@ export function SignUpStep3() {
         formState: { errors },
     } = useFormContext<SignUpFormValues>();
 
-    const [showInterestModal, setShowInterestModal] = useState(false);
     const selectedInterests = watch("selectedInterests");
 
-    // 선택된 태그 정보 가져오기
-    const selectedTags = INTEREST_TAGS.filter((tag) =>
-        selectedInterests.includes(tag.id)
-    );
-
-    const handleInterestApply = (interests: string[]) => {
-        setValue("selectedInterests", interests);
+    const handleTagPress = (tagId: string) => {
+        if (selectedInterests.includes(tagId)) {
+            // 이미 선택된 태그면 제거
+            setValue(
+                "selectedInterests",
+                selectedInterests.filter((id) => id !== tagId)
+            );
+        } else {
+            // 선택되지 않은 태그면 추가
+            setValue("selectedInterests", [...selectedInterests, tagId]);
+        }
     };
 
+    // 카테고리별로 태그 그룹화
+    const tagsByCategory = INTEREST_TAGS.reduce((acc, tag) => {
+        if (!acc[tag.category]) {
+            acc[tag.category] = [];
+        }
+        acc[tag.category].push(tag);
+        return acc;
+    }, {} as Record<InterestCategory, InterestTag[]>);
+
     return (
-        <>
-            <Controller
-                control={control}
-                name="selectedInterests"
-                render={() => (
-                    <View style={styles.inputWrapper}>
-                        <View style={styles.labelRow}>
-                            <Text style={styles.label}>관심분야</Text>
-                            <Text style={styles.required}>*</Text>
-                        </View>
-                        <Pressable
-                            style={styles.interestsInputContainer}
-                            onPress={() => setShowInterestModal(true)}
-                        >
-                            <View
-                                style={styles.inputWrapperInner}
-                                pointerEvents="none"
-                            >
-                                <Input
-                                    placeholder="관심분야를 선택해주세요"
-                                    value=""
-                                    onChangeText={() => {}}
-                                    state="placeholder"
-                                    editable={false}
-                                />
-                                <View style={styles.iconWrapper}>
-                                    <MaterialIcons
-                                        name="search"
-                                        size={24}
-                                        color={Colors.extra[400]}
-                                    />
+        <Controller
+            control={control}
+            name="selectedInterests"
+            render={() => (
+                <>
+                    {/* 관심분야 카테고리별 섹션 */}
+                    {Object.entries(tagsByCategory).map(([category, tags]) => {
+                        const categoryLabel =
+                            CATEGORY_LABELS.find((cat) => cat.key === category)
+                                ?.value || category;
+
+                        return (
+                            <View key={category} style={styles.categorySection}>
+                                <Text style={styles.categoryTitle}>
+                                    {categoryLabel}
+                                </Text>
+                                <View style={styles.tagsContainer}>
+                                    {tags.map((tag) => {
+                                        const isSelected =
+                                            selectedInterests.includes(tag.id);
+                                        return (
+                                            <Chip
+                                                key={tag.id}
+                                                label={tag.label}
+                                                selected={isSelected}
+                                                variant="multi"
+                                                style="line"
+                                                onPress={() =>
+                                                    handleTagPress(tag.id)
+                                                }
+                                            />
+                                        );
+                                    })}
                                 </View>
                             </View>
-                        </Pressable>
-                        {/* 선택된 관심사 태그 */}
-                        {selectedTags.length > 0 && (
-                            <View style={styles.selectedInterestTags}>
-                                {selectedTags.map((tag) => (
-                                    <Chip
-                                        key={tag.id}
-                                        label={tag.label}
-                                        selected={true}
-                                        variant="multi"
-                                        style="line"
-                                        onPress={() => {
-                                            setValue(
-                                                "selectedInterests",
-                                                selectedInterests.filter(
-                                                    (id) => id !== tag.id
-                                                )
-                                            );
-                                        }}
-                                    />
-                                ))}
-                            </View>
-                        )}
-                        {errors.selectedInterests && (
-                            <Text style={styles.errorText}>
-                                {errors.selectedInterests.message}
-                            </Text>
-                        )}
-                    </View>
-                )}
-            />
-
-            {/* 관심분야 선택 모달 */}
-            <InterestSelectModal
-                visible={showInterestModal}
-                selectedInterests={selectedInterests}
-                onClose={() => setShowInterestModal(false)}
-                onApply={handleInterestApply}
-                maxInterests={999}
-            />
-        </>
+                        );
+                    })}
+                    {errors.selectedInterests && (
+                        <Text style={styles.errorText}>
+                            {errors.selectedInterests.message}
+                        </Text>
+                    )}
+                </>
+            )}
+        />
     );
 }
 
 const styles = StyleSheet.create({
-    inputWrapper: {
-        gap: 8,
+    categorySection: {
+        marginBottom: 24,
     },
-    labelRow: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-    },
-    label: {
-        ...Typography.bodyMedium,
+    categoryTitle: {
+        ...Typography.subtitleMedium,
         color: Colors.extra[700],
+        marginBottom: 12,
     },
-    required: {
-        ...Typography.bodyMedium,
-        color: Colors.error,
-    },
-    interestsInputContainer: {
-        position: "relative",
-    },
-    inputWrapperInner: {
-        position: "relative",
-        width: "100%",
-    },
-    iconWrapper: {
-        position: "absolute",
-        right: 16,
-        top: "50%",
-        transform: [{ translateY: -12 }],
-        zIndex: 1,
-        pointerEvents: "none",
-    },
-    selectedInterestTags: {
+    tagsContainer: {
         flexDirection: "row",
         flexWrap: "wrap",
         gap: 8,
-        marginTop: 8,
     },
     errorText: {
         ...Typography.caption,
