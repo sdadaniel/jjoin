@@ -202,6 +202,7 @@ export function ProfileEditProvider({
             const regionCodes = getRegionCodes(selectedRegions);
 
             let file_url = currentUser.file_url;
+            const oldFileUrl = currentUser.file_url; // 기존 이미지 경로 저장
 
             // 프로필 이미지가 변경된 경우 업로드
             if (profileImage && profileImage !== currentUser.file_url) {
@@ -210,24 +211,22 @@ export function ProfileEditProvider({
                     profileImage.startsWith("file://") ||
                     profileImage.startsWith("http://localhost")
                 ) {
-                    // 파일 경로에서 파일명 추출
-                    const originalFileName =
-                        profileImage.split("/").pop() || "image.jpg";
-                    // 파일명에서 확장자 분리
-                    const [nameWithoutExt, ext] = originalFileName.split(".");
-                    // 날짜 기반 랜덤 문자열 생성 (타임스탬프 + 랜덤 숫자)
-                    const timestamp = Date.now();
-                    const randomNum = Math.floor(Math.random() * 10000);
-                    const fileName = `${nameWithoutExt}_${timestamp}_${randomNum}.${
-                        ext || "jpg"
-                    }`;
-
                     // profileImage를 파일로 읽어 Supabase Storage에 업로드
                     const fetchRes = await fetch(profileImage);
                     const contentType =
                         fetchRes.headers.get("content-type") ||
                         inferMimeType(profileImage);
                     const arrayBuffer = await fetchRes.arrayBuffer();
+
+                    // 항상 새로운 파일명 생성 (캐싱 문제 방지)
+                    const originalFileName =
+                        profileImage.split("/").pop() || "image.jpg";
+                    const [nameWithoutExt, ext] = originalFileName.split(".");
+                    const timestamp = Date.now();
+                    const randomNum = Math.floor(Math.random() * 10000);
+                    const fileName = `${nameWithoutExt}_${timestamp}_${randomNum}.${
+                        ext || "jpg"
+                    }`;
 
                     const { data: uploadData, error: uploadError } =
                         await supabase.storage
@@ -240,6 +239,26 @@ export function ProfileEditProvider({
                     }
 
                     file_url = uploadData.path;
+
+                    // 기존 이미지가 Supabase Storage에 있는 경우 삭제
+                    if (
+                        oldFileUrl &&
+                        !oldFileUrl.startsWith("http://") &&
+                        !oldFileUrl.startsWith("https://")
+                    ) {
+                        // 기존 이미지가 Storage 경로인 경우에만 삭제
+                        const { error: deleteError } = await supabase.storage
+                            .from(STORAGE_BUCKET_PROFILE_IMAGE)
+                            .remove([oldFileUrl]);
+
+                        // 삭제 에러는 로그만 남기고 계속 진행 (이미 새 이미지 업로드 성공)
+                        if (deleteError) {
+                            console.warn(
+                                "기존 이미지 삭제 실패:",
+                                deleteError.message
+                            );
+                        }
+                    }
                 } else if (
                     profileImage.startsWith("http://") ||
                     profileImage.startsWith("https://")
