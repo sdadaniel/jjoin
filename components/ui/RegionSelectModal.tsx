@@ -44,7 +44,18 @@ export function RegionSelectModal({
     // 초기 선택 지역이 변경되면 내부 상태 업데이트
     useEffect(() => {
         setSelectedRegions(initialSelectedRegions);
+        // 선택된 지역이 있으면 첫 번째 선택된 지역의 regionId로 이동
+        if (initialSelectedRegions.length > 0) {
+            setSelectedRegionId(initialSelectedRegions[0].regionId);
+        }
     }, [initialSelectedRegions]);
+
+    // 모달이 열릴 때 선택된 지역이 있으면 해당 지역으로 이동
+    useEffect(() => {
+        if (visible && initialSelectedRegions.length > 0) {
+            setSelectedRegionId(initialSelectedRegions[0].regionId);
+        }
+    }, [visible, initialSelectedRegions]);
 
     const currentRegion =
         REGIONS.find((r) => r.id === selectedRegionId) || REGIONS[0];
