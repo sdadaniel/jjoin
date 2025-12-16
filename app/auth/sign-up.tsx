@@ -54,28 +54,7 @@ const SignUpScreenContent = () => {
         mode: "onChange",
     });
 
-    const {
-        handleSubmit,
-        trigger,
-        formState: { errors },
-    } = form;
-
-    const currentStepErrors = useMemo(() => {
-        const stepFields: Record<1 | 2 | 3, (keyof SignUpFormValues)[]> = {
-            1: [
-                "nickname",
-                "gender",
-                "birthDate",
-                "selectedRegions",
-                "profileImage",
-            ],
-            2: ["meetingForm", "meetingFrequency", "meetingAtmosphere"],
-            3: ["selectedInterests"],
-        };
-        return stepFields[currentStep]
-            .map((field) => errors[field]?.message as string | undefined)
-            .filter(Boolean) as string[];
-    }, [currentStep, errors]);
+    const { handleSubmit, trigger } = form;
 
     // 단계별 필드 값 감시
     const nickname = useWatch({ control: form.control, name: "nickname" });
