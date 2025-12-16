@@ -16,6 +16,7 @@ import {
     Text,
     View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Checkbox } from "./Checkbox";
 import { PortalModal } from "./PortalModal";
 
@@ -34,6 +35,7 @@ export function RegionSelectModal({
     onApply,
     maxRegions = 3,
 }: RegionSelectModalProps) {
+    const insets = useSafeAreaInsets();
     const [selectedRegionId, setSelectedRegionId] = useState<string>("seoul");
     const [selectedRegions, setSelectedRegions] = useState<SelectedRegion[]>(
         initialSelectedRegions
@@ -172,7 +174,11 @@ export function RegionSelectModal({
                                 return (
                                     <Pressable
                                         key={district}
-                                        style={styles.districtItem}
+                                        style={[
+                                            styles.districtItem,
+                                            isSelected &&
+                                                styles.districtItemSelected,
+                                        ]}
                                         onPress={() => toggleDistrict(district)}
                                     >
                                         <Checkbox
@@ -181,7 +187,13 @@ export function RegionSelectModal({
                                                 toggleDistrict(district)
                                             }
                                         />
-                                        <Text style={styles.districtText}>
+                                        <Text
+                                            style={[
+                                                styles.districtText,
+                                                isSelected &&
+                                                    styles.districtTextSelected,
+                                            ]}
+                                        >
                                             {district}
                                         </Text>
                                     </Pressable>
@@ -226,7 +238,17 @@ export function RegionSelectModal({
                     </View>
 
                     {/* 하단 버튼 */}
-                    <View style={styles.buttonContainer}>
+                    <View
+                        style={[
+                            styles.buttonContainer,
+                            {
+                                paddingBottom: Math.max(
+                                    insets.bottom,
+                                    Platform.OS === "ios" ? 20 : 20
+                                ),
+                            },
+                        ]}
+                    >
                         <View style={styles.buttonRow}>
                             <Pressable
                                 style={[styles.button, styles.resetButton]}
@@ -334,9 +356,16 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         gap: 12,
     },
+    districtItemSelected: {
+        backgroundColor: Colors.primary[100],
+    },
     districtText: {
         ...Typography.bodyLarge,
         color: Colors.extra[700],
+    },
+    districtTextSelected: {
+        color: Colors.primary[300],
+        fontWeight: "600",
     },
     selectedContainer: {
         paddingHorizontal: 20,
@@ -382,7 +411,6 @@ const styles = StyleSheet.create({
     buttonContainer: {
         paddingHorizontal: 20,
         paddingTop: 20,
-        paddingBottom: Platform.OS === "ios" ? 40 : 20,
         backgroundColor: Colors.white,
         borderTopWidth: 1,
         borderTopColor: Colors.extra[200],
