@@ -35,6 +35,9 @@ export type { SpacerDirection, SpacerProps } from "./Spacer";
 export { RegionSelectModal } from "./RegionSelectModal";
 export type { RegionSelectModalProps } from "./RegionSelectModal";
 
+export { Tag } from "./Tag";
+export type { TagProps } from "./Tag";
+
 export { RegionTag } from "./RegionTag";
 export type { RegionTagProps } from "./RegionTag";
 
