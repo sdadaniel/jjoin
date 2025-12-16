@@ -5,9 +5,9 @@
 import { SelectedRegion } from "@/constants/regions";
 import * as yup from "yup";
 
-export type MeetingForm = "online" | "offline";
-export type MeetingFrequency = "regular" | "one-time";
-export type MeetingAtmosphere = "professional" | "casual";
+export type MeetingForm = "online" | "offline" | null;
+export type MeetingFrequency = "regular" | "one-time" | null;
+export type MeetingAtmosphere = "professional" | "casual" | null;
 
 export interface SignUpFormValues {
     // 1단계: 기본 정보
