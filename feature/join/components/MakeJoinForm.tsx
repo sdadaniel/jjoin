@@ -2,7 +2,7 @@
  * 쪼인 만들기 폼 컴포넌트
  */
 
-import { Input, RegionSelectModal, Spacer, Tag } from "@/components/ui";
+import { Input, Spacer, Tag } from "@/components/ui";
 import {
     BorderRadius,
     Colors,
@@ -10,6 +10,7 @@ import {
     Typography,
 } from "@/constants/designTokens";
 import { CATEGORY_LABELS, INTEREST_TAGS } from "@/sections/auth/sign-up/const";
+import { simplifyCityName } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
@@ -17,6 +18,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { MakeJoinFormValues } from "../schemas/makeJoinSchema";
 import { CategorySelectModal } from "./CategorySelectModal";
 import { ImageUploader } from "./ImageUploader";
+import { RegionSelectModalSingle } from "./RegionSelectModalSingle";
 
 export function MakeJoinForm() {
     const {
@@ -29,16 +31,15 @@ export function MakeJoinForm() {
     const [showCategoryModal, setShowCategoryModal] = useState(false);
     const [showRegionModal, setShowRegionModal] = useState(false);
 
-    const regions = watch("regions");
     const description = watch("description");
 
     const watchCategory = useWatch({
         control,
         name: "category",
     });
-    const watchRegions = useWatch({
+    const watchRegion = useWatch({
         control,
-        name: "regions",
+        name: "region",
     });
 
     // 글자수 카운트 (띄어쓰기 제외)
@@ -137,7 +138,7 @@ export function MakeJoinForm() {
                     )?.value;
                     const subCategory = selectedTag.label;
                     const formattedLabel = mainCategory
-                        ? `${mainCategory}•${subCategory}`
+                        ? `${mainCategory} • ${subCategory}`
                         : subCategory;
 
                     return (
@@ -155,58 +156,75 @@ export function MakeJoinForm() {
             {/* 활동지역 */}
             <Controller
                 control={control}
-                name="regions"
-                render={({ field: { value } }) => (
-                    <View style={styles.section}>
-                        <View style={styles.labelRow}>
-                            <Text style={styles.sectionLabel}>활동지역</Text>
-                            <Text style={styles.required}>*</Text>
-                        </View>
-                        <Pressable
-                            style={[
-                                styles.selectButton,
-                                errors.regions && styles.selectButtonError,
-                            ]}
-                            onPress={() => setShowRegionModal(true)}
-                        >
-                            {value.length > 0 ? (
-                                <Text style={styles.selectedText}>
-                                    {value.length}개 선택됨
+                name="region"
+                render={({ field: { value } }) => {
+                    // 선택된 지역의 표시 텍스트 생성
+                    const displayText = value
+                        ? (() => {
+                              const parts = value.fullName.split(" ");
+                              const city = simplifyCityName(parts[0]);
+                              const district = parts.slice(1).join(" ");
+                              return `${city}•${district}`;
+                          })()
+                        : "";
+
+                    return (
+                        <View style={styles.section}>
+                            <View style={styles.labelRow}>
+                                <Text style={styles.sectionLabel}>
+                                    활동지역
                                 </Text>
-                            ) : (
-                                <Text style={styles.placeholderText}>
-                                    활동지역을 선택해주세요
+                                <Text style={styles.required}>*</Text>
+                            </View>
+                            <Pressable
+                                style={[
+                                    styles.selectButton,
+                                    errors.region && styles.selectButtonError,
+                                ]}
+                                onPress={() => setShowRegionModal(true)}
+                            >
+                                {displayText ? (
+                                    <Text style={styles.selectedText}>
+                                        {displayText}
+                                    </Text>
+                                ) : (
+                                    <Text style={styles.placeholderText}>
+                                        활동지역을 선택해주세요
+                                    </Text>
+                                )}
+                                <MaterialIcons
+                                    name="search"
+                                    size={24}
+                                    color={Colors.extra[400]}
+                                />
+                            </Pressable>
+                            {errors.region && (
+                                <Text style={styles.errorText}>
+                                    {errors.region.message}
                                 </Text>
                             )}
-                            <MaterialIcons
-                                name="search"
-                                size={24}
-                                color={Colors.extra[400]}
-                            />
-                        </Pressable>
-                        {errors.regions && (
-                            <Text style={styles.errorText}>
-                                {errors.regions.message}
-                            </Text>
-                        )}
-                    </View>
-                )}
+                        </View>
+                    );
+                }}
             />
-            {/* 선택된 활동지역들 표시 (input 밖) */}
-            {watchRegions.length > 0 && (
+            {/* 선택된 활동지역 표시 (input 밖) */}
+            {watchRegion && (
                 <View style={styles.tagsContainer}>
-                    {watchRegions.map((region, index) => (
-                        <Tag
-                            key={index}
-                            label={region.fullName}
-                            onPress={() => {
-                                const newRegions = watchRegions.filter(
-                                    (_, i) => i !== index
-                                );
-                                setValue("regions", newRegions);
-                            }}
-                        />
-                    ))}
+                    {(() => {
+                        const parts = watchRegion.fullName.split(" ");
+                        const city = simplifyCityName(parts[0]);
+                        const district = parts.slice(1).join(" ");
+                        const formattedLabel = `${city}•${district}`;
+
+                        return (
+                            <Tag
+                                label={formattedLabel}
+                                onPress={() => {
+                                    setValue("region", null);
+                                }}
+                            />
+                        );
+                    })()}
                 </View>
             )}
             <Spacer size={24} />
@@ -322,15 +340,14 @@ export function MakeJoinForm() {
                     setShowCategoryModal(false);
                 }}
             />
-            <RegionSelectModal
+            <RegionSelectModalSingle
                 visible={showRegionModal}
-                selectedRegions={regions}
+                selectedRegion={watchRegion}
                 onClose={() => setShowRegionModal(false)}
-                onApply={(selectedRegions) => {
-                    setValue("regions", selectedRegions);
+                onApply={(selectedRegion) => {
+                    setValue("region", selectedRegion);
                     setShowRegionModal(false);
                 }}
-                maxRegions={5}
             />
         </ScrollView>
     );

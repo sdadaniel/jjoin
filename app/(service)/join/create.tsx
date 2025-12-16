@@ -33,7 +33,7 @@ export default function MakeJoinScreen() {
         defaultValues: {
             title: "",
             category: null,
-            regions: [],
+            region: null,
             description: "",
             images: [],
             maxParticipants: "",
