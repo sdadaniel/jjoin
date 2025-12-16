@@ -380,7 +380,7 @@ export function SignUpStep1() {
                                         <Tag
                                             key={index}
                                             label={region.fullName}
-                                            onRemove={() =>
+                                            onPress={() =>
                                                 handleRegionRemove(index)
                                             }
                                         />
