@@ -1,4 +1,4 @@
-import { AuthProvider } from "@/context";
+import { AuthProvider, ToastProvider } from "@/context";
 import { defaultConfig } from "@tamagui/config/v4";
 import { TamaguiProvider, createTamagui } from "@tamagui/core";
 import { Stack } from "expo-router";
@@ -22,26 +22,28 @@ export default function RootLayout() {
     return (
         <TamaguiProvider config={config}>
             <AuthProvider>
-                <SafeAreaProvider>
-                    <SafeAreaView style={{ flex: 1 }}>
-                        <KeyboardAvoidingView
-                            style={{ flex: 1 }}
-                            behavior={
-                                Platform.OS === "ios" ? "padding" : "height"
-                            }
-                        >
-                            <Stack
-                                screenOptions={{ headerShown: false }}
-                                initialRouteName="(service)"
+                <ToastProvider>
+                    <SafeAreaProvider>
+                        <SafeAreaView style={{ flex: 1 }}>
+                            <KeyboardAvoidingView
+                                style={{ flex: 1 }}
+                                behavior={
+                                    Platform.OS === "ios" ? "padding" : "height"
+                                }
                             >
-                                <Stack.Screen name="(service)" />
-                                <Stack.Screen name="auth/sign-in" />
-                                <Stack.Screen name="auth/sign-up" />
-                            </Stack>
-                            <StatusBar style="auto" />
-                        </KeyboardAvoidingView>
-                    </SafeAreaView>
-                </SafeAreaProvider>
+                                <Stack
+                                    screenOptions={{ headerShown: false }}
+                                    initialRouteName="(service)"
+                                >
+                                    <Stack.Screen name="(service)" />
+                                    <Stack.Screen name="auth/sign-in" />
+                                    <Stack.Screen name="auth/sign-up" />
+                                </Stack>
+                                <StatusBar style="auto" />
+                            </KeyboardAvoidingView>
+                        </SafeAreaView>
+                    </SafeAreaProvider>
+                </ToastProvider>
             </AuthProvider>
         </TamaguiProvider>
     );
