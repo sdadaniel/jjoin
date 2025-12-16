@@ -62,16 +62,14 @@ export const convertRegionCodesToSelectedRegions = (
 
     for (const code of regionCodes) {
         for (const cityData of data) {
-            const district = cityData.districts.find(
-                (d) => d.code === code
-            );
+            const district = cityData.districts.find((d) => d.code === code);
             if (district) {
                 // fullName을 파싱하여 regionName과 district 추출
                 const parts = district.fullName.split(" ");
                 if (parts.length >= 2) {
                     const regionName = parts[0];
                     const districtName = parts.slice(1).join(" ");
-                    
+
                     // REGIONS에서 regionId 찾기
                     const regionId = cityData.city
                         .replace(/특별자치도|특별시|광역시|도/g, "")
@@ -92,4 +90,3 @@ export const convertRegionCodesToSelectedRegions = (
 
     return selectedRegions;
 };
-

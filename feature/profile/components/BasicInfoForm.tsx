@@ -333,6 +333,7 @@ export function BasicInfoForm({
                             </View>
                         </View>
                     </Pressable>
+
                     {/* 선택된 지역 태그 */}
                     {selectedRegions.length > 0 && (
                         <View style={styles.selectedRegionTags}>

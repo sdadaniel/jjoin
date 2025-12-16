@@ -2,7 +2,7 @@ import { SegmentedPanel, SegmentedTabBar, Title } from "@/components/ui";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { CreatedJoinsPanel, JoinedJoinsPanel } from "@/sections/join";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 export default function JoinPlaceholder() {
     useAuthGuard({ requireAuth: true });
@@ -11,6 +11,7 @@ export default function JoinPlaceholder() {
     return (
         <View style={styles.container}>
             <Title text="내 쪼인" />
+
             <View style={styles.tabs}>
                 <SegmentedTabBar
                     tabs={[
@@ -26,7 +27,6 @@ export default function JoinPlaceholder() {
                 <JoinedJoinsPanel />
             </SegmentedPanel>
             <SegmentedPanel value="created" active={activeTab}>
-                <Text>123</Text>
                 <CreatedJoinsPanel />
             </SegmentedPanel>
         </View>
@@ -36,9 +36,6 @@ export default function JoinPlaceholder() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        gap: 12,
     },
-    tabs: {
-        width: "100%",
-    },
+    tabs: {},
 });

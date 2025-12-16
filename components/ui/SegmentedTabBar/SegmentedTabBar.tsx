@@ -35,46 +35,50 @@ export default function SegmentedTabBar<T extends string = string>({
     style,
 }: SegmentedTabBarProps<T>) {
     return (
-        <View style={[styles.container, style]}>
-            {tabs.map((tab) => {
-                const isActive = tab.key === activeKey;
-                return (
-                    <Pressable
-                        key={tab.key}
-                        style={({ pressed }) => [
-                            styles.tab,
-                            isActive ? styles.tabActive : styles.tabInactive,
-                            pressed && !isActive
-                                ? styles.tabPressed
-                                : undefined,
-                        ]}
-                        onPress={() => {
-                            if (!tab.disabled) {
-                                onTabPress?.(tab.key);
-                            }
-                        }}
-                        accessibilityRole="button"
-                        accessibilityState={{
-                            selected: isActive,
-                            disabled: tab.disabled,
-                        }}
-                        disabled={tab.disabled}
-                        hitSlop={8}
-                    >
-                        <Text
-                            style={[
-                                styles.label,
+        <>
+            <View style={[styles.container, style]}>
+                {tabs.map((tab) => {
+                    const isActive = tab.key === activeKey;
+                    return (
+                        <Pressable
+                            key={tab.key}
+                            style={({ pressed }) => [
+                                styles.tab,
                                 isActive
-                                    ? styles.labelActive
-                                    : styles.labelInactive,
+                                    ? styles.tabActive
+                                    : styles.tabInactive,
+                                pressed && !isActive
+                                    ? styles.tabPressed
+                                    : undefined,
                             ]}
+                            onPress={() => {
+                                if (!tab.disabled) {
+                                    onTabPress?.(tab.key);
+                                }
+                            }}
+                            accessibilityRole="button"
+                            accessibilityState={{
+                                selected: isActive,
+                                disabled: tab.disabled,
+                            }}
+                            disabled={tab.disabled}
+                            hitSlop={8}
                         >
-                            {tab.label}
-                        </Text>
-                    </Pressable>
-                );
-            })}
-        </View>
+                            <Text
+                                style={[
+                                    styles.label,
+                                    isActive
+                                        ? styles.labelActive
+                                        : styles.labelInactive,
+                                ]}
+                            >
+                                {tab.label}
+                            </Text>
+                        </Pressable>
+                    );
+                })}
+            </View>
+        </>
     );
 }
 
