@@ -335,7 +335,7 @@ export function BasicInfoForm({
                                 <Tag
                                     key={index}
                                     label={region.fullName}
-                                    onRemove={() => handleRegionRemove(index)}
+                                    onPress={() => handleRegionRemove(index)}
                                 />
                             ))}
                         </View>

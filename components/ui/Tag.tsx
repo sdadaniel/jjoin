@@ -9,15 +9,15 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export interface TagProps {
     label: string;
-    onRemove?: () => void;
+    onPress?: () => void;
 }
 
-export function Tag({ label, onRemove }: TagProps) {
+export function Tag({ label, onPress }: TagProps) {
     return (
         <View style={styles.container}>
             <Text style={styles.text}>{label}</Text>
-            {onRemove && (
-                <Pressable onPress={onRemove} style={styles.removeButton}>
+            {onPress && (
+                <Pressable onPress={onPress} style={styles.removeButton}>
                     <MaterialIcons
                         name="close"
                         size={16}
