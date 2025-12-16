@@ -3,14 +3,15 @@
  * Figma 디자인 시스템 기반 입력 필드 컴포넌트
  */
 
-import { Colors, Typography, BorderRadius } from "@/constants/designTokens";
+import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { useState } from "react";
-import { Input as TamaguiInput, styled, YStack, Text } from "tamagui";
+import { styled, Input as TamaguiInput, Text, YStack } from "tamagui";
 
 export type InputState = "placeholder" | "typing" | "typed" | "error";
 
 export interface InputProps {
     label?: string;
+    required?: boolean;
     errorMessage?: string;
     state?: InputState;
     value?: string;
@@ -30,9 +31,12 @@ const StyledInput = styled(TamaguiInput, {
     borderWidth: 1,
     borderRadius: BorderRadius.md,
     paddingHorizontal: 16,
-    paddingVertical: 14,
-    height: 52,
+    paddingTop: 14,
+    paddingBottom: 14,
+    minHeight: 52,
     placeholderTextColor: Colors.extra[400],
+    textAlignVertical: "center",
+    includeFontPadding: false,
     variants: {
         state: {
             placeholder: {
@@ -58,6 +62,14 @@ const LabelText = styled(Text, {
     color: Colors.extra[700],
 });
 
+const RequiredText = styled(Text, {
+    fontSize: Typography.subtitleMedium.fontSize,
+    lineHeight: Typography.subtitleMedium.lineHeight,
+    fontWeight: Typography.subtitleMedium.fontWeight,
+    color: Colors.error,
+    marginLeft: 2,
+});
+
 const ErrorText = styled(Text, {
     fontSize: Typography.caption.fontSize,
     lineHeight: Typography.caption.lineHeight,
@@ -67,6 +79,7 @@ const ErrorText = styled(Text, {
 
 export function Input({
     label,
+    required = false,
     errorMessage,
     state = "placeholder",
     value,
@@ -82,12 +95,17 @@ export function Input({
         state === "error"
             ? "error"
             : isFocused || state === "typing" || state === "typed"
-              ? "typed"
-              : "placeholder";
+            ? "typed"
+            : "placeholder";
 
     return (
         <YStack gap={8}>
-            {label && <LabelText>{label}</LabelText>}
+            {label && (
+                <YStack flexDirection="row" alignItems="center">
+                    <LabelText>{label}</LabelText>
+                    {required && <RequiredText>*</RequiredText>}
+                </YStack>
+            )}
             <StyledInput
                 state={inputState}
                 value={value}
