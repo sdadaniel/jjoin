@@ -5,7 +5,8 @@
 
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { useState } from "react";
-import { styled, Input as TamaguiInput, Text, YStack } from "tamagui";
+import { StyleSheet, TextInput, TextInputProps } from "react-native";
+import { styled, Text, YStack } from "tamagui";
 
 export type InputState = "placeholder" | "typing" | "typed" | "error";
 
@@ -19,41 +20,10 @@ export interface InputProps {
     placeholder?: string;
     autoCapitalize?: "none" | "sentences" | "words" | "characters";
     editable?: boolean;
+    multiline?: boolean;
+    style?: TextInputProps["style"];
     [key: string]: any;
 }
-
-const StyledInput = styled(TamaguiInput, {
-    fontSize: Typography.bodyLarge.fontSize,
-    lineHeight: Typography.bodyLarge.lineHeight,
-    fontWeight: Typography.bodyLarge.fontWeight,
-    color: Colors.extra[700],
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderRadius: BorderRadius.md,
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 14,
-    minHeight: 52,
-    placeholderTextColor: Colors.extra[400],
-    textAlignVertical: "center",
-    includeFontPadding: false,
-    variants: {
-        state: {
-            placeholder: {
-                borderColor: Colors.extra[300],
-            },
-            typing: {
-                borderColor: Colors.primary[300],
-            },
-            typed: {
-                borderColor: Colors.primary[300],
-            },
-            error: {
-                borderColor: Colors.error,
-            },
-        },
-    } as const,
-});
 
 const LabelText = styled(Text, {
     fontSize: Typography.subtitleMedium.fontSize,
@@ -67,7 +37,6 @@ const RequiredText = styled(Text, {
     lineHeight: Typography.subtitleMedium.lineHeight,
     fontWeight: Typography.subtitleMedium.fontWeight,
     color: Colors.error,
-    marginLeft: 2,
 });
 
 const ErrorText = styled(Text, {
@@ -76,6 +45,19 @@ const ErrorText = styled(Text, {
     fontWeight: Typography.caption.fontWeight,
     color: Colors.error,
 });
+
+const getInputStyle = (state: InputState, isFocused: boolean) => {
+    const baseStyle = styles.base;
+    let borderColor: string = Colors.extra[300];
+
+    if (state === "error") {
+        borderColor = Colors.error;
+    } else if (isFocused || state === "typing" || state === "typed") {
+        borderColor = Colors.primary[300];
+    }
+
+    return [baseStyle, { borderColor }];
+};
 
 export function Input({
     label,
@@ -87,34 +69,32 @@ export function Input({
     placeholder,
     autoCapitalize = "none",
     editable = true,
+    multiline = false,
+    style,
     ...props
 }: InputProps) {
     const [isFocused, setIsFocused] = useState(false);
 
-    const inputState =
-        state === "error"
-            ? "error"
-            : isFocused || state === "typing" || state === "typed"
-            ? "typed"
-            : "placeholder";
-
     return (
         <YStack gap={8}>
             {label && (
-                <YStack flexDirection="row" alignItems="center">
+                <YStack flexDirection="row">
                     <LabelText>{label}</LabelText>
                     {required && <RequiredText>*</RequiredText>}
                 </YStack>
             )}
-            <StyledInput
-                state={inputState}
+            <TextInput
+                style={[getInputStyle(state, isFocused), style]}
                 value={value}
                 onChangeText={onChangeText}
                 placeholder={placeholder}
+                placeholderTextColor={Colors.extra[400]}
                 autoCapitalize={autoCapitalize}
                 editable={editable}
+                multiline={multiline}
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
+                textAlignVertical={multiline ? "top" : "center"}
                 {...props}
             />
             {state === "error" && errorMessage && (
@@ -123,3 +103,18 @@ export function Input({
         </YStack>
     );
 }
+
+const styles = StyleSheet.create({
+    base: {
+        fontSize: Typography.bodyLarge.fontSize,
+        fontWeight: Typography.bodyLarge.fontWeight,
+        color: Colors.extra[700],
+        backgroundColor: Colors.white,
+        borderWidth: 1,
+        borderRadius: BorderRadius.md,
+        paddingHorizontal: 16,
+        paddingTop: 14,
+        paddingBottom: 14,
+        minHeight: 52,
+    },
+});
