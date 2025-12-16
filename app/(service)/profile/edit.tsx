@@ -1,72 +1,139 @@
+import { Header } from "@/components/layout";
 import { Button, Spacer } from "@/components/ui";
-import { Colors, Spacing, Typography } from "@/constants/designTokens";
-import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { Colors, Spacing } from "@/constants/designTokens";
+import {
+    BasicInfoForm,
+    InterestsForm,
+    IntroductionForm,
+} from "@/feature/profile/components";
+import { ProfileEditProvider, useProfileEdit } from "@/feature/profile/context";
 import { useRouter } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 
-export default function EditProfileScreen() {
-    useAuthGuard({ requireAuth: true });
+const EditProfileScreenContent = () => {
     const router = useRouter();
-
-    const handleSave = () => {
-        // TODO: 연결될 API와 폼 데이터 적용
-        router.back();
-    };
+    const {
+        nickname,
+        setNickname,
+        gender,
+        setGender,
+        birthDate,
+        setBirthDate,
+        selectedRegions,
+        setSelectedRegions,
+        showRegionModal,
+        setShowRegionModal,
+        profileImage,
+        setProfileImage,
+        showDatePicker,
+        setShowDatePicker,
+        selectedDate,
+        setSelectedDate,
+        handleDateChange,
+        handleRegionApply,
+        selectedInterests,
+        setSelectedInterests,
+        introduction,
+        setIntroduction,
+        loading,
+        isFormValid,
+        handleSubmit,
+    } = useProfileEdit();
 
     return (
-        <View style={styles.screen}>
-            <View style={styles.header}>
-                <Text style={styles.headerTitle}>프로필 수정</Text>
-                <Text style={styles.headerSubtitle}>
-                    기본 정보와 관심사를 업데이트할 수 있어요.
-                </Text>
-            </View>
-
+        <View style={styles.container}>
+            <Header title="프로필 편집" onBackPress={() => router.back()} />
             <ScrollView
-                contentContainerStyle={styles.container}
+                contentContainerStyle={styles.scrollContent}
+                keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
             >
-                <Text style={styles.placeholder}>
-                    프로필 수정 폼이 연결될 예정입니다.
-                </Text>
-                <Spacer size={Spacing.xl} />
-                <Button
-                    title="저장하고 돌아가기"
-                    variant="fill"
-                    color="primary"
-                    size="large"
-                    onPress={handleSave}
+                {/* 기본 정보 폼 */}
+                <BasicInfoForm
+                    profileImage={profileImage}
+                    onProfileImageChange={setProfileImage}
+                    nickname={nickname}
+                    onNicknameChange={setNickname}
+                    gender={gender}
+                    onGenderChange={setGender}
+                    birthDate={birthDate}
+                    onBirthDateChange={setBirthDate}
+                    selectedDate={selectedDate}
+                    onSelectedDateChange={setSelectedDate}
+                    showDatePicker={showDatePicker}
+                    onShowDatePickerChange={setShowDatePicker}
+                    onDateChange={handleDateChange}
+                    selectedRegions={selectedRegions}
+                    onSelectedRegionsChange={setSelectedRegions}
+                    showRegionModal={showRegionModal}
+                    onShowRegionModalChange={setShowRegionModal}
+                    onRegionApply={handleRegionApply}
+                    loading={loading}
+                    maxRegions={2} // 프로필 수정은 최대 2개
                 />
+
+                <Spacer size={24} />
+
+                {/* 관심분야 폼 */}
+                <InterestsForm
+                    selectedInterests={selectedInterests}
+                    onSelectedInterestsChange={setSelectedInterests}
+                />
+
+                <Spacer size={24} />
+
+                {/* 자기소개 폼 */}
+                <IntroductionForm
+                    introduction={introduction}
+                    onIntroductionChange={setIntroduction}
+                />
+
+                <Spacer size={100} />
             </ScrollView>
+
+            {/* 하단 버튼 */}
+            <View style={styles.bottomContainer}>
+                <Button
+                    title="작성 완료"
+                    onPress={handleSubmit}
+                    variant="fill"
+                    color={isFormValid ? "primary" : "extra"}
+                    size="large"
+                    disabled={!isFormValid || loading}
+                    loading={loading}
+                />
+            </View>
         </View>
+    );
+};
+
+export default function EditProfileScreen() {
+    return (
+        <ProfileEditProvider>
+            <EditProfileScreenContent />
+        </ProfileEditProvider>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: {
+    container: {
         flex: 1,
         backgroundColor: Colors.white,
     },
-    header: {
+    scrollContent: {
+        flexGrow: 1,
         paddingHorizontal: Spacing.lg,
-        paddingTop: Spacing.xl,
-        paddingBottom: Spacing.md,
-        gap: 6,
+        paddingTop: 24,
+        paddingBottom: 100,
     },
-    headerTitle: {
-        ...Typography.h2,
-        color: Colors.extra[700],
-    },
-    headerSubtitle: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[500],
-    },
-    container: {
-        paddingHorizontal: Spacing.lg,
-        paddingBottom: Spacing.xxxl,
-    },
-    placeholder: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[500],
+    bottomContainer: {
+        position: "absolute",
+        bottom: 0,
+        left: 0,
+        right: 0,
+        padding: Spacing.lg,
+        backgroundColor: Colors.white,
+        borderTopWidth: 1,
+        borderTopColor: Colors.extra[200],
     },
 });
