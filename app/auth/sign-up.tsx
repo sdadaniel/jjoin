@@ -25,7 +25,7 @@ import { useRoute } from "@react-navigation/native";
 import { useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
 
 const SignUpScreenContent = () => {
     const router = useRouter();
@@ -328,7 +328,7 @@ const SignUpScreenContent = () => {
 
                 {/* 하단 버튼 */}
                 <View style={styles.bottomContainer}>
-                    {currentStepErrors.length > 0 && (
+                    {/* {currentStepErrors.length > 0 && (
                         <View style={styles.errorList}>
                             {currentStepErrors.map((err, idx) => (
                                 <Text key={idx} style={styles.errorText}>
@@ -336,7 +336,7 @@ const SignUpScreenContent = () => {
                                 </Text>
                             ))}
                         </View>
-                    )}
+                    )} */}
                     <Button
                         title={currentStep === 3 ? "프로필 설정 완료" : "다음"}
                         onPress={handleNext}
@@ -377,8 +377,6 @@ const styles = StyleSheet.create({
         right: 0,
         padding: 20,
         backgroundColor: Colors.white,
-        borderTopWidth: 1,
-        borderTopColor: Colors.extra[200],
     },
     errorList: {
         marginBottom: 8,
