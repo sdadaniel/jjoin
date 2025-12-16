@@ -5,7 +5,7 @@
 
 import { Header } from "@/components/layout";
 import { Button, ProgressIndicator, Spacer } from "@/components/ui";
-import { Colors } from "@/constants/designTokens";
+import { Colors, Typography } from "@/constants/designTokens";
 import { InstructionInfo } from "@/sections/auth/sign-up/InstructionInfo";
 import { SignUpStep1 } from "@/sections/auth/sign-up/SignUpStep1";
 import { SignUpStep2 } from "@/sections/auth/sign-up/SignUpStep2";
@@ -24,8 +24,8 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useRoute } from "@react-navigation/native";
 import { useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
-import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 
 const SignUpScreenContent = () => {
     const router = useRouter();
@@ -54,28 +54,89 @@ const SignUpScreenContent = () => {
         mode: "onChange",
     });
 
-    const { handleSubmit, trigger } = form;
+    const {
+        handleSubmit,
+        trigger,
+        formState: { errors },
+    } = form;
+
+    const currentStepErrors = useMemo(() => {
+        const stepFields: Record<1 | 2 | 3, (keyof SignUpFormValues)[]> = {
+            1: [
+                "nickname",
+                "gender",
+                "birthDate",
+                "selectedRegions",
+                "profileImage",
+            ],
+            2: ["meetingForm", "meetingFrequency", "meetingAtmosphere"],
+            3: ["selectedInterests"],
+        };
+        return stepFields[currentStep]
+            .map((field) => errors[field]?.message as string | undefined)
+            .filter(Boolean) as string[];
+    }, [currentStep, errors]);
+
+    // 단계별 필드 값 감시
+    const nickname = useWatch({ control: form.control, name: "nickname" });
+    const gender = useWatch({ control: form.control, name: "gender" });
+    const birthDate = useWatch({ control: form.control, name: "birthDate" });
+    const selectedRegions = useWatch({
+        control: form.control,
+        name: "selectedRegions",
+    });
+    const profileImage = useWatch({
+        control: form.control,
+        name: "profileImage",
+    });
+    const meetingForm = useWatch({
+        control: form.control,
+        name: "meetingForm",
+    });
+    const meetingFrequency = useWatch({
+        control: form.control,
+        name: "meetingFrequency",
+    });
+    const meetingAtmosphere = useWatch({
+        control: form.control,
+        name: "meetingAtmosphere",
+    });
+    const selectedInterests = useWatch({
+        control: form.control,
+        name: "selectedInterests",
+    });
 
     // 단계별 유효성 검사
     const isStepValid = useMemo(() => {
         if (currentStep === 1) {
             return (
-                form.watch("nickname")?.trim() &&
-                form.watch("gender") !== null &&
-                form.watch("birthDate")?.trim() &&
-                form.watch("selectedRegions")?.length > 0 &&
-                form.watch("profileImage") !== null
+                nickname?.trim() &&
+                gender !== null &&
+                birthDate?.trim() &&
+                selectedRegions?.length > 0 &&
+                profileImage !== null
             );
         } else if (currentStep === 2) {
             return (
-                form.watch("meetingForm") !== null &&
-                form.watch("meetingFrequency") !== null &&
-                form.watch("meetingAtmosphere") !== null
+                meetingForm !== null &&
+                meetingFrequency !== null &&
+                meetingAtmosphere !== null
             );
         } else {
-            return form.watch("selectedInterests")?.length > 0;
+            return selectedInterests?.length > 0;
         }
-    }, [currentStep, form]);
+    }, [
+        currentStep,
+        nickname,
+        gender,
+        birthDate,
+        selectedRegions,
+        profileImage,
+        meetingForm,
+        meetingFrequency,
+        meetingAtmosphere,
+        selectedInterests,
+    ]);
 
     const goToNextStep = useCallback(async () => {
         let fieldsToValidate: (keyof SignUpFormValues)[] = [];
@@ -267,6 +328,15 @@ const SignUpScreenContent = () => {
 
                 {/* 하단 버튼 */}
                 <View style={styles.bottomContainer}>
+                    {currentStepErrors.length > 0 && (
+                        <View style={styles.errorList}>
+                            {currentStepErrors.map((err, idx) => (
+                                <Text key={idx} style={styles.errorText}>
+                                    • {err}
+                                </Text>
+                            ))}
+                        </View>
+                    )}
                     <Button
                         title={currentStep === 3 ? "프로필 설정 완료" : "다음"}
                         onPress={handleNext}
@@ -309,6 +379,14 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.white,
         borderTopWidth: 1,
         borderTopColor: Colors.extra[200],
+    },
+    errorList: {
+        marginBottom: 8,
+        gap: 4,
+    },
+    errorText: {
+        ...Typography.caption,
+        color: Colors.error,
     },
 });
 

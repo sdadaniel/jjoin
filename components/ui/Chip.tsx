@@ -37,40 +37,38 @@ export function Chip({
     onPress,
 }: ChipProps) {
     // 배경색 결정
-    const bg = selected ? Colors.primary[300] : "transparent";
+    const bg = selected ? Colors.white : "transparent";
+
+    const shadow = selected
+        ? {
+              shadowColor: Colors.extra[700],
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.25,
+              shadowRadius: 3.84,
+              elevation: 5,
+          }
+        : {};
     // 테두리 색상 결정
-    const borderColor =
-        style === "line"
-            ? selected
-                ? Colors.primary[300]
-                : Colors.extra[300]
-            : "transparent";
 
     // 텍스트 색상 결정
-    const textColor =
-        style === "fill"
-            ? selected
-                ? Colors.white
-                : Colors.extra[600]
-            : selected
-            ? Colors.primary[300]
-            : Colors.extra[600];
+    const textColor = selected ? Colors.extra[700] : Colors.extra[600];
 
     return (
         <Pressable
             onPress={onPress}
             style={({ pressed }) => [
-                variantStyles[variant],
                 {
                     backgroundColor: bg,
                     borderWidth: style === "line" ? 1 : 0,
-                    borderColor: borderColor,
                     borderRadius: BorderRadius.sm,
                     paddingHorizontal: 16,
                     paddingVertical: 8,
                     alignItems: "center",
                     justifyContent: "center",
                     opacity: pressed ? 0.8 : 1,
+                    height: 36,
+
+                    ...shadow,
                 },
             ]}
         >

@@ -5,6 +5,7 @@
 
 import { Avatar, Chip, Input, RegionSelectModal, Tag } from "@/components/ui";
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
+import { MAX_REGIONS } from "@/feature/profile/const";
 import { formatDate } from "@/util/date";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -406,7 +407,7 @@ export function SignUpStep1() {
                     setValue("selectedRegions", regions);
                     setShowRegionModal(false);
                 }}
-                maxRegions={3}
+                maxRegions={MAX_REGIONS}
             />
         </>
     );
@@ -456,6 +457,7 @@ const styles = StyleSheet.create({
     },
     genderContainer: {
         flexDirection: "row",
+        padding: 8,
         gap: 8,
         backgroundColor: Colors.extra[100],
         height: 52,
