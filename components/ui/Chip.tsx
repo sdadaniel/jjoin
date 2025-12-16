@@ -3,9 +3,9 @@
  * Figma 디자인 시스템 기반 칩 컴포넌트 (다중선택/단일선택)
  */
 
-import { Colors, Typography, BorderRadius } from "@/constants/designTokens";
-import { Text } from "tamagui";
+import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { Pressable, StyleSheet } from "react-native";
+import { Text } from "tamagui";
 
 export type ChipVariant = "multi" | "single";
 export type ChipStyle = "fill" | "line";
@@ -59,8 +59,8 @@ export function Chip({
                 ? Colors.white
                 : Colors.extra[600]
             : selected
-              ? Colors.primary[300]
-              : Colors.extra[600];
+            ? Colors.primary[300]
+            : Colors.extra[600];
 
     return (
         <Pressable
@@ -82,7 +82,6 @@ export function Chip({
         >
             <Text
                 fontSize={Typography.bodyMedium.fontSize}
-                lineHeight={Typography.bodyMedium.lineHeight}
                 fontWeight={Typography.bodyMedium.fontWeight}
                 color={textColor}
             >
