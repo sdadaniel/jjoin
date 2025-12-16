@@ -18,11 +18,11 @@ export function Toast({
     message,
     visible,
     onHide,
-    duration = 2000,
+    duration = 3000,
 }: ToastProps) {
     const fadeAnim = useRef(new Animated.Value(0)).current;
-    const slideAnim = useRef(new Animated.Value(-20)).current;
-    const timerRef = useRef<NodeJS.Timeout | null>(null);
+    const slideAnim = useRef(new Animated.Value(20)).current;
+    const timerRef = useRef<number | null>(null);
 
     useEffect(() => {
         if (visible) {
@@ -54,7 +54,7 @@ export function Toast({
                         useNativeDriver: true,
                     }),
                     Animated.timing(slideAnim, {
-                        toValue: -20,
+                        toValue: 20,
                         duration: 200,
                         useNativeDriver: true,
                     }),
@@ -71,7 +71,7 @@ export function Toast({
         } else {
             // Reset animations when hidden
             fadeAnim.setValue(0);
-            slideAnim.setValue(-20);
+            slideAnim.setValue(20);
         }
     }, [visible, duration, onHide, fadeAnim, slideAnim]);
 
@@ -99,7 +99,7 @@ export function Toast({
 const styles = StyleSheet.create({
     container: {
         position: "absolute",
-        top: Platform.OS === "ios" ? 60 : 40,
+        bottom: Platform.OS === "ios" ? 100 : 80,
         left: 0,
         right: 0,
         alignItems: "center",
