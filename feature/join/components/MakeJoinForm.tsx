@@ -28,6 +28,8 @@ export function MakeJoinForm() {
         formState: { errors },
     } = useFormContext<MakeJoinFormValues>();
 
+    const maxDescriptionLength = 500;
+
     const [showCategoryModal, setShowCategoryModal] = useState(false);
     const [showRegionModal, setShowRegionModal] = useState(false);
 
@@ -42,15 +44,13 @@ export function MakeJoinForm() {
         name: "region",
     });
 
-    // 글자수 카운트 (띄어쓰기 제외)
-    const characterCount = description.replace(/\s/g, "").length;
-
     return (
         <ScrollView
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
         >
+            {}
             {/* 쪼인명 */}
             <Controller
                 control={control}
@@ -232,49 +232,56 @@ export function MakeJoinForm() {
             <Controller
                 control={control}
                 name="description"
-                render={({ field: { onChange, value } }) => (
-                    <View style={styles.section}>
-                        <View style={styles.labelRow}>
-                            <Text style={styles.sectionLabel}>모임소개</Text>
-                            <Text style={styles.required}>*</Text>
-                        </View>
-                        <View style={styles.textAreaWrapper}>
-                            <View style={styles.textAreaContainer}>
-                                <Input
-                                    placeholder="우리 모임을 간단하게 소개해주세요"
-                                    value={value}
-                                    onChangeText={(text) => {
-                                        // 500자 제한
-                                        if (
-                                            text.replace(/\s/g, "").length <=
-                                            500
-                                        ) {
-                                            onChange(text);
-                                        }
-                                    }}
-                                    autoCapitalize="sentences"
-                                    state={
-                                        errors.description
-                                            ? "error"
-                                            : value
-                                            ? "typed"
-                                            : "placeholder"
-                                    }
-                                    multiline
-                                    style={styles.textAreaInput}
-                                />
+                render={({ field: { onChange, value } }) => {
+                    const count = (value ?? "").replace(/\s/g, "").length;
+
+                    return (
+                        <View style={styles.section}>
+                            <View style={styles.labelRow}>
+                                <Text style={styles.sectionLabel}>
+                                    모임소개
+                                </Text>
+                                <Text style={styles.required}>*</Text>
                             </View>
-                            <Text style={styles.characterCount}>
-                                {characterCount}/500
-                            </Text>
+                            <View style={styles.textAreaWrapper}>
+                                <View style={styles.textAreaContainer}>
+                                    <Input
+                                        placeholder="우리 모임을 간단하게 소개해주세요"
+                                        value={value}
+                                        onChangeText={(text) => {
+                                            // 500자 제한
+                                            if (
+                                                text.replace(/\s/g, "")
+                                                    .length <=
+                                                maxDescriptionLength
+                                            ) {
+                                                onChange(text);
+                                            }
+                                        }}
+                                        autoCapitalize="sentences"
+                                        state={
+                                            errors.description
+                                                ? "error"
+                                                : value
+                                                ? "typed"
+                                                : "placeholder"
+                                        }
+                                        multiline
+                                        style={styles.textAreaInput}
+                                    />
+                                </View>
+                                <Text style={styles.characterCount}>
+                                    {count}/{maxDescriptionLength}
+                                </Text>
+                            </View>
+                            {errors.description && (
+                                <Text style={styles.errorText}>
+                                    {errors.description.message}
+                                </Text>
+                            )}
                         </View>
-                        {errors.description && (
-                            <Text style={styles.errorText}>
-                                {errors.description.message}
-                            </Text>
-                        )}
-                    </View>
-                )}
+                    );
+                }}
             />
             <Spacer size={24} />
             {/* 대표사진 */}
