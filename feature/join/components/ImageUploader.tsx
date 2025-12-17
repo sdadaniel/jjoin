@@ -3,6 +3,7 @@
  */
 
 import { Colors, Typography } from "@/constants/designTokens";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as ImagePicker from "expo-image-picker";
 import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import DraggableFlatList, {
@@ -58,25 +59,45 @@ export function ImageUploader({
         onImagesChange(data);
     };
 
-    const renderItem = ({ item, drag, isActive }: RenderItemParams<string>) => {
+    const renderItem = ({
+        item,
+        drag,
+        isActive,
+        index,
+    }: RenderItemParams<string>) => {
+        const isFirstImage = index === 0;
+
         return (
             <ScaleDecorator>
-                <Pressable
-                    onLongPress={drag}
-                    disabled={isActive}
-                    style={[
-                        styles.imageWrapper,
-                        isActive && styles.imageWrapperActive,
-                    ]}
-                >
-                    <Image source={{ uri: item }} style={styles.image} />
+                <View style={styles.imageContainer}>
+                    <Pressable
+                        onLongPress={drag}
+                        disabled={isActive}
+                        style={[
+                            styles.imageWrapper,
+                            isActive && styles.imageWrapperActive,
+                        ]}
+                    >
+                        <Image source={{ uri: item }} style={styles.image} />
+                        {isFirstImage && (
+                            <View style={styles.representativeOverlay}>
+                                <Text style={styles.representativeText}>
+                                    대표
+                                </Text>
+                            </View>
+                        )}
+                    </Pressable>
                     <Pressable
                         style={styles.removeButton}
                         onPress={() => removeImage(item)}
                     >
-                        <Text style={styles.removeButtonText}>×</Text>
+                        <MaterialIcons
+                            name="close"
+                            size={16}
+                            color={Colors.white}
+                        />
                     </Pressable>
-                </Pressable>
+                </View>
             </ScaleDecorator>
         );
     };
@@ -87,8 +108,7 @@ export function ImageUploader({
         }
         return (
             <Pressable style={styles.addButton} onPress={pickImage}>
-                <Text style={styles.addButtonText}>+</Text>
-                <Text style={styles.addButtonLabel}>사진 추가</Text>
+                <MaterialIcons name="add" size={32} color={Colors.extra[400]} />
             </Pressable>
         );
     };
@@ -116,19 +136,25 @@ const styles = StyleSheet.create({
     },
     imageScroll: {
         width: "100%",
-        height: 100,
+        height: 116,
     },
     imageScrollContent: {
         gap: 12,
         paddingRight: 12,
+        paddingTop: 8,
+        paddingBottom: 8,
         alignItems: "center",
+    },
+    imageContainer: {
+        width: 100,
+        height: 100,
+        position: "relative",
     },
     imageWrapper: {
         width: 100,
         height: 100,
         borderRadius: 8,
         overflow: "hidden",
-        position: "relative",
     },
     imageWrapperActive: {
         opacity: 0.8,
@@ -140,19 +166,22 @@ const styles = StyleSheet.create({
     },
     removeButton: {
         position: "absolute",
-        top: 4,
-        right: 4,
+        top: -8,
+        right: -8,
         width: 24,
         height: 24,
         borderRadius: 12,
-        backgroundColor: Colors.extra[700],
+        backgroundColor: Colors.error,
         alignItems: "center",
         justifyContent: "center",
-    },
-    removeButtonText: {
-        color: Colors.white,
-        fontSize: 18,
-        fontWeight: "bold",
+        shadowColor: "#000",
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
+        shadowOpacity: 0.25,
+        shadowRadius: 3.84,
+        elevation: 5,
     },
     addButton: {
         width: 100,
@@ -160,17 +189,25 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         borderWidth: 1,
         borderColor: Colors.extra[300],
-        borderStyle: "dashed",
         alignItems: "center",
         justifyContent: "center",
-        gap: 4,
+        backgroundColor: Colors.extra[100],
     },
-    addButtonText: {
-        ...Typography.subtitleLarge,
-        color: Colors.extra[400],
+    representativeOverlay: {
+        position: "absolute",
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: 32,
+        backgroundColor: "rgba(0, 0, 0, 0.6)",
+        borderBottomLeftRadius: 8,
+        borderBottomRightRadius: 8,
+        alignItems: "center",
+        justifyContent: "center",
     },
-    addButtonLabel: {
-        ...Typography.caption,
-        color: Colors.extra[400],
+    representativeText: {
+        ...Typography.bodyMedium,
+        color: Colors.white,
+        fontWeight: "600",
     },
 });
