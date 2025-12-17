@@ -71,9 +71,21 @@ export function Input({
     editable = true,
     multiline = false,
     style,
+    onBlur,
+    onFocus,
     ...props
 }: InputProps) {
     const [isFocused, setIsFocused] = useState(false);
+
+    const handleFocus = (e: any) => {
+        setIsFocused(true);
+        onFocus?.(e);
+    };
+
+    const handleBlur = (e: any) => {
+        setIsFocused(false);
+        onBlur?.(e);
+    };
 
     return (
         <YStack gap={8}>
@@ -92,8 +104,8 @@ export function Input({
                 autoCapitalize={autoCapitalize}
                 editable={editable}
                 multiline={multiline}
-                onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
                 textAlignVertical={multiline ? "top" : "center"}
                 {...props}
             />
