@@ -116,10 +116,12 @@ const styles = StyleSheet.create({
     },
     imageScroll: {
         width: "100%",
+        height: 100,
     },
     imageScrollContent: {
         gap: 12,
         paddingRight: 12,
+        alignItems: "center",
     },
     imageWrapper: {
         width: 100,
@@ -134,6 +136,7 @@ const styles = StyleSheet.create({
     image: {
         width: "100%",
         height: "100%",
+        resizeMode: "cover",
     },
     removeButton: {
         position: "absolute",
