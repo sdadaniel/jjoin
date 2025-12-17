@@ -21,19 +21,12 @@ import { ImageUploader } from "./ImageUploader";
 import { RegionSelectModalSingle } from "./RegionSelectModalSingle";
 
 export function MakeJoinForm() {
-    const {
-        control,
-        setValue,
-        watch,
-        formState: { errors },
-    } = useFormContext<MakeJoinFormValues>();
+    const { control, setValue, watch } = useFormContext<MakeJoinFormValues>();
 
     const maxDescriptionLength = 500;
 
     const [showCategoryModal, setShowCategoryModal] = useState(false);
     const [showRegionModal, setShowRegionModal] = useState(false);
-
-    const description = watch("description");
 
     const watchCategory = useWatch({
         control,
@@ -50,27 +43,26 @@ export function MakeJoinForm() {
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
         >
-            {}
             {/* 쪼인명 */}
             <Controller
                 control={control}
                 name="title"
-                render={({ field: { onChange, value } }) => (
+                render={({
+                    field: { onChange, onBlur, value },
+                    fieldState: { error },
+                }) => (
                     <Input
                         label="쪼인명"
                         required
                         placeholder="2~30자 이내로 작성해주세요"
                         value={value}
                         onChangeText={onChange}
+                        onBlur={onBlur}
                         autoCapitalize="sentences"
                         state={
-                            errors.title
-                                ? "error"
-                                : value
-                                ? "typed"
-                                : "placeholder"
+                            error ? "error" : value ? "typed" : "placeholder"
                         }
-                        errorMessage={errors.title?.message}
+                        errorMessage={error?.message}
                     />
                 )}
             />
@@ -79,7 +71,10 @@ export function MakeJoinForm() {
             <Controller
                 control={control}
                 name="category"
-                render={({ field: { value, onChange } }) => {
+                render={({
+                    field: { value, onChange },
+                    fieldState: { error },
+                }) => {
                     // 선택된 카테고리의 라벨 찾기
                     const selectedCategoryLabel = value
                         ? INTEREST_TAGS.find((tag) => tag.id === value)?.label
@@ -97,7 +92,7 @@ export function MakeJoinForm() {
                             <Pressable
                                 style={[
                                     styles.selectButton,
-                                    errors.category && styles.selectButtonError,
+                                    error && styles.selectButtonError,
                                 ]}
                                 onPress={() => setShowCategoryModal(true)}
                             >
@@ -116,9 +111,9 @@ export function MakeJoinForm() {
                                     color={Colors.extra[400]}
                                 />
                             </Pressable>
-                            {errors.category && (
+                            {error && (
                                 <Text style={styles.errorText}>
-                                    {errors.category.message}
+                                    {error.message}
                                 </Text>
                             )}
                         </View>
@@ -157,7 +152,7 @@ export function MakeJoinForm() {
             <Controller
                 control={control}
                 name="region"
-                render={({ field: { value } }) => {
+                render={({ field: { value }, fieldState: { error } }) => {
                     // 선택된 지역의 표시 텍스트 생성
                     const displayText = value
                         ? (() => {
@@ -179,7 +174,7 @@ export function MakeJoinForm() {
                             <Pressable
                                 style={[
                                     styles.selectButton,
-                                    errors.region && styles.selectButtonError,
+                                    error && styles.selectButtonError,
                                 ]}
                                 onPress={() => setShowRegionModal(true)}
                             >
@@ -198,9 +193,9 @@ export function MakeJoinForm() {
                                     color={Colors.extra[400]}
                                 />
                             </Pressable>
-                            {errors.region && (
+                            {error && (
                                 <Text style={styles.errorText}>
-                                    {errors.region.message}
+                                    {error.message}
                                 </Text>
                             )}
                         </View>
@@ -232,7 +227,10 @@ export function MakeJoinForm() {
             <Controller
                 control={control}
                 name="description"
-                render={({ field: { onChange, value } }) => {
+                render={({
+                    field: { onChange, value },
+                    fieldState: { error },
+                }) => {
                     const count = (value ?? "").replace(/\s/g, "").length;
 
                     return (
@@ -260,7 +258,7 @@ export function MakeJoinForm() {
                                         }}
                                         autoCapitalize="sentences"
                                         state={
-                                            errors.description
+                                            error
                                                 ? "error"
                                                 : value
                                                 ? "typed"
@@ -274,9 +272,9 @@ export function MakeJoinForm() {
                                     {count}/{maxDescriptionLength}
                                 </Text>
                             </View>
-                            {errors.description && (
+                            {error && (
                                 <Text style={styles.errorText}>
-                                    {errors.description.message}
+                                    {error.message}
                                 </Text>
                             )}
                         </View>
@@ -288,16 +286,19 @@ export function MakeJoinForm() {
             <Controller
                 control={control}
                 name="images"
-                render={({ field: { value, onChange } }) => (
+                render={({
+                    field: { value, onChange },
+                    fieldState: { error },
+                }) => (
                     <View style={styles.section}>
                         <ImageUploader
                             images={value}
                             onImagesChange={onChange}
                             maxImages={5}
                         />
-                        {errors.images && (
+                        {error && (
                             <Text style={styles.errorText}>
-                                {errors.images.message}
+                                {error.message}
                             </Text>
                         )}
                     </View>
@@ -308,7 +309,10 @@ export function MakeJoinForm() {
             <Controller
                 control={control}
                 name="maxParticipants"
-                render={({ field: { onChange, value } }) => (
+                render={({
+                    field: { onChange, value },
+                    fieldState: { error },
+                }) => (
                     <View style={styles.section}>
                         <View style={styles.labelRow}>
                             <Text style={styles.sectionLabel}>최대정원</Text>
@@ -321,13 +325,13 @@ export function MakeJoinForm() {
                                 onChangeText={onChange}
                                 keyboardType="number-pad"
                                 state={
-                                    errors.maxParticipants
+                                    error
                                         ? "error"
                                         : value
                                         ? "typed"
                                         : "placeholder"
                                 }
-                                errorMessage={errors.maxParticipants?.message}
+                                errorMessage={error?.message}
                                 style={styles.maxParticipantsInput}
                             />
                             <Text style={styles.suffix}>명</Text>
