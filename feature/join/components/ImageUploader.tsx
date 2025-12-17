@@ -4,18 +4,11 @@
 
 import { Colors, Typography } from "@/constants/designTokens";
 import * as ImagePicker from "expo-image-picker";
+import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import DraggableFlatList, {
     RenderItemParams,
     ScaleDecorator,
 } from "react-native-draggable-flatlist";
-import {
-    Alert,
-    Image,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
-} from "react-native";
 
 export interface ImageUploaderProps {
     images: string[];
@@ -61,20 +54,11 @@ export function ImageUploader({
         onImagesChange(updatedImages);
     };
 
-    const handleDragEnd = ({
-        data,
-    }: {
-        data: string[];
-    }) => {
+    const handleDragEnd = ({ data }: { data: string[] }) => {
         onImagesChange(data);
     };
 
-    const renderItem = ({
-        item,
-        index,
-        drag,
-        isActive,
-    }: RenderItemParams<string>) => {
+    const renderItem = ({ item, drag, isActive }: RenderItemParams<string>) => {
         return (
             <ScaleDecorator>
                 <Pressable

@@ -326,3 +326,4 @@ export interface SelectedRegion {
     district: string;
     fullName: string; // "서울 강남구" 형식
 }
+

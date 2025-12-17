@@ -6,6 +6,7 @@ import { TamaguiProvider, createTamagui } from "@tamagui/core";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { KeyboardAvoidingView, Platform } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -22,39 +23,41 @@ declare module "@tamagui/core" {
 
 export default function RootLayout() {
     return (
-        <TamaguiProvider config={config}>
-            <PortalProvider>
-                <AuthProvider>
-                    <ToastProvider>
-                        <SafeAreaProvider>
-                            <SafeAreaView style={{ flex: 1 }}>
-                                <KeyboardAvoidingView
-                                    style={{ flex: 1 }}
-                                    behavior={
-                                        Platform.OS === "ios"
-                                            ? "padding"
-                                            : "height"
-                                    }
-                                >
-                                    <Stack
-                                        screenOptions={{
-                                            headerShown: false,
-                                            contentStyle:
-                                                ScreenStyles.contentStyle,
-                                        }}
-                                        initialRouteName="(service)"
+        <GestureHandlerRootView style={{ flex: 1 }}>
+            <TamaguiProvider config={config}>
+                <PortalProvider>
+                    <AuthProvider>
+                        <ToastProvider>
+                            <SafeAreaProvider>
+                                <SafeAreaView style={{ flex: 1 }}>
+                                    <KeyboardAvoidingView
+                                        style={{ flex: 1 }}
+                                        behavior={
+                                            Platform.OS === "ios"
+                                                ? "padding"
+                                                : "height"
+                                        }
                                     >
-                                        <Stack.Screen name="(service)" />
-                                        <Stack.Screen name="auth/sign-in" />
-                                        <Stack.Screen name="auth/sign-up" />
-                                    </Stack>
-                                    <StatusBar style="auto" />
-                                </KeyboardAvoidingView>
-                            </SafeAreaView>
-                        </SafeAreaProvider>
-                    </ToastProvider>
-                </AuthProvider>
-            </PortalProvider>
-        </TamaguiProvider>
+                                        <Stack
+                                            screenOptions={{
+                                                headerShown: false,
+                                                contentStyle:
+                                                    ScreenStyles.contentStyle,
+                                            }}
+                                            initialRouteName="(service)"
+                                        >
+                                            <Stack.Screen name="(service)" />
+                                            <Stack.Screen name="auth/sign-in" />
+                                            <Stack.Screen name="auth/sign-up" />
+                                        </Stack>
+                                        <StatusBar style="auto" />
+                                    </KeyboardAvoidingView>
+                                </SafeAreaView>
+                            </SafeAreaProvider>
+                        </ToastProvider>
+                    </AuthProvider>
+                </PortalProvider>
+            </TamaguiProvider>
+        </GestureHandlerRootView>
     );
 }
