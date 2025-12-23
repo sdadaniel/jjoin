@@ -8,3 +8,6 @@ export default function ServiceIndex() {
     return <Redirect href="/home" />;
 }
 
+
+
+
