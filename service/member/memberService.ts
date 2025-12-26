@@ -5,9 +5,17 @@ export class MemberService {
     async getByUuid(uuid: string): Promise<any> {
         let { data: member, error } = await supabase
         .from('member')
-        .select('*')
-        .eq('uuid', uuid)
-        .single();
+        .select(`
+            *,
+            member_region_code (
+            region_code
+            ),
+            member_category (
+            category_id
+            )
+        `)
+        .eq('uuid',uuid)
+        .single()
 
         if (error) {
             throw error;
@@ -18,7 +26,15 @@ export class MemberService {
     async getById(id: number): Promise<any> {
         let {data: member, error} = await supabase
         .from('member')
-        .select('*')
+        .select(`
+            *,
+            member_region_code (
+            region_code
+            ),
+            member_category (
+            category_id
+            )
+        `)
         .eq('id',id)
         .single();
 
@@ -29,46 +45,43 @@ export class MemberService {
     }
 
     async insertMember(insertMember: any): Promise<any> {
-        const { data: member, error } = await supabase
-        .from('member')
-        .insert([
-            { uuid: insertMember.uuid
+        const { data: member, error} = await supabase.rpc('insert_member',{
+            uuid: insertMember.uuid
                 ,nickname: insertMember.nickname
                 ,gender: insertMember.gender
                 ,birth_date: insertMember.birth_date
-                ,region_codes: insertMember.region_codes
-                ,interests: insertMember.interests
+                ,region_code:insertMember.region_code
+                ,category_id:insertMember.category_id
                 ,file_url: insertMember.file_url
                 ,meeting_atmosphere: insertMember.meeting_atmosphere
                 ,meeting_form: insertMember.meeting_form
                 ,meeting_frequency: insertMember.meeting_frequency
-            },
-        ])
-        .select()
-
-        if(error) {
-            throw error;
+        });
+        
+        if(error|| !member.success){
+            throw member?.error || error ;
         }
         return member;
+
     }
 
     async updateMember(updateMember: any): Promise<any> {
-        const { data: member, error } = await supabase
-        .from('member')
-        .update({ nickname: updateMember.nickname
-            ,gender: updateMember.gender
-            ,birth_date: updateMember.birth_date
-            ,region_codes: updateMember.region_codes
-            ,interests: updateMember.interests
-            ,file_url: updateMember.file_url
-            ,meeting_atmosphere: updateMember.meeting_atmosphere
-            ,meeting_form: updateMember.meeting_form
-            ,meeting_frequency: updateMember.meeting_frequency })
-        .eq('id', updateMember.id)
-        .select()
-
-        if(error) {
-            throw error;
+        console.log(updateMember);
+        const { data: member, error} = await supabase.rpc('update_member',{
+            update_id: updateMember.id
+                ,update_nickname: updateMember.nickname
+                ,update_gender: updateMember.gender
+                ,update_birth_date: updateMember.birth_date
+                ,update_region_code:updateMember.region_code
+                ,update_category_id:updateMember.category_id
+                ,update_file_url: updateMember.file_url
+                ,update_meeting_atmosphere: updateMember.meeting_atmosphere
+                ,update_meeting_form: updateMember.meeting_form
+                ,update_meeting_frequency: updateMember.meeting_frequency
+        });
+        
+        if(error|| !member.success){
+            throw member?.error || error ;
         }
         return member;
     }

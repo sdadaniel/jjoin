@@ -2,27 +2,62 @@
 import { supabase } from "@/util/supabase";
 
 export class RoomService {
-    async find(category_code: string|null, limit: number = 3 ): Promise<any> {
+    async find(category_id: number|null, limit: number = 3 ): Promise<any> {
         
-        let { data: rooms, error } = await supabase
-        .from('room')
-        .select(`*,room_member(count)`)
-        .like('category_code',category_code?'%'+category_code+'%':'%%');
-        //join을 통해 인원수는 확인가능하나 정렬조건까진 힘든거같음
-        if (error) {
-            throw error;
+        if(category_id){
+            
+            let { data: rooms, error } = await supabase
+            .from('room')
+            .select(`*,member_count`)
+            .eq('category_id',category_id)
+            .is('deleted_at',null)
+            .order('member_count',{ascending: false})
+            .limit(limit)
+
+            if (error) {
+                throw error;
+            }
+            
+            return rooms;
+        } else {
+
+            let { data: rooms, error } = await supabase
+            .from('room')
+            .select(`*,member_count`)
+            .is('deleted_at',null)
+            .order('member_count',{ascending: false})
+            .limit(limit)
+    
+            if (error) {
+                throw error;
+            }
+            
+            return rooms;
         }
-        
-        return rooms;
     }
 
     async getByRId(id: number): Promise<any> {
         
         let { data: room, error } = await supabase
         .from('room')
-        .select(`*,room_member(*)`)
+        .select(`*,room_member(*),member_count`)
+        .is('deleted_at',null)
         .eq('id',id)
-        //join을 통해 인원수는 확인가능하나 정렬조건까진 힘든거같음
+        if (error) {
+            throw error;
+        }
+        
+        return room;
+    }
+
+    async getByMId(id: number): Promise<any> {
+        
+        let { data: room, error } = await supabase
+        .from('room_member')
+        .select(`room(*)`)
+        .eq('member_id',id)
+        .is('room.deleted_at',null)
+        .is('terminated_at',null)
         if (error) {
             throw error;
         }
@@ -34,9 +69,9 @@ export class RoomService {
         
         let { data: roomMember, error } = await supabase
         .from('room_member')
-        .select(`*`)
+        .select(`member!JJOIN_MEMBER_member_id_fkey1(*)`)
+        .is('room.deleted_at',null)
         .eq('room_id',id)
-        //join을 통해 인원수는 확인가능하나 정렬조건까진 힘든거같음
         if (error) {
             throw error;
         }
@@ -50,9 +85,14 @@ export class RoomService {
         .insert([
             {member_id:insertRoom.member_id
                 ,name:insertRoom.name
-                ,category_code:insertRoom.category_code
+                ,category_id:insertRoom.category_id
+                ,description:insertRoom.description
+                ,region_code:insertRoom.region_code
                 ,max_members:insertRoom.max_members
-                //여기까지가 필수값
+                ,approval_type:"AUTO"
+                ,link_url:insertRoom.link_url
+                ,file_url:insertRoom.file_url
+                ,main_file_url:insertRoom.main_file_url
             }
         ])
         .select().single()
@@ -79,13 +119,20 @@ export class RoomService {
     }
 
     async updateRoom(updateRoom: any): Promise<any> {
+        console.log(updateRoom)
         let {data: room, error} = await supabase
         .from('room')
         .update(
             {name:updateRoom.name
-                ,category_code:updateRoom.category_code
+                ,category_id:updateRoom.category_id
+                ,description:updateRoom.description
+                ,region_code:updateRoom.region_code
                 ,max_members:updateRoom.max_members
-                //여기까지가 필수값
+                ,approval_type:"AUTO"
+                ,link_url:updateRoom.link_url
+                ,file_url:updateRoom.file_url
+                ,main_file_url:updateRoom.main_file_url
+                ,updated_at:new Date().toISOString()
             }
         )
         .eq('id',updateRoom.id)
@@ -101,7 +148,8 @@ export class RoomService {
         let {data: room, error} = await supabase
         .from('room')
         .update(
-            {deleted_at:new Date().toISOString()}
+            {deleted_at:new Date().toISOString()
+                ,updated_at:new Date().toISOString()}
         )
         .eq('id',id)
         .select()
@@ -152,8 +200,10 @@ export class RoomService {
         let {data: roomMember, error} = await supabase
         .from('room_member')
         .upsert([
-            { id: transRoom.giverId , type: 'NORMAL'},
-            { id: transRoom.takerId , type: 'ADMIN'}
+            { id: transRoom.giverId , type: 'NORMAL'
+                ,treated_at:new Date().toISOString()},
+            { id: transRoom.takerId , type: 'ADMIN'
+                ,treated_at:new Date().toISOString()}
         ])
         .select()
 
