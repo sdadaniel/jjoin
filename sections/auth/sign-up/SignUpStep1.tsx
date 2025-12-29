@@ -34,10 +34,8 @@ import { SignUpFormValues } from "./schemas/signUpSchema";
 
 export function SignUpStep1() {
     const { control, setValue, watch } = useFormContext<SignUpFormValues>();
-
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [showRegionModal, setShowRegionModal] = useState(false);
-
     const selectedDate = watch("selectedDate");
     const selectedRegions = watch("selectedRegions");
 
