@@ -28,33 +28,32 @@ export function InterestsForm() {
 
     const [showInterestModal, setShowInterestModal] = useState(false);
 
-    const selectedInterests = useWatch({ control, name: "selectedInterests" });
+    const member_category = useWatch({ control, name: "member_category" });
 
     // 선택된 태그 정보 가져오기
     const selectedTags = INTEREST_TAGS.filter((tag) => {
-        const tagKey = `${tag.first_depth}:${tag.second_depth}`;
-        return selectedInterests.includes(tagKey);
+        return member_category.includes(tag.id);
     });
 
     const maxInterests = MAX_INTERESTS;
 
-    const handleInterestApply = (interests: string[]) => {
-        setValue("selectedInterests", interests);
+    const handleInterestApply = (interests: number[]) => {
+        setValue("member_category", interests);
         setShowInterestModal(false);
     };
 
-    const handleInterestRemove = (interestId: string) => {
-        const newInterests = selectedInterests.filter(
+    const handleInterestRemove = (interestId: number) => {
+        const newInterests = member_category.filter(
             (id) => id !== interestId
         );
-        setValue("selectedInterests", newInterests);
+        setValue("member_category", newInterests);
     };
 
     return (
         <>
             <Controller
                 control={control}
-                name="selectedInterests"
+                name="member_category"
                 render={({ field: { value } }) => (
                     <View style={styles.inputWrapper}>
                         <View style={styles.labelRow}>
@@ -107,9 +106,9 @@ export function InterestsForm() {
                                 })}
                             </View>
                         )}
-                        {errors.selectedInterests && (
+                        {errors.member_category && (
                             <Text style={styles.errorText}>
-                                {errors.selectedInterests.message}
+                                {errors.member_category.message}
                             </Text>
                         )}
                     </View>
@@ -119,9 +118,9 @@ export function InterestsForm() {
             {/* 관심분야 선택 모달 */}
             <InterestSelectModal
                 visible={showInterestModal}
-                selectedInterests={selectedInterests}
+                selectedInterests={member_category.map(String)}
                 onClose={() => setShowInterestModal(false)}
-                onApply={handleInterestApply}
+                onApply={(interests) => handleInterestApply(interests.map(Number))}
                 maxInterests={maxInterests}
             />
         </>

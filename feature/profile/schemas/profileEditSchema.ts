@@ -8,14 +8,14 @@ import * as yup from "yup";
 export interface ProfileEditFormValues {
     // 기본 정보
     nickname: string;
-    gender: "male" | "female" | null;
+    gender: "M" | "F";
     birthDate: string;
     selectedRegions: SelectedRegion[];
-    profileImage: string | null;
+    file_url: string;
     selectedDate: Date;
 
     // 관심분야
-    selectedInterests: string[];
+    member_category: number[];
 
     // 자기소개
     introduction: string;
@@ -29,7 +29,7 @@ export const profileEditSchema = yup.object().shape({
         .min(2, "닉네임은 2자 이상 입력해주세요")
         .max(10, "닉네임은 10자 이내로 입력해주세요"),
     gender: yup
-        .mixed<"male" | "female">()
+        .mixed<"M" | "F">()
         .required("성별을 선택해주세요")
         .test("is-gender", "성별을 선택해주세요", (value) => value !== null),
     birthDate: yup
@@ -52,19 +52,18 @@ export const profileEditSchema = yup.object().shape({
         )
         .min(1, "활동지역을 선택해주세요")
         .max(2, "활동지역은 최대 2개까지 선택할 수 있어요"),
-    profileImage: yup
+    file_url: yup
         .string()
-        .nullable()
         .required("프로필 이미지를 선택해주세요")
         .test(
             "is-image",
             "프로필 이미지를 선택해주세요",
-            (value) => value !== null
+            (value) => !!value && value.trim().length > 0
         ),
     selectedDate: yup.date().required(),
-    selectedInterests: yup
+    member_category: yup
         .array()
-        .of(yup.string().required())
+        .of(yup.number().required())
         .min(1, "관심분야를 최소 1개 이상 선택해주세요"),
     introduction: yup.string().max(300, "자기소개는 300자 이내로 입력해주세요"),
 });

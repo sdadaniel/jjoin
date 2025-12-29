@@ -67,7 +67,7 @@ export function ProfileBasicInfoForm() {
         });
 
         if (!result.canceled && result.assets[0]) {
-            setValue("profileImage", result.assets[0].uri);
+            setValue("file_url", result.assets[0].uri);
         }
     };
 
@@ -105,7 +105,7 @@ export function ProfileBasicInfoForm() {
             {/* 프로필 사진 섹션 */}
             <Controller
                 control={control}
-                name="profileImage"
+                name="file_url"
                 render={({ field: { value } }) => (
                     <View style={styles.avatarSection}>
                         <View style={styles.avatarWrapper}>
@@ -116,9 +116,9 @@ export function ProfileBasicInfoForm() {
                                 onEditPress={pickImage}
                             />
                         </View>
-                        {errors.profileImage && (
+                        {errors.file_url && (
                             <Text style={styles.errorText}>
-                                {errors.profileImage.message}
+                                {errors.file_url.message}
                             </Text>
                         )}
                     </View>
