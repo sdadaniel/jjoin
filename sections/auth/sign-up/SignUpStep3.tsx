@@ -7,7 +7,7 @@ import { Chip } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import { INTEREST_TAGS, InterestTag } from "@/feature/profile/const";
 import { useCategories } from "@/hooks/useCategories";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { StyleSheet, Text, View } from "react-native";
 import { SignUpFormValues } from "./schemas/signUpSchema";
@@ -16,33 +16,63 @@ export function SignUpStep3() {
     const { control, setValue } = useFormContext<SignUpFormValues>();
     const { categories } = useCategories();
 
-    const selectedInterests =
+    const selectedInterestsRaw =
         useWatch({ control, name: "selectedInterests" }) || [];
 
-    const handleTagPress = (tag: InterestTag) => {
-        const tagKey = `${tag.first_depth}:${tag.second_depth}`;
-        const next = selectedInterests.includes(tagKey)
-            ? selectedInterests.filter((id) => id !== tagKey)
-            : [...selectedInterests, tagKey];
+    // 기존 문자열 값이 있을 수 있으므로 숫자만 필터링
+    const selectedInterests = useMemo(() => {
+        if (!Array.isArray(selectedInterestsRaw)) return [];
+        return selectedInterestsRaw.filter(
+            (item): item is number => typeof item === "number"
+        );
+    }, [selectedInterestsRaw]);
+
+    // 문자열 값이 있으면 자동으로 숫자만 남기도록 정리
+    useEffect(() => {
+        const raw = Array.isArray(selectedInterestsRaw)
+            ? selectedInterestsRaw
+            : [];
+        const hasString = raw.some((item) => typeof item === "string");
+        if (hasString) {
+            const numbersOnly = raw.filter(
+                (item): item is number => typeof item === "number"
+            );
+            setValue("selectedInterests", numbersOnly, {
+                shouldValidate: false,
+                shouldDirty: false,
+            });
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedInterestsRaw]);
+
+    // API에서 받아온 categories를 InterestTag 형식으로 변환 (id 포함)
+    // categories가 있으면 사용하고, 없으면 기존 INTEREST_TAGS 사용
+    const interestTags = useMemo(() => {
+        if (categories && categories.length > 0) {
+            // API 응답 형식에 맞게 변환 (id 포함)
+            return categories.map((category) => ({
+                id: category.id,
+                first_depth: category.first_depth || category.name,
+                second_depth: category.second_depth || category.name,
+            }));
+        }
+        // 기존 INTEREST_TAGS는 id가 없으므로 임시로 인덱스 사용
+        return INTEREST_TAGS.map((tag, index) => ({
+            id: index,
+            ...tag,
+        }));
+    }, [categories]);
+
+    const handleTagPress = (tag: InterestTag & { id: number }) => {
+        const tagId = tag.id;
+        const next = selectedInterests.includes(tagId)
+            ? selectedInterests.filter((id) => id !== tagId)
+            : [...selectedInterests, tagId];
         setValue("selectedInterests", next, {
             shouldValidate: true,
             shouldDirty: true,
         });
     };
-
-    // API에서 받아온 categories를 InterestTag 형식으로 변환
-    // categories가 있으면 사용하고, 없으면 기존 INTEREST_TAGS 사용
-    const interestTags = useMemo(() => {
-        if (categories && categories.length > 0) {
-            // API 응답 형식에 맞게 변환 (필요시 수정)
-            // 예시: categories가 { id, name, first_depth, second_depth } 형식이라고 가정
-            return categories.map((category) => ({
-                first_depth: category.first_depth || category.name,
-                second_depth: category.second_depth || category.name,
-            })) as InterestTag[];
-        }
-        return INTEREST_TAGS;
-    }, [categories]);
 
     // 카테고리별로 태그 그룹화
     const tagsByCategory = useMemo(() => {
@@ -52,7 +82,7 @@ export function SignUpStep3() {
             }
             acc[tag.first_depth].push(tag);
             return acc;
-        }, {} as Record<string, InterestTag[]>);
+        }, {} as Record<string, (InterestTag & { id: number })[]>);
     }, [interestTags]);
 
     return (
@@ -70,9 +100,11 @@ export function SignUpStep3() {
                                 </Text>
                                 <View style={styles.tagsContainer}>
                                     {tags.map((tag, index) => {
-                                        const tagKey = `${tag.first_depth}:${tag.second_depth}`;
+                                        const tagId = (
+                                            tag as InterestTag & { id: number }
+                                        ).id;
                                         const isSelected =
-                                            selectedInterests.includes(tagKey);
+                                            selectedInterests.includes(tagId);
                                         return (
                                             <Chip
                                                 key={`${tag.first_depth}-${tag.second_depth}-${index}`}
@@ -81,7 +113,11 @@ export function SignUpStep3() {
                                                 variant="multi"
                                                 style="line"
                                                 onPress={() =>
-                                                    handleTagPress(tag)
+                                                    handleTagPress(
+                                                        tag as InterestTag & {
+                                                            id: number;
+                                                        }
+                                                    )
                                                 }
                                             />
                                         );
@@ -93,6 +129,8 @@ export function SignUpStep3() {
                     {error && (
                         <Text style={styles.errorText}>{error.message}</Text>
                     )}
+
+                    <Text>{JSON.stringify(selectedInterests, null, 2)}</Text>
                 </>
             )}
         />

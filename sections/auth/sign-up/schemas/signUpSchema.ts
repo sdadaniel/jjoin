@@ -24,7 +24,7 @@ export interface SignUpFormValues {
     meetingAtmosphere: MeetingAtmosphere;
 
     // 3단계: 관심분야
-    selectedInterests: string[];
+    selectedInterests: number[];
 }
 
 // 단계별 스키마
@@ -96,7 +96,7 @@ export const step2Schema = yup.object().shape({
 export const step3Schema = yup.object().shape({
     selectedInterests: yup
         .array()
-        .of(yup.string().required())
+        .of(yup.number().required())
         .min(1, "관심분야를 최소 1개 이상 선택해주세요"),
 });
 
