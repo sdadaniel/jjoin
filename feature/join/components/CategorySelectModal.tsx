@@ -7,16 +7,17 @@ import { Button } from "@/components/ui";
 import { PortalModal } from "@/components/ui/PortalModal";
 import { Radio } from "@/components/ui/Radio";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
-import { INTEREST_TAGS, InterestTag } from "@/feature/profile/const";
-import { useEffect, useState } from "react";
+import { useCategories } from "@/hooks/useCategories";
+import { Category } from "@/store/categoriesStore";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export interface CategorySelectModalProps {
     visible: boolean;
-    selectedCategory: string | null; // 영어 카테고리 ID
+    selectedCategory: number | null; // 카테고리 ID
     onClose: () => void;
-    onApply: (categoryId: string) => void; // 영어 카테고리 ID 반환
+    onApply: (categoryId: number) => void; // 카테고리 ID 반환
 }
 
 export function CategorySelectModal({
@@ -26,60 +27,89 @@ export function CategorySelectModal({
     onApply,
 }: CategorySelectModalProps) {
     const insets = useSafeAreaInsets();
+    const { categories } = useCategories();
+
     // 현재 보고 있는 대카테고리 (UI용 - 오른쪽 패널 표시용)
-    const [currentMainCategory, setCurrentMainCategory] =
-        useState<string>("운동");
+    const [currentMainCategory, setCurrentMainCategory] = useState<string>("");
     // 선택된 소카테고리 (단일 값)
     const [selectedSubCategory, setSelectedSubCategory] =
-        useState<InterestTag | null>(null);
+        useState<Category | null>(null);
+
+    // 카테고리별로 그룹화
+    const categoriesByMainCategory = useMemo(() => {
+        if (!categories || categories.length === 0) {
+            return {};
+        }
+
+        const grouped: Record<string, Category[]> = {};
+
+        categories.forEach((category) => {
+            const firstDepth = category.first_depth || category.name || "";
+            if (!grouped[firstDepth]) {
+                grouped[firstDepth] = [];
+            }
+            grouped[firstDepth].push(category);
+        });
+
+        return grouped;
+    }, [categories]);
+
+    // 모든 대카테고리 목록 (중복 제거)
+    const mainCategories = useMemo(() => {
+        return Array.from(
+            new Set(
+                categories?.map(
+                    (cat) => cat.first_depth || cat.name || ""
+                ) || []
+            )
+        );
+    }, [categories]);
+
+    // 현재 보고 있는 대카테고리의 소카테고리 목록
+    const currentSubCategories = useMemo(() => {
+        if (!currentMainCategory || !categoriesByMainCategory[currentMainCategory]) {
+            return [];
+        }
+        return categoriesByMainCategory[currentMainCategory];
+    }, [currentMainCategory, categoriesByMainCategory]);
 
     // 모달이 열릴 때 초기 선택값 복원
     useEffect(() => {
         if (visible) {
-            // 선택된 카테고리가 있으면 해당 대카테고리로 이동
-            if (initialSelectedCategory) {
-                const [first_depth, second_depth] =
-                    initialSelectedCategory.split(":");
-                const selectedTag = INTEREST_TAGS.find(
-                    (tag) =>
-                        tag.first_depth === first_depth &&
-                        tag.second_depth === second_depth
+            // 첫 번째 대카테고리를 기본값으로 설정
+            if (mainCategories.length > 0 && !currentMainCategory) {
+                setCurrentMainCategory(mainCategories[0]);
+            }
+
+            // 선택된 카테고리가 있으면 해당 카테고리 찾기
+            if (initialSelectedCategory && categories) {
+                const selectedCategory = categories.find(
+                    (cat) => cat.id === initialSelectedCategory
                 );
-                if (selectedTag) {
-                    setCurrentMainCategory(selectedTag.first_depth);
-                    setSelectedSubCategory(selectedTag);
+                if (selectedCategory) {
+                    const firstDepth =
+                        selectedCategory.first_depth ||
+                        selectedCategory.name ||
+                        "";
+                    setCurrentMainCategory(firstDepth);
+                    setSelectedSubCategory(selectedCategory);
                 } else {
-                    setCurrentMainCategory("운동");
                     setSelectedSubCategory(null);
                 }
             } else {
-                setCurrentMainCategory("운동");
                 setSelectedSubCategory(null);
             }
         }
-    }, [visible, initialSelectedCategory]);
-
-    // 현재 보고 있는 대카테고리의 소카테고리 목록
-    const currentSubCategories = INTEREST_TAGS.filter(
-        (tag) => tag.first_depth === currentMainCategory
-    );
-
-    // 모든 대카테고리 목록 (중복 제거)
-    const mainCategories = Array.from(
-        new Set(INTEREST_TAGS.map((tag) => tag.first_depth))
-    );
+    }, [visible, initialSelectedCategory, categories, mainCategories, currentMainCategory]);
 
     // 소카테고리 선택/해제 (단일 선택)
-    const toggleSubCategory = (tag: InterestTag) => {
-        if (
-            selectedSubCategory?.first_depth === tag.first_depth &&
-            selectedSubCategory?.second_depth === tag.second_depth
-        ) {
+    const toggleSubCategory = (category: Category) => {
+        if (selectedSubCategory?.id === category.id) {
             // 이미 선택된 것을 다시 클릭하면 해제
             setSelectedSubCategory(null);
         } else {
             // 새로운 것을 선택
-            setSelectedSubCategory(tag);
+            setSelectedSubCategory(category);
         }
     };
 
@@ -89,8 +119,7 @@ export function CategorySelectModal({
             return;
         }
 
-        const categoryKey = `${selectedSubCategory.first_depth}:${selectedSubCategory.second_depth}`;
-        onApply(categoryKey);
+        onApply(selectedSubCategory.id);
         onClose();
     };
 
@@ -156,18 +185,19 @@ export function CategorySelectModal({
                                 showsVerticalScrollIndicator={false}
                             >
                                 <View style={styles.subCategoryList}>
-                                    {currentSubCategories.map((tag, index) => {
+                                    {currentSubCategories.map((category) => {
                                         const isSelected =
-                                            selectedSubCategory?.first_depth ===
-                                                tag.first_depth &&
-                                            selectedSubCategory?.second_depth ===
-                                                tag.second_depth;
+                                            selectedSubCategory?.id === category.id;
+                                        const displayName =
+                                            category.second_depth ||
+                                            category.name ||
+                                            "";
                                         return (
                                             <Pressable
-                                                key={`${tag.first_depth}-${tag.second_depth}-${index}`}
+                                                key={category.id}
                                                 style={[styles.subCategoryItem]}
                                                 onPress={() =>
-                                                    toggleSubCategory(tag)
+                                                    toggleSubCategory(category)
                                                 }
                                             >
                                                 <Radio selected={isSelected} />
@@ -178,7 +208,7 @@ export function CategorySelectModal({
                                                             styles.subCategoryLabelSelected,
                                                     ]}
                                                 >
-                                                    {tag.second_depth}
+                                                    {displayName}
                                                 </Text>
                                             </Pressable>
                                         );

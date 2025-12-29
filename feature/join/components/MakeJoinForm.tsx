@@ -9,8 +9,6 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
-import { INTEREST_TAGS } from "@/feature/profile/const";
-import { simplifyCityName } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
@@ -21,7 +19,7 @@ import { ImageUploader } from "./ImageUploader";
 import { RegionSelectModalSingle } from "./RegionSelectModalSingle";
 
 export function MakeJoinForm() {
-    const { control, setValue, watch } = useFormContext<MakeJoinFormValues>();
+    const { control, setValue } = useFormContext<MakeJoinFormValues>();
 
     const maxDescriptionLength = 500;
 
@@ -311,12 +309,10 @@ export function MakeJoinForm() {
             {/* 모달들 */}
             <CategorySelectModal
                 visible={showCategoryModal}
-                selectedCategory={watchCategory ? String(watchCategory) : null}
+                selectedCategory={watchCategory}
                 onClose={() => setShowCategoryModal(false)}
                 onApply={(categoryId) => {
-                    // TODO: categoryId를 number로 변환
-                    const categoryIdNum = parseInt(categoryId, 10);
-                    setValue("category_id", isNaN(categoryIdNum) ? null : categoryIdNum);
+                    setValue("category_id", categoryId);
                     setShowCategoryModal(false);
                 }}
             />
