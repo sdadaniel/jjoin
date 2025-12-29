@@ -33,12 +33,7 @@ import { GenderChip } from "./GenderChip";
 import { SignUpFormValues } from "./schemas/signUpSchema";
 
 export function SignUpStep1() {
-    const {
-        control,
-        setValue,
-        watch,
-        formState: { errors },
-    } = useFormContext<SignUpFormValues>();
+    const { control, setValue, watch } = useFormContext<SignUpFormValues>();
 
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [showRegionModal, setShowRegionModal] = useState(false);
@@ -107,7 +102,7 @@ export function SignUpStep1() {
             <Controller
                 control={control}
                 name="profileImage"
-                render={({ field: { value } }) => (
+                render={({ field: { value }, fieldState: { error } }) => (
                     <View style={styles.avatarSection}>
                         <View style={styles.avatarWrapper}>
                             <Avatar
@@ -117,9 +112,9 @@ export function SignUpStep1() {
                                 onEditPress={pickImage}
                             />
                         </View>
-                        {errors.profileImage && (
+                        {error && (
                             <Text style={styles.errorText}>
-                                {errors.profileImage.message}
+                                {error.message}
                             </Text>
                         )}
                     </View>
@@ -132,7 +127,10 @@ export function SignUpStep1() {
                 <Controller
                     control={control}
                     name="nickname"
-                    render={({ field: { onChange, value } }) => (
+                    render={({
+                        field: { onChange, value },
+                        fieldState: { error },
+                    }) => (
                         <View style={styles.inputWrapper}>
                             <View style={styles.labelRow}>
                                 <Text style={styles.label}>
@@ -144,8 +142,14 @@ export function SignUpStep1() {
                                 placeholder={STEP1_PLACEHOLDERS.nickname}
                                 value={value}
                                 onChangeText={(text) => onChange(text.trim())}
-                                state={value ? "typed" : "placeholder"}
-                                errorMessage={errors.nickname?.message}
+                                state={
+                                    error?.message
+                                        ? "error"
+                                        : value
+                                        ? "typed"
+                                        : "placeholder"
+                                }
+                                errorMessage={error?.message}
                             />
                         </View>
                     )}
@@ -158,7 +162,10 @@ export function SignUpStep1() {
                         <Controller
                             control={control}
                             name="gender"
-                            render={({ field: { onChange, value } }) => (
+                            render={({
+                                field: { onChange, value },
+                                fieldState: { error },
+                            }) => (
                                 <View style={styles.genderSection}>
                                     <View style={styles.labelRow}>
                                         <Text style={styles.label}>
@@ -184,9 +191,9 @@ export function SignUpStep1() {
                                             </View>
                                         ))}
                                     </View>
-                                    {errors.gender && (
+                                    {error && (
                                         <Text style={styles.errorText}>
-                                            {errors.gender.message}
+                                            {error.message}
                                         </Text>
                                     )}
                                 </View>
@@ -199,7 +206,10 @@ export function SignUpStep1() {
                         <Controller
                             control={control}
                             name="birthDate"
-                            render={({ field: { value } }) => (
+                            render={({
+                                field: { value },
+                                fieldState: { error },
+                            }) => (
                                 <View
                                     style={[
                                         styles.birthDateSection,
@@ -214,7 +224,7 @@ export function SignUpStep1() {
                                             STEP1_PLACEHOLDERS.birthDate
                                         }
                                         required
-                                        errorMessage={errors.birthDate?.message}
+                                        errorMessage={error?.message}
                                     />
                                     {showDatePicker &&
                                         Platform.OS === "ios" && (
@@ -323,11 +333,6 @@ export function SignUpStep1() {
                                                 }
                                             />
                                         )}
-                                    {errors.birthDate && (
-                                        <Text style={styles.errorText}>
-                                            {errors.birthDate.message}
-                                        </Text>
-                                    )}
                                 </View>
                             )}
                         />
@@ -338,7 +343,10 @@ export function SignUpStep1() {
                 <Controller
                     control={control}
                     name="selectedRegions"
-                    render={({ field: { value, onChange } }) => (
+                    render={({
+                        field: { value, onChange },
+                        fieldState: { error },
+                    }) => (
                         <View style={styles.inputWrapper}>
                             <View style={styles.labelRow}>
                                 <Text style={styles.label}>
@@ -387,9 +395,9 @@ export function SignUpStep1() {
                                     ))}
                                 </View>
                             )}
-                            {errors.selectedRegions && (
+                            {error && (
                                 <Text style={styles.errorText}>
-                                    {errors.selectedRegions.message}
+                                    {error.message}
                                 </Text>
                             )}
                         </View>
