@@ -106,6 +106,7 @@ let memberServiceInstance: MemberService | null = null;
 /**
  * MemberService 싱글톤 인스턴스 가져오기
  * 첫 호출 시 인스턴스를 생성하고, 이후 호출에서는 동일한 인스턴스를 반환합니다.
+ * @deprecated memberService 인스턴스를 직접 import하여 사용하세요.
  */
 export function getMemberService(): MemberService {
     if (!memberServiceInstance) {
@@ -113,3 +114,9 @@ export function getMemberService(): MemberService {
     }
     return memberServiceInstance;
 }
+
+// 싱글톤 인스턴스 직접 export
+if (!memberServiceInstance) {
+    memberServiceInstance = new MemberService();
+}
+export const memberService = memberServiceInstance;
