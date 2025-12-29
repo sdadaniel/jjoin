@@ -32,8 +32,7 @@ export const step1Schema = yup.object().shape({
     nickname: yup
         .string()
         .required("닉네임을 입력해주세요")
-        .trim()
-        .min(2, "닉네임은 2자 이상 입력해주세요")
+        .min(5, "닉네임은 5자 이상 입력해주세요")
         .max(10, "닉네임은 10자 이내로 입력해주세요"),
     gender: yup
         .mixed<"male" | "female">()

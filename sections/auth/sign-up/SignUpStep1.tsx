@@ -143,7 +143,7 @@ export function SignUpStep1() {
                             <Input
                                 placeholder={STEP1_PLACEHOLDERS.nickname}
                                 value={value}
-                                onChangeText={onChange}
+                                onChangeText={(text) => onChange(text.trim())}
                                 state={value ? "typed" : "placeholder"}
                                 errorMessage={errors.nickname?.message}
                             />
