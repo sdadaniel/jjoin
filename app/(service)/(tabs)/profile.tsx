@@ -148,7 +148,11 @@ export default function ProfileScreen() {
                                     ]}
                                     numberOfLines={1}
                                 >
-                                    {formatRegionCodes(user?.region_codes)}
+                                    {formatRegionCodes(
+                                        user?.member_region_codes?.map(
+                                            (region) => region.region_code
+                                        )
+                                    )}
                                 </Text>
                             </View>
                         </View>
