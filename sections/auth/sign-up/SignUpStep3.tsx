@@ -6,12 +6,15 @@
 import { Chip } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import { INTEREST_TAGS, InterestTag } from "@/feature/profile/const";
+import { useCategories } from "@/hooks/useCategories";
+import { useMemo } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { StyleSheet, Text, View } from "react-native";
 import { SignUpFormValues } from "./schemas/signUpSchema";
 
 export function SignUpStep3() {
     const { control, setValue } = useFormContext<SignUpFormValues>();
+    const { categories } = useCategories();
 
     const selectedInterests =
         useWatch({ control, name: "selectedInterests" }) || [];
@@ -27,14 +30,30 @@ export function SignUpStep3() {
         });
     };
 
-    // 카테고리별로 태그 그룹화
-    const tagsByCategory = INTEREST_TAGS.reduce((acc, tag) => {
-        if (!acc[tag.first_depth]) {
-            acc[tag.first_depth] = [];
+    // API에서 받아온 categories를 InterestTag 형식으로 변환
+    // categories가 있으면 사용하고, 없으면 기존 INTEREST_TAGS 사용
+    const interestTags = useMemo(() => {
+        if (categories && categories.length > 0) {
+            // API 응답 형식에 맞게 변환 (필요시 수정)
+            // 예시: categories가 { id, name, first_depth, second_depth } 형식이라고 가정
+            return categories.map((category) => ({
+                first_depth: category.first_depth || category.name,
+                second_depth: category.second_depth || category.name,
+            })) as InterestTag[];
         }
-        acc[tag.first_depth].push(tag);
-        return acc;
-    }, {} as Record<string, InterestTag[]>);
+        return INTEREST_TAGS;
+    }, [categories]);
+
+    // 카테고리별로 태그 그룹화
+    const tagsByCategory = useMemo(() => {
+        return interestTags.reduce((acc, tag) => {
+            if (!acc[tag.first_depth]) {
+                acc[tag.first_depth] = [];
+            }
+            acc[tag.first_depth].push(tag);
+            return acc;
+        }, {} as Record<string, InterestTag[]>);
+    }, [interestTags]);
 
     return (
         <Controller
