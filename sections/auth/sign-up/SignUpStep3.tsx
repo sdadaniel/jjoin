@@ -9,29 +9,26 @@ import { INTEREST_TAGS, InterestTag } from "@/feature/profile/const";
 import { useCategories } from "@/hooks/useCategories";
 import { useEffect, useMemo } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
-import { StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { SignUpFormValues } from "./schemas/signUpSchema";
 
 export function SignUpStep3() {
     const { control, setValue } = useFormContext<SignUpFormValues>();
     const { categories: categoryList } = useCategories();
 
-    const selectedCategoriesRaw =
-        useWatch({ control, name: "categories" }) || [];
+    const selectedCategoriesRaw = useWatch({ control, name: "categories" });
 
     // 기존 문자열 값이 있을 수 있으므로 숫자만 필터링
     const selectedCategories = useMemo(() => {
-        if (!Array.isArray(selectedCategoriesRaw)) return [];
-        return selectedCategoriesRaw.filter(
-            (item): item is number => typeof item === "number"
-        );
+        const raw = selectedCategoriesRaw || [];
+        if (!Array.isArray(raw)) return [];
+        return raw.filter((item): item is number => typeof item === "number");
     }, [selectedCategoriesRaw]);
 
     // 문자열 값이 있으면 자동으로 숫자만 남기도록 정리
     useEffect(() => {
-        const raw = Array.isArray(selectedCategoriesRaw)
-            ? selectedCategoriesRaw
-            : [];
+        const raw = selectedCategoriesRaw || [];
+        if (!Array.isArray(raw)) return;
         const hasString = raw.some((item) => typeof item === "string");
         if (hasString) {
             const numbersOnly = raw.filter(
@@ -42,8 +39,7 @@ export function SignUpStep3() {
                 shouldDirty: false,
             });
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedCategoriesRaw]);
+    }, [selectedCategoriesRaw, setValue]);
 
     // API에서 받아온 categories를 InterestTag 형식으로 변환 (id 포함)
     // categoryList가 있으면 사용하고, 없으면 기존 INTEREST_TAGS 사용
@@ -65,9 +61,28 @@ export function SignUpStep3() {
 
     const handleTagPress = (tag: InterestTag & { id: number }) => {
         const tagId = tag.id;
-        const next = selectedCategories.includes(tagId)
-            ? selectedCategories.filter((id) => id !== tagId)
-            : [...selectedCategories, tagId];
+
+        // 이미 선택된 경우 제거
+        if (selectedCategories.includes(tagId)) {
+            const next = selectedCategories.filter((id) => id !== tagId);
+            setValue("categories", next, {
+                shouldValidate: true,
+                shouldDirty: true,
+            });
+            return;
+        }
+
+        // 최대 5개 제한 체크
+        if (selectedCategories.length >= 5) {
+            Alert.alert(
+                "선택 제한",
+                "관심분야는 최대 5개까지 선택할 수 있어요"
+            );
+            return;
+        }
+
+        // 새 항목 추가
+        const next = [...selectedCategories, tagId];
         setValue("categories", next, {
             shouldValidate: true,
             shouldDirty: true,
@@ -126,11 +141,6 @@ export function SignUpStep3() {
                             </View>
                         );
                     })}
-                    {error && (
-                        <Text style={styles.errorText}>{error.message}</Text>
-                    )}
-
-                    <Text>{JSON.stringify(selectedCategories, null, 2)}</Text>
                 </>
             )}
         />
