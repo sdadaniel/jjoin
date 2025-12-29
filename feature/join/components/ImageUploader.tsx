@@ -38,7 +38,7 @@ export function ImageUploader({
 
         const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ["images"],
-            allowsEditing: true,
+            allowsEditing: false,
             quality: 0.8,
             allowsMultipleSelection: true,
         });
@@ -149,6 +149,7 @@ const styles = StyleSheet.create({
         width: 100,
         height: 100,
         position: "relative",
+        marginRight: 12,
     },
     imageWrapper: {
         width: 100,
