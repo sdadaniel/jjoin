@@ -129,19 +129,38 @@ export default function HomeScreen() {
             console.log("onFindMemberByRid error:", error);
         }
     };
-    const onInsertRoom = async () => {
+    const onInsertRoom = async ({
+        member_id,
+        name,
+        category_id,
+        description,
+        region_code,
+        max_members,
+        file_url,
+        main_file_url,
+    }: {
+        member_id: number;
+        name: string;
+        category_id: number;
+        description: string;
+        region_code: string;
+        max_members: number;
+        file_url: string[];
+        main_file_url: string;
+    }) => {
         try {
             const result = await roomService.insertRoom({
-                member_id: 43,
-                name: "두번더 테스트",
-                category_id: 1,
-                description: "설명테스트",
-                region_code: "1100000000",
-                max_members: 5,
+                member_id,
+                name,
+                category_id,
+                description,
+                region_code,
+                max_members,
+                file_url,
+                main_file_url,
+                // 아래 2개는 현재 고정값
+                link_url: null,
                 approval_type: "AUTO",
-                link_url: "testurl",
-                file_url: ["aaa", "bbb", "ccc"],
-                main_file_url: "",
             });
             console.log("onInsertRoom 결과: ", JSON.stringify(result, null, 2));
         } catch (error) {
