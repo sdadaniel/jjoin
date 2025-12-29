@@ -102,7 +102,10 @@ export function SignUpStep1() {
             <Controller
                 control={control}
                 name="profileImage"
-                render={({ field: { value }, fieldState: { error, isTouched } }) => (
+                render={({
+                    field: { value },
+                    fieldState: { error, isTouched },
+                }) => (
                     <View style={styles.avatarSection}>
                         <View style={styles.avatarWrapper}>
                             <Avatar
@@ -149,7 +152,11 @@ export function SignUpStep1() {
                                         ? "typed"
                                         : "placeholder"
                                 }
-                                errorMessage={error && isTouched ? error.message : undefined}
+                                errorMessage={
+                                    error && isTouched
+                                        ? error.message
+                                        : undefined
+                                }
                             />
                         </View>
                     )}
@@ -224,7 +231,11 @@ export function SignUpStep1() {
                                             STEP1_PLACEHOLDERS.birthDate
                                         }
                                         required
-                                        errorMessage={error && isTouched ? error.message : undefined}
+                                        errorMessage={
+                                            error && isTouched
+                                                ? error.message
+                                                : undefined
+                                        }
                                     />
                                     {showDatePicker &&
                                         Platform.OS === "ios" && (
