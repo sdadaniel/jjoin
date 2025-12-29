@@ -11,7 +11,7 @@ export const STEP1_INSTRUCTION = "쪼인 시작을 위해서는\n프로필을 �
 export const STEP1_PLACEHOLDERS = {
     nickname: "닉네임을 설정해주세요",
     birthDate: "생년월일",
-    activityRegion: "최대 3개까지 선택할 수 있어요",
+    activityRegion: "최대 2개까지 선택할 수 있어요",
 } as const;
 
 export const STEP1_LABELS = {
