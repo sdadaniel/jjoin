@@ -24,7 +24,7 @@ export interface SignUpFormValues {
     meetingAtmosphere: MeetingAtmosphere;
 
     // 3단계: 관심분야
-    selectedInterests: number[];
+    categories: number[];
 }
 
 // 단계별 스키마
@@ -72,11 +72,11 @@ export const step1Schema = yup.object().shape({
 
 export const step2Schema = yup.object().shape({
     meetingForm: yup
-        .mixed<MeetingForm>()
+        .mixed<MeetingForm | null>()
         .required("모임 형태를 선택해주세요")
         .test("is-form", "모임 형태를 선택해주세요", (value) => value !== null),
     meetingFrequency: yup
-        .mixed<MeetingFrequency>()
+        .mixed<MeetingFrequency | null>()
         .required("모임 빈도를 선택해주세요")
         .test(
             "is-frequency",
@@ -84,7 +84,7 @@ export const step2Schema = yup.object().shape({
             (value) => value !== null
         ),
     meetingAtmosphere: yup
-        .mixed<MeetingAtmosphere>()
+        .mixed<MeetingAtmosphere | null>()
         .required("모임 분위기를 선택해주세요")
         .test(
             "is-atmosphere",
@@ -94,7 +94,7 @@ export const step2Schema = yup.object().shape({
 });
 
 export const step3Schema = yup.object().shape({
-    selectedInterests: yup
+    categories: yup
         .array()
         .of(yup.number().required())
         .min(1, "관심분야를 최소 1개 이상 선택해주세요"),
@@ -110,5 +110,5 @@ export const signUpSchema = yup.object().shape({
     meetingForm: step2Schema.fields.meetingForm,
     meetingFrequency: step2Schema.fields.meetingFrequency,
     meetingAtmosphere: step2Schema.fields.meetingAtmosphere,
-    selectedInterests: step3Schema.fields.selectedInterests,
+    categories: step3Schema.fields.categories,
 });

@@ -14,43 +14,43 @@ import { SignUpFormValues } from "./schemas/signUpSchema";
 
 export function SignUpStep3() {
     const { control, setValue } = useFormContext<SignUpFormValues>();
-    const { categories } = useCategories();
+    const { categories: categoryList } = useCategories();
 
-    const selectedInterestsRaw =
-        useWatch({ control, name: "selectedInterests" }) || [];
+    const selectedCategoriesRaw =
+        useWatch({ control, name: "categories" }) || [];
 
     // 기존 문자열 값이 있을 수 있으므로 숫자만 필터링
-    const selectedInterests = useMemo(() => {
-        if (!Array.isArray(selectedInterestsRaw)) return [];
-        return selectedInterestsRaw.filter(
+    const selectedCategories = useMemo(() => {
+        if (!Array.isArray(selectedCategoriesRaw)) return [];
+        return selectedCategoriesRaw.filter(
             (item): item is number => typeof item === "number"
         );
-    }, [selectedInterestsRaw]);
+    }, [selectedCategoriesRaw]);
 
     // 문자열 값이 있으면 자동으로 숫자만 남기도록 정리
     useEffect(() => {
-        const raw = Array.isArray(selectedInterestsRaw)
-            ? selectedInterestsRaw
+        const raw = Array.isArray(selectedCategoriesRaw)
+            ? selectedCategoriesRaw
             : [];
         const hasString = raw.some((item) => typeof item === "string");
         if (hasString) {
             const numbersOnly = raw.filter(
                 (item): item is number => typeof item === "number"
             );
-            setValue("selectedInterests", numbersOnly, {
+            setValue("categories", numbersOnly, {
                 shouldValidate: false,
                 shouldDirty: false,
             });
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedInterestsRaw]);
+    }, [selectedCategoriesRaw]);
 
     // API에서 받아온 categories를 InterestTag 형식으로 변환 (id 포함)
-    // categories가 있으면 사용하고, 없으면 기존 INTEREST_TAGS 사용
+    // categoryList가 있으면 사용하고, 없으면 기존 INTEREST_TAGS 사용
     const interestTags = useMemo(() => {
-        if (categories && categories.length > 0) {
+        if (categoryList && categoryList.length > 0) {
             // API 응답 형식에 맞게 변환 (id 포함)
-            return categories.map((category) => ({
+            return categoryList.map((category) => ({
                 id: category.id,
                 first_depth: category.first_depth || category.name,
                 second_depth: category.second_depth || category.name,
@@ -61,14 +61,14 @@ export function SignUpStep3() {
             id: index,
             ...tag,
         }));
-    }, [categories]);
+    }, [categoryList]);
 
     const handleTagPress = (tag: InterestTag & { id: number }) => {
         const tagId = tag.id;
-        const next = selectedInterests.includes(tagId)
-            ? selectedInterests.filter((id) => id !== tagId)
-            : [...selectedInterests, tagId];
-        setValue("selectedInterests", next, {
+        const next = selectedCategories.includes(tagId)
+            ? selectedCategories.filter((id) => id !== tagId)
+            : [...selectedCategories, tagId];
+        setValue("categories", next, {
             shouldValidate: true,
             shouldDirty: true,
         });
@@ -88,7 +88,7 @@ export function SignUpStep3() {
     return (
         <Controller
             control={control}
-            name="selectedInterests"
+            name="categories"
             render={({ fieldState: { error } }) => (
                 <>
                     {/* 관심분야 카테고리별 섹션 */}
@@ -104,7 +104,7 @@ export function SignUpStep3() {
                                             tag as InterestTag & { id: number }
                                         ).id;
                                         const isSelected =
-                                            selectedInterests.includes(tagId);
+                                            selectedCategories.includes(tagId);
                                         return (
                                             <Chip
                                                 key={`${tag.first_depth}-${tag.second_depth}-${index}`}
@@ -130,7 +130,7 @@ export function SignUpStep3() {
                         <Text style={styles.errorText}>{error.message}</Text>
                     )}
 
-                    <Text>{JSON.stringify(selectedInterests, null, 2)}</Text>
+                    <Text>{JSON.stringify(selectedCategories, null, 2)}</Text>
                 </>
             )}
         />

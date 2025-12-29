@@ -31,7 +31,7 @@ const defaultValues: SignUpFormValues = {
     meetingForm: null,
     meetingFrequency: null,
     meetingAtmosphere: null,
-    selectedInterests: [],
+    categories: [],
 };
 
 const SignUpScreenContent = () => {

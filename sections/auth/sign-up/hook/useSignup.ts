@@ -62,7 +62,7 @@ const useSignup = (uuid: string) => {
                     meeting_form: data.meetingForm,
                     meeting_frequency: data.meetingFrequency,
                     meeting_atmosphere: data.meetingAtmosphere,
-                    interests: data.selectedInterests,
+                    interests: data.categories,
                     file_url: file_url,
                 };
                 console.log({ insertData });
