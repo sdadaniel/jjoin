@@ -72,8 +72,8 @@ export class MemberService {
             meeting_frequency: insertMember.meeting_frequency,
         });
 
-        if (error || !member.success) {
-            throw member?.error || error;
+        if (error) {
+            throw error;
         }
         return member;
     }
