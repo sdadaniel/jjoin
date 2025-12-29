@@ -26,7 +26,7 @@ const defaultValues: SignUpFormValues = {
     gender: null,
     birthDate: "",
     regions: [],
-    thumbnail_url: null,
+    file_url: null,
     selectedDate: new Date(2000, 0, 1),
     meetingForm: null,
     meetingFrequency: null,

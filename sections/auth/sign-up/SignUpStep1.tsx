@@ -60,7 +60,7 @@ export function SignUpStep1() {
         });
 
         if (!result.canceled && result.assets[0]) {
-            setValue("thumbnail_url", result.assets[0].uri);
+            setValue("file_url", result.assets[0].uri);
         }
     };
 
@@ -99,7 +99,7 @@ export function SignUpStep1() {
             {/* 프로필 사진 섹션 */}
             <Controller
                 control={control}
-                name="thumbnail_url"
+                name="file_url"
                 render={({ field: { value }, fieldState: { error } }) => (
                     <View style={styles.avatarSection}>
                         <View style={styles.avatarWrapper}>

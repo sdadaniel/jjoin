@@ -21,14 +21,14 @@ const useSignup = (uuid: string) => {
             try {
                 const regionCodes = getRegionCodes(data.regions);
 
-                if (!data.thumbnail_url) {
+                if (!data.file_url) {
                     Alert.alert("오류", "프로필 이미지를 선택해주세요.");
                     return;
                 }
 
                 // 파일 경로에서 파일명 추출
                 const originalFileName =
-                    data.thumbnail_url.split("/").pop() || "image.jpg";
+                    data.file_url.split("/").pop() || "image.jpg";
                 const [nameWithoutExt, ext] = originalFileName.split(".");
                 const timestamp = Date.now();
                 const randomNum = Math.floor(Math.random() * 10000);
@@ -36,11 +36,11 @@ const useSignup = (uuid: string) => {
                     ext || "jpg"
                 }`;
 
-                // thumbnail_url을 파일로 읽어 Supabase Storage에 업로드
-                const fetchRes = await fetch(data.thumbnail_url);
+                // file_url을 파일로 읽어 Supabase Storage에 업로드
+                const fetchRes = await fetch(data.file_url);
                 const contentType =
                     fetchRes.headers.get("content-type") ||
-                    inferMimeType(data.thumbnail_url);
+                    inferMimeType(data.file_url);
                 const arrayBuffer = await fetchRes.arrayBuffer();
 
                 const { data: uploadData, error: uploadError } =
@@ -67,38 +67,22 @@ const useSignup = (uuid: string) => {
                     meeting_form: data.meetingForm,
                     meeting_frequency: data.meetingFrequency,
                 };
-                console.log({ insertData });
 
                 // memberService를 사용하여 회원가입 처리
                 await memberService.insertMember(insertData);
-
-                // 회원가입 성공 후 uuid로 member 데이터 조회
+                // // 회원가입 성공 후 uuid로 member 데이터 조회
                 const memberData = await memberService.getByUuid(uuid);
 
-                // member_region_code와 member_category를 배열로 변환
-                const region_codes =
-                    memberData.member_region_code?.map(
-                        (item: any) => item.region_code
-                    ) || [];
-                const interests =
-                    memberData.member_category?.map((item: any) =>
-                        item.category_id.toString()
-                    ) || [];
-
-                // member 데이터를 User 타입으로 변환
+                // // member 데이터를 User 타입으로 변환
                 const user: User = {
                     id: memberData.id,
                     uuid: memberData.uuid,
                     nickname: memberData.nickname,
                     gender: memberData.gender,
                     birth_date: memberData.birth_date,
-                    introduction:
-                        memberData.introduction === "NULL" ||
-                        memberData.introduction === null
-                            ? null
-                            : memberData.introduction,
-                    region_codes: region_codes,
-                    interests: interests,
+                    introduction: null,
+                    member_region_codes: memberData.member_region_code,
+                    member_category: memberData.member_category,
                     file_url: memberData.file_url,
                     created_at: memberData.created_at,
                     meeting_atmosphere: memberData.meeting_atmosphere,
