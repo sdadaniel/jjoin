@@ -40,88 +40,55 @@ export const DATE_PICKER_CONFIG = {
 
 // ==================== 관심분야 ====================
 
-export type InterestCategory =
-    | "exercise"
-    | "outdoor"
-    | "social"
-    | "hobby"
-    | "culture"
-    | "self-improvement"
-    | "other";
-
 export interface InterestTag {
-    id: string;
-    label: string;
-    category: InterestCategory;
+    first_depth: string;
+    second_depth: string;
 }
 
 export const INTEREST_TAGS: InterestTag[] = [
     // 운동
-    { id: "walking", label: "걷기", category: "exercise" },
-    { id: "badminton", label: "배드민턴", category: "exercise" },
-    { id: "bicycle", label: "자전거", category: "exercise" },
-    { id: "swimming", label: "수영", category: "exercise" },
-    { id: "yoga", label: "요가", category: "exercise" },
-    { id: "health", label: "헬스", category: "exercise" },
-    { id: "pilates", label: "필라테스", category: "exercise" },
+    { first_depth: "운동", second_depth: "걷기" },
+    { first_depth: "운동", second_depth: "배드민턴" },
+    { first_depth: "운동", second_depth: "자전거" },
+    { first_depth: "운동", second_depth: "수영" },
+    { first_depth: "운동", second_depth: "요가" },
+    { first_depth: "운동", second_depth: "헬스" },
+    { first_depth: "운동", second_depth: "필라테스" },
     // 아웃도어
-    { id: "hiking", label: "등산", category: "outdoor" },
-    { id: "camping", label: "캠핑", category: "outdoor" },
-    { id: "backpacking", label: "백패킹", category: "outdoor" },
-    { id: "fishing", label: "낚시", category: "outdoor" },
-    { id: "strolling", label: "산책", category: "outdoor" },
-    { id: "trekking", label: "트래킹", category: "outdoor" },
-    { id: "travel", label: "여행", category: "outdoor" },
+    { first_depth: "아웃도어", second_depth: "등산" },
+    { first_depth: "아웃도어", second_depth: "캠핑" },
+    { first_depth: "아웃도어", second_depth: "백패킹" },
+    { first_depth: "아웃도어", second_depth: "낚시" },
+    { first_depth: "아웃도어", second_depth: "산책" },
+    { first_depth: "아웃도어", second_depth: "트래킹" },
+    { first_depth: "아웃도어", second_depth: "여행" },
     // 사교
-    { id: "food", label: "맛집", category: "social" },
-    { id: "volunteering", label: "봉사", category: "social" },
-    { id: "local", label: "지역", category: "social" },
-    { id: "drinks", label: "주류", category: "social" },
+    { first_depth: "사교", second_depth: "맛집" },
+    { first_depth: "사교", second_depth: "봉사" },
+    { first_depth: "사교", second_depth: "지역" },
+    { first_depth: "사교", second_depth: "주류" },
     // 취미
-    { id: "photography", label: "사진", category: "hobby" },
-    { id: "dance", label: "댄스", category: "hobby" },
-    { id: "music", label: "음악", category: "hobby" },
-    { id: "instrument", label: "악기", category: "hobby" },
-    { id: "crafting", label: "만들기", category: "hobby" },
-    { id: "handicraft", label: "공예", category: "hobby" },
-    { id: "reading", label: "독서", category: "hobby" },
+    { first_depth: "취미", second_depth: "사진" },
+    { first_depth: "취미", second_depth: "댄스" },
+    { first_depth: "취미", second_depth: "음악" },
+    { first_depth: "취미", second_depth: "악기" },
+    { first_depth: "취미", second_depth: "만들기" },
+    { first_depth: "취미", second_depth: "공예" },
+    { first_depth: "취미", second_depth: "독서" },
     // 문화예술
-    { id: "exhibition", label: "전시", category: "culture" },
-    { id: "performance", label: "공연", category: "culture" },
-    { id: "movie", label: "영화", category: "culture" },
-    { id: "writing", label: "글쓰기", category: "culture" },
+    { first_depth: "문화예술", second_depth: "전시" },
+    { first_depth: "문화예술", second_depth: "공연" },
+    { first_depth: "문화예술", second_depth: "영화" },
+    { first_depth: "문화예술", second_depth: "글쓰기" },
     // 자기계발
-    { id: "language", label: "외국어", category: "self-improvement" },
-    { id: "fintech", label: "재태크", category: "self-improvement" },
-    { id: "side-hustle", label: "부업", category: "self-improvement" },
-    {
-        id: "self-employment",
-        label: "자영업",
-        category: "self-improvement",
-    },
-    {
-        id: "it-digital",
-        label: "IT/디지털",
-        category: "self-improvement",
-    },
+    { first_depth: "자기계발", second_depth: "외국어" },
+    { first_depth: "자기계발", second_depth: "재태크" },
+    { first_depth: "자기계발", second_depth: "부업" },
+    { first_depth: "자기계발", second_depth: "자영업" },
+    { first_depth: "자기계발", second_depth: "IT/디지털" },
     // 기타
-    { id: "other", label: "기타", category: "other" },
+    { first_depth: "기타", second_depth: "기타" },
 ];
-
-export interface CategoryLabel {
-    key: InterestCategory;
-    value: string;
-}
-
-export const CATEGORY_LABELS: CategoryLabel[] = [
-    { key: "exercise", value: "운동" },
-    { key: "outdoor", value: "아웃도어" },
-    { key: "social", value: "사교" },
-    { key: "hobby", value: "취미" },
-    { key: "culture", value: "문화예술" },
-    { key: "self-improvement", value: "자기계발" },
-    { key: "other", value: "기타" },
-] as const;
 
 // ==================== 제한 ====================
 
