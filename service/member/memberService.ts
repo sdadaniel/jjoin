@@ -98,6 +98,7 @@ export class MemberService {
             update_meeting_atmosphere: updateMember.meeting_atmosphere,
             update_meeting_form: updateMember.meeting_form,
             update_meeting_frequency: updateMember.meeting_frequency,
+            update_introduction: updateMember.introduction,
         });
 
         if (error || !member.success) {
