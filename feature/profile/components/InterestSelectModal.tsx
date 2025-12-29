@@ -7,12 +7,6 @@ import { Chip } from "@/components/ui";
 import { PortalModal } from "@/components/ui/PortalModal";
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { useToast } from "@/context";
-import {
-    CATEGORY_LABELS,
-    INTEREST_TAGS,
-    InterestCategory,
-    InterestTag,
-} from "@/feature/profile/const";
 import { useEffect, useMemo, useState } from "react";
 import {
     Platform,
@@ -22,6 +16,7 @@ import {
     Text,
     View,
 } from "react-native";
+import { INTEREST_TAGS, InterestTag } from "../const";
 
 export interface InterestSelectModalProps {
     visible: boolean;
@@ -53,31 +48,27 @@ export function InterestSelectModal({
 
     // 카테고리별로 관심분야 그룹화
     const interestsByCategory = useMemo(() => {
-        const grouped: Record<InterestCategory, InterestTag[]> = {
-            exercise: [],
-            outdoor: [],
-            social: [],
-            hobby: [],
-            culture: [],
-            "self-improvement": [],
-            other: [],
-        };
+        const grouped: Record<string, InterestTag[]> = {};
 
         INTEREST_TAGS.forEach((tag) => {
-            grouped[tag.category].push(tag);
+            if (!grouped[tag.first_depth]) {
+                grouped[tag.first_depth] = [];
+            }
+            grouped[tag.first_depth].push(tag);
         });
 
         return grouped;
     }, []);
 
     // 관심분야 선택/해제
-    const toggleInterest = (interestId: string) => {
-        const isSelected = selectedInterests.includes(interestId);
+    const toggleInterest = (tag: InterestTag) => {
+        const tagKey = `${tag.first_depth}:${tag.second_depth}`;
+        const isSelected = selectedInterests.includes(tagKey);
 
         if (isSelected) {
             // 해제
             setSelectedInterests(
-                selectedInterests.filter((id) => id !== interestId)
+                selectedInterests.filter((id) => id !== tagKey)
             );
         } else {
             // 선택 (최대 개수 체크)
@@ -85,7 +76,7 @@ export function InterestSelectModal({
                 showToast(`최대 ${maxInterests}개까지 선택할 수 있어요`);
                 return;
             }
-            setSelectedInterests([...selectedInterests, interestId]);
+            setSelectedInterests([...selectedInterests, tagKey]);
         }
     };
 
@@ -126,29 +117,24 @@ export function InterestSelectModal({
                                         style={styles.categorySection}
                                     >
                                         <Text style={styles.categoryTitle}>
-                                            {CATEGORY_LABELS.find(
-                                                (cat) =>
-                                                    cat.key ===
-                                                    (category as InterestCategory)
-                                            )?.value || category}
+                                            {category}
                                         </Text>
                                         <View style={styles.tagsContainer}>
-                                            {tags.map((tag) => {
+                                            {tags.map((tag, index) => {
+                                                const tagKey = `${tag.first_depth}:${tag.second_depth}`;
                                                 const isSelected =
                                                     selectedInterests.includes(
-                                                        tag.id
+                                                        tagKey
                                                     );
                                                 return (
                                                     <Chip
-                                                        key={tag.id}
-                                                        label={tag.label}
+                                                        key={`${tag.first_depth}-${tag.second_depth}-${index}`}
+                                                        label={tag.second_depth}
                                                         selected={isSelected}
                                                         variant="multi"
                                                         style="line"
                                                         onPress={() =>
-                                                            toggleInterest(
-                                                                tag.id
-                                                            )
+                                                            toggleInterest(tag)
                                                         }
                                                     />
                                                 );

@@ -5,14 +5,9 @@
 
 import { Chip } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
+import { INTEREST_TAGS, InterestTag } from "@/feature/profile/const";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { StyleSheet, Text, View } from "react-native";
-import {
-    CATEGORY_LABELS,
-    INTEREST_TAGS,
-    InterestCategory,
-    InterestTag,
-} from "./const";
 import { SignUpFormValues } from "./schemas/signUpSchema";
 
 export function SignUpStep3() {
@@ -25,10 +20,11 @@ export function SignUpStep3() {
     const selectedInterests =
         useWatch({ control, name: "selectedInterests" }) || [];
 
-    const handleTagPress = (tagId: string) => {
-        const next = selectedInterests.includes(tagId)
-            ? selectedInterests.filter((id) => id !== tagId)
-            : [...selectedInterests, tagId];
+    const handleTagPress = (tag: InterestTag) => {
+        const tagKey = `${tag.first_depth}:${tag.second_depth}`;
+        const next = selectedInterests.includes(tagKey)
+            ? selectedInterests.filter((id) => id !== tagKey)
+            : [...selectedInterests, tagKey];
         setValue("selectedInterests", next, {
             shouldValidate: true,
             shouldDirty: true,
@@ -37,12 +33,12 @@ export function SignUpStep3() {
 
     // 카테고리별로 태그 그룹화
     const tagsByCategory = INTEREST_TAGS.reduce((acc, tag) => {
-        if (!acc[tag.category]) {
-            acc[tag.category] = [];
+        if (!acc[tag.first_depth]) {
+            acc[tag.first_depth] = [];
         }
-        acc[tag.category].push(tag);
+        acc[tag.first_depth].push(tag);
         return acc;
-    }, {} as Record<InterestCategory, InterestTag[]>);
+    }, {} as Record<string, InterestTag[]>);
 
     return (
         <Controller
@@ -52,28 +48,25 @@ export function SignUpStep3() {
                 <>
                     {/* 관심분야 카테고리별 섹션 */}
                     {Object.entries(tagsByCategory).map(([category, tags]) => {
-                        const categoryLabel =
-                            CATEGORY_LABELS.find((cat) => cat.key === category)
-                                ?.value || category;
-
                         return (
                             <View key={category} style={styles.categorySection}>
                                 <Text style={styles.categoryTitle}>
-                                    {categoryLabel}
+                                    {category}
                                 </Text>
                                 <View style={styles.tagsContainer}>
-                                    {tags.map((tag) => {
+                                    {tags.map((tag, index) => {
+                                        const tagKey = `${tag.first_depth}:${tag.second_depth}`;
                                         const isSelected =
-                                            selectedInterests.includes(tag.id);
+                                            selectedInterests.includes(tagKey);
                                         return (
                                             <Chip
-                                                key={tag.id}
-                                                label={tag.label}
+                                                key={`${tag.first_depth}-${tag.second_depth}-${index}`}
+                                                label={tag.second_depth}
                                                 selected={isSelected}
                                                 variant="multi"
                                                 style="line"
                                                 onPress={() =>
-                                                    handleTagPress(tag.id)
+                                                    handleTagPress(tag)
                                                 }
                                             />
                                         );

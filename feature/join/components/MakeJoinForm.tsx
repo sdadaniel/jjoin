@@ -9,7 +9,7 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
-import { CATEGORY_LABELS, INTEREST_TAGS } from "@/sections/auth/sign-up/const";
+import { INTEREST_TAGS } from "@/feature/profile/const";
 import { simplifyCityName } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useState } from "react";
@@ -77,7 +77,16 @@ export function MakeJoinForm() {
                 }) => {
                     // 선택된 카테고리의 라벨 찾기
                     const selectedCategoryLabel = value
-                        ? INTEREST_TAGS.find((tag) => tag.id === value)?.label
+                        ? (() => {
+                              const [first_depth, second_depth] =
+                                  value.split(":");
+                              const tag = INTEREST_TAGS.find(
+                                  (tag) =>
+                                      tag.first_depth === first_depth &&
+                                      tag.second_depth === second_depth
+                              );
+                              return tag?.second_depth || null;
+                          })()
                         : null;
                     const displayText = selectedCategoryLabel || "";
 
@@ -123,18 +132,16 @@ export function MakeJoinForm() {
             {/* 선택된 카테고리 표시 (input 밖) */}
             {watchCategory &&
                 (() => {
+                    const [first_depth, second_depth] =
+                        watchCategory.split(":");
                     const selectedTag = INTEREST_TAGS.find(
-                        (tag) => tag.id === watchCategory
+                        (tag) =>
+                            tag.first_depth === first_depth &&
+                            tag.second_depth === second_depth
                     );
                     if (!selectedTag) return null;
 
-                    const mainCategory = CATEGORY_LABELS.find(
-                        (cat) => cat.key === selectedTag.category
-                    )?.value;
-                    const subCategory = selectedTag.label;
-                    const formattedLabel = mainCategory
-                        ? `${mainCategory} • ${subCategory}`
-                        : subCategory;
+                    const formattedLabel = `${selectedTag.first_depth} • ${selectedTag.second_depth}`;
 
                     return (
                         <View style={styles.tagsContainer}>

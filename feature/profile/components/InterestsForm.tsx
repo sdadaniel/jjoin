@@ -31,9 +31,10 @@ export function InterestsForm() {
     const selectedInterests = useWatch({ control, name: "selectedInterests" });
 
     // 선택된 태그 정보 가져오기
-    const selectedTags = INTEREST_TAGS.filter((tag) =>
-        selectedInterests.includes(tag.id)
-    );
+    const selectedTags = INTEREST_TAGS.filter((tag) => {
+        const tagKey = `${tag.first_depth}:${tag.second_depth}`;
+        return selectedInterests.includes(tagKey);
+    });
 
     const maxInterests = MAX_INTERESTS;
 
@@ -92,15 +93,18 @@ export function InterestsForm() {
                         {/* 선택된 관심사 태그 */}
                         {selectedTags.length > 0 && (
                             <View style={styles.selectedInterestTags}>
-                                {selectedTags.map((tag) => (
-                                    <Tag
-                                        key={tag.id}
-                                        label={tag.label}
-                                        onPress={() =>
-                                            handleInterestRemove(tag.id)
-                                        }
-                                    />
-                                ))}
+                                {selectedTags.map((tag, index) => {
+                                    const tagKey = `${tag.first_depth}:${tag.second_depth}`;
+                                    return (
+                                        <Tag
+                                            key={`${tag.first_depth}-${tag.second_depth}-${index}`}
+                                            label={tag.second_depth}
+                                            onPress={() =>
+                                                handleInterestRemove(tagKey)
+                                            }
+                                        />
+                                    );
+                                })}
                             </View>
                         )}
                         {errors.selectedInterests && (

@@ -7,11 +7,7 @@ import { Button } from "@/components/ui";
 import { PortalModal } from "@/components/ui/PortalModal";
 import { Radio } from "@/components/ui/Radio";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
-import {
-    CATEGORY_LABELS,
-    INTEREST_TAGS,
-    InterestCategory,
-} from "@/sections/auth/sign-up/const";
+import { INTEREST_TAGS, InterestTag } from "@/feature/profile/const";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -32,60 +28,74 @@ export function CategorySelectModal({
     const insets = useSafeAreaInsets();
     // 현재 보고 있는 대카테고리 (UI용 - 오른쪽 패널 표시용)
     const [currentMainCategory, setCurrentMainCategory] =
-        useState<InterestCategory>("exercise");
-    // 선택된 소카테고리 ID (단일 값)
-    const [selectedSubCategoryId, setSelectedSubCategoryId] = useState<
-        string | null
-    >(initialSelectedCategory);
+        useState<string>("운동");
+    // 선택된 소카테고리 (단일 값)
+    const [selectedSubCategory, setSelectedSubCategory] =
+        useState<InterestTag | null>(null);
 
     // 모달이 열릴 때 초기 선택값 복원
     useEffect(() => {
         if (visible) {
-            setSelectedSubCategoryId(initialSelectedCategory);
             // 선택된 카테고리가 있으면 해당 대카테고리로 이동
             if (initialSelectedCategory) {
+                const [first_depth, second_depth] =
+                    initialSelectedCategory.split(":");
                 const selectedTag = INTEREST_TAGS.find(
-                    (tag) => tag.id === initialSelectedCategory
+                    (tag) =>
+                        tag.first_depth === first_depth &&
+                        tag.second_depth === second_depth
                 );
                 if (selectedTag) {
-                    setCurrentMainCategory(selectedTag.category);
+                    setCurrentMainCategory(selectedTag.first_depth);
+                    setSelectedSubCategory(selectedTag);
                 } else {
-                    setCurrentMainCategory("exercise");
+                    setCurrentMainCategory("운동");
+                    setSelectedSubCategory(null);
                 }
             } else {
-                setCurrentMainCategory("exercise");
+                setCurrentMainCategory("운동");
+                setSelectedSubCategory(null);
             }
         }
     }, [visible, initialSelectedCategory]);
 
     // 현재 보고 있는 대카테고리의 소카테고리 목록
     const currentSubCategories = INTEREST_TAGS.filter(
-        (tag) => tag.category === currentMainCategory
+        (tag) => tag.first_depth === currentMainCategory
+    );
+
+    // 모든 대카테고리 목록 (중복 제거)
+    const mainCategories = Array.from(
+        new Set(INTEREST_TAGS.map((tag) => tag.first_depth))
     );
 
     // 소카테고리 선택/해제 (단일 선택)
-    const toggleSubCategory = (subCategoryId: string) => {
-        if (selectedSubCategoryId === subCategoryId) {
+    const toggleSubCategory = (tag: InterestTag) => {
+        if (
+            selectedSubCategory?.first_depth === tag.first_depth &&
+            selectedSubCategory?.second_depth === tag.second_depth
+        ) {
             // 이미 선택된 것을 다시 클릭하면 해제
-            setSelectedSubCategoryId(null);
+            setSelectedSubCategory(null);
         } else {
             // 새로운 것을 선택
-            setSelectedSubCategoryId(subCategoryId);
+            setSelectedSubCategory(tag);
         }
     };
 
     // 적용
     const handleApply = () => {
-        if (!selectedSubCategoryId) {
+        if (!selectedSubCategory) {
             return;
         }
 
-        onApply(selectedSubCategoryId);
+        const categoryKey = `${selectedSubCategory.first_depth}:${selectedSubCategory.second_depth}`;
+        onApply(categoryKey);
         onClose();
     };
 
     // 하나의 소카테고리가 선택되어야 함
-    const isFormValid = selectedSubCategoryId !== null;
+    const isFormValid = selectedSubCategory !== null;
 
     return (
         <PortalModal
@@ -104,21 +114,19 @@ export function CategorySelectModal({
                             showsVerticalScrollIndicator={false}
                         >
                             <View style={styles.mainCategoryList}>
-                                {CATEGORY_LABELS.map((category) => {
-                                    // 현재 대카테고리에 선택된 소카테고리가 있는지 확인
-
+                                {mainCategories.map((category) => {
                                     return (
                                         <Pressable
-                                            key={category.key}
+                                            key={category}
                                             style={[
                                                 styles.mainCategoryItem,
                                                 currentMainCategory ===
-                                                    category.key &&
+                                                    category &&
                                                     styles.mainCategoryItemSelected,
                                             ]}
                                             onPress={() => {
                                                 setCurrentMainCategory(
-                                                    category.key
+                                                    category
                                                 );
                                             }}
                                         >
@@ -126,11 +134,11 @@ export function CategorySelectModal({
                                                 style={[
                                                     styles.mainCategoryLabel,
                                                     currentMainCategory ===
-                                                        category.key &&
+                                                        category &&
                                                         styles.mainCategoryLabelSelected,
                                                 ]}
                                             >
-                                                {category.value}
+                                                {category}
                                             </Text>
                                         </Pressable>
                                     );
@@ -148,15 +156,18 @@ export function CategorySelectModal({
                                 showsVerticalScrollIndicator={false}
                             >
                                 <View style={styles.subCategoryList}>
-                                    {currentSubCategories.map((tag) => {
+                                    {currentSubCategories.map((tag, index) => {
                                         const isSelected =
-                                            selectedSubCategoryId === tag.id;
+                                            selectedSubCategory?.first_depth ===
+                                                tag.first_depth &&
+                                            selectedSubCategory?.second_depth ===
+                                                tag.second_depth;
                                         return (
                                             <Pressable
-                                                key={tag.id}
+                                                key={`${tag.first_depth}-${tag.second_depth}-${index}`}
                                                 style={[styles.subCategoryItem]}
                                                 onPress={() =>
-                                                    toggleSubCategory(tag.id)
+                                                    toggleSubCategory(tag)
                                                 }
                                             >
                                                 <Radio selected={isSelected} />
@@ -167,7 +178,7 @@ export function CategorySelectModal({
                                                             styles.subCategoryLabelSelected,
                                                     ]}
                                                 >
-                                                    {tag.label}
+                                                    {tag.second_depth}
                                                 </Text>
                                             </Pressable>
                                         );
