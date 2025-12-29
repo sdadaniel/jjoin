@@ -46,19 +46,12 @@ export function RegionSelectModal({
     // 모달이 열릴 때마다 초기 상태로 리셋
     useEffect(() => {
         if (visible) {
-            console.log("visible", initialSelectedRegions);
             setSelectedRegions(initialSelectedRegions);
             // 선택된 지역이 있으면 첫 번째 선택된 지역의 regionId로 이동
             if (initialSelectedRegions.length > 0) {
-                console.log(
-                    "initialSelectedRegions",
-                    initialSelectedRegions[0].regionId
-                );
                 setSelectedRegionId(initialSelectedRegions[0].regionId);
-            } else {
-                console.log("setSelectedRegionId ");
-                // 선택된 지역이 없으면 기본값(seoul)으로 설정
             }
+            // 선택된 지역이 없으면 기본값(seoul)으로 설정
         }
     }, [visible, initialSelectedRegions]);
 
