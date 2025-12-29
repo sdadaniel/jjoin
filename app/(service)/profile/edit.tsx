@@ -15,11 +15,8 @@ import {
     ProfileEditFormValues,
     profileEditSchema,
 } from "@/feature/profile/schemas/profileEditSchema";
-import {
-    convertRegionCodesToSelectedRegions,
-    getRegionCodes,
-} from "@/feature/profile/utils";
-import { User } from "@/service/member/type";
+import { memberService } from "@/service/member/memberService";
+import { categoryIdType, regionCodeType, User } from "@/service/member/type";
 import { useUserStore } from "@/store";
 import {
     STORAGE_BUCKET_PROFILE_IMAGE,
@@ -28,9 +25,18 @@ import {
 import { supabase } from "@/util/supabase";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
+
+const FORM_FIELDS: (keyof ProfileEditFormValues)[] = [
+    "nickname",
+    "gender",
+    "birth_date",
+    "member_region_codes",
+    "file_url",
+    "member_category",
+];
 
 const EditProfileScreenContent = () => {
     const router = useRouter();
@@ -40,45 +46,28 @@ const EditProfileScreenContent = () => {
     // react-hook-form 설정
     const form = useForm<ProfileEditFormValues>({
         resolver: yupResolver(profileEditSchema) as any,
-        defaultValues: {
-            nickname: "",
-            gender: null,
-            birthDate: "",
-            selectedRegions: [],
-            profileImage: null,
-            selectedDate: new Date(2000, 0, 1),
-            selectedInterests: [],
-            introduction: "",
-        },
-        mode: "onChange",
-    });
+        defaultValues: async () => {
+            if (!currentUser) {
+                return {
+                    nickname: "",
+                    gender: "M",
+                    birth_date: "",
+                    member_region_codes: [],
+                    file_url: "",
+                    member_category: [],
+                    introduction: "",
+                };
+            }
 
-    const { handleSubmit, reset } = form;
-
-    // 사용자 데이터로 폼 초기화
-    useEffect(() => {
-        if (currentUser) {
             const defaultValues: ProfileEditFormValues = {
                 nickname: currentUser.nickname || "",
-                gender: currentUser.gender || null,
-                birthDate: currentUser.birth_date || "",
-                selectedRegions: [],
-                profileImage: null,
-                selectedDate: new Date(2000, 0, 1),
-                selectedInterests: currentUser.interests || [],
+                gender: currentUser.gender || "M",
+                birth_date: currentUser.birth_date || "",
+                member_region_codes: currentUser.member_region_codes,
+                file_url: currentUser.file_url || "",
+                member_category: currentUser.member_category || [],
                 introduction: currentUser.introduction || "",
             };
-
-            // region_codes를 SelectedRegion 배열로 변환
-            if (
-                currentUser.region_codes &&
-                currentUser.region_codes.length > 0
-            ) {
-                const regions = convertRegionCodesToSelectedRegions(
-                    currentUser.region_codes
-                );
-                defaultValues.selectedRegions = regions;
-            }
 
             // 프로필 이미지 URL 설정
             if (currentUser.file_url) {
@@ -87,67 +76,41 @@ const EditProfileScreenContent = () => {
                     currentUser.file_url.startsWith("http://") ||
                     currentUser.file_url.startsWith("https://")
                 ) {
-                    defaultValues.profileImage = currentUser.file_url;
+                    defaultValues.file_url = currentUser.file_url;
                 } else {
                     const { data } = supabase.storage
                         .from(STORAGE_BUCKET_PROFILE_IMAGE)
                         .getPublicUrl(currentUser.file_url);
-                    defaultValues.profileImage = data.publicUrl;
+                    defaultValues.file_url = data.publicUrl;
                 }
             }
 
-            // 생년월일이 있으면 Date 객체로 변환
-            if (currentUser.birth_date) {
-                const dateParts = currentUser.birth_date.split("-");
-                if (dateParts.length === 3) {
-                    const year = parseInt(dateParts[0], 10);
-                    const month = parseInt(dateParts[1], 10) - 1;
-                    const day = parseInt(dateParts[2], 10);
-                    if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
-                        defaultValues.selectedDate = new Date(year, month, day);
-                    }
-                }
-            }
+            return defaultValues;
+        },
+        mode: "onChange",
+    });
 
-            reset(defaultValues);
-        }
-    }, [currentUser, reset]);
+    const {
+        handleSubmit,
+        formState: { errors },
+    } = form;
 
     // 폼 필드 값 감시
-    const nickname = useWatch({ control: form.control, name: "nickname" });
-    const gender = useWatch({ control: form.control, name: "gender" });
-    const birthDate = useWatch({ control: form.control, name: "birthDate" });
-    const selectedRegions = useWatch({
+    const values = useWatch({
         control: form.control,
-        name: "selectedRegions",
-    });
-    const profileImage = useWatch({
-        control: form.control,
-        name: "profileImage",
-    });
-    const selectedInterests = useWatch({
-        control: form.control,
-        name: "selectedInterests",
+        name: FORM_FIELDS,
     });
 
     // 폼 유효성 검사
     const isFormValid = useMemo(() => {
-        return (
-            nickname?.trim() &&
-            gender !== null &&
-            birthDate?.trim() &&
-            selectedRegions?.length > 0 &&
-            profileImage !== null &&
-            selectedInterests?.length > 0
-        );
-    }, [
-        nickname,
-        gender,
-        birthDate,
-        selectedRegions,
-        profileImage,
-        selectedInterests,
-    ]);
+        // useWatch는 name에 배열을 전달하면 배열로 반환
+
+        const formValues = Object.fromEntries(
+            FORM_FIELDS.map((k, i) => [k, values?.[i]])
+        ) as Partial<ProfileEditFormValues>;
+
+        return profileEditSchema.isValidSync(formValues, { abortEarly: true });
+    }, [values]);
 
     const onSubmit = useCallback(
         async (data: ProfileEditFormValues) => {
@@ -159,52 +122,69 @@ const EditProfileScreenContent = () => {
             setLoading(true);
             try {
                 // 선택된 지역의 code 배열 추출
-                const regionCodes = getRegionCodes(data.selectedRegions);
+                const regionCodes = data.member_region_codes.map(
+                    (item: regionCodeType) => item.region_code
+                );
+
+                // 선택된 카테고리의 ID 배열 추출
+                const categoryIds = data.member_category.map(
+                    (item: categoryIdType) => item.categoryId
+                );
 
                 let file_url = currentUser.file_url;
 
                 // 프로필 이미지가 변경된 경우 업로드
-                if (
-                    data.profileImage &&
-                    data.profileImage !== currentUser.file_url
-                ) {
+                if (data.file_url && data.file_url !== currentUser.file_url) {
                     // 로컬 파일인지 확인 (file:// 또는 http://localhost로 시작)
                     const isLocalFile =
-                        data.profileImage.startsWith("file://") ||
-                        data.profileImage.startsWith("http://localhost");
+                        data.file_url.startsWith("file://") ||
+                        data.file_url.startsWith("http://localhost");
 
                     if (isLocalFile) {
                         file_url = await uploadProfileImage(
-                            data.profileImage,
+                            data.file_url,
                             currentUser.file_url
                         );
                     } else {
                         // 이미 업로드된 URL이면 그대로 사용
-                        file_url = data.profileImage;
+                        file_url = data.file_url;
                     }
                 }
 
+                // memberService.updateMember를 사용하여 업데이트
                 const updateData = {
+                    id: currentUser.id,
                     nickname: data.nickname.trim(),
                     gender: data.gender,
-                    birth_date: data.birthDate.trim(),
-                    region_codes: regionCodes.length > 0 ? regionCodes : null,
-                    interests: data.selectedInterests,
-                    introduction: data.introduction.trim() || null,
+                    birth_date: data.birth_date.trim(),
+                    region_code: regionCodes.length > 0 ? regionCodes : null,
+                    category_id: categoryIds.length > 0 ? categoryIds : null,
                     file_url: file_url,
+                    meeting_atmosphere: currentUser.meeting_atmosphere,
+                    meeting_form: currentUser.meeting_form,
+                    meeting_frequency: currentUser.meeting_frequency,
+                    introduction: data.introduction.trim() || null,
                 };
 
-                // member 테이블 업데이트
-                const { data: memberData, error } = await supabase
-                    .from("member")
-                    .update(updateData)
-                    .eq("uuid", currentUser.uuid)
-                    .select()
-                    .single();
+                await memberService.updateMember(updateData);
+                // introduction은 별도로 업데이트 (updateMember에 introduction 필드가 없음)
+                if (data.introduction !== currentUser.introduction) {
+                    const { error: introError } = await supabase
+                        .from("member")
+                        .update({
+                            introduction: data.introduction.trim() || null,
+                        })
+                        .eq("uuid", currentUser.uuid);
 
-                if (error) {
-                    throw error;
+                    if (introError) {
+                        throw introError;
+                    }
                 }
+
+                // 업데이트된 member 데이터를 다시 가져오기
+                const memberData = await memberService.getByUuid(
+                    currentUser.uuid
+                );
 
                 // member 데이터를 User 타입으로 변환
                 const user: User = {
@@ -213,12 +193,15 @@ const EditProfileScreenContent = () => {
                     nickname: memberData.nickname,
                     gender: memberData.gender,
                     birth_date: memberData.birth_date,
-                    introduction:
-                        memberData.introduction === "NULL"
-                            ? null
-                            : memberData.introduction,
-                    region_codes: memberData.region_codes || [],
-                    interests: memberData.interests || [],
+                    introduction: memberData.introduction,
+                    member_region_codes:
+                        memberData.member_region_code?.map((item: any) => ({
+                            region_code: item.region_code,
+                        })) || [],
+                    member_category:
+                        memberData.member_category?.map((item: any) => ({
+                            categoryId: item.category_id,
+                        })) || [],
                     file_url: memberData.file_url,
                     created_at: memberData.created_at,
                     meeting_atmosphere: memberData.meeting_atmosphere,
