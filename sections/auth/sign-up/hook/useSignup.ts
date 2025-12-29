@@ -67,13 +67,12 @@ const useSignup = (uuid: string) => {
                     meeting_form: data.meetingForm,
                     meeting_frequency: data.meetingFrequency,
                 };
+                console.log({ insertData });
 
                 // memberService를 사용하여 회원가입 처리
                 await memberService.insertMember(insertData);
-                // // 회원가입 성공 후 uuid로 member 데이터 조회
                 const memberData = await memberService.getByUuid(uuid);
 
-                // // member 데이터를 User 타입으로 변환
                 const user: User = {
                     id: memberData.id,
                     uuid: memberData.uuid,
