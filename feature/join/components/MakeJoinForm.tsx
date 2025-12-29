@@ -9,8 +9,12 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
+import {
+    convertRegionCodesToSelectedRegions,
+    getRegionCodes,
+} from "@/feature/profile/utils";
 import { useCategories } from "@/hooks/useCategories";
-import { formatRegionCode } from "@/util/regions";
+import { formatRegionCodes } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useMemo, useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
@@ -62,7 +66,16 @@ export function MakeJoinForm() {
         if (!watchRegion) {
             return "";
         }
-        return formatRegionCode(watchRegion);
+        return formatRegionCodes([watchRegion]);
+    }, [watchRegion]);
+
+    // region_code를 SelectedRegion으로 변환
+    const selectedRegion = useMemo(() => {
+        if (!watchRegion) {
+            return null;
+        }
+        const regions = convertRegionCodesToSelectedRegions([watchRegion]);
+        return regions.length > 0 ? regions[0] : null;
     }, [watchRegion]);
 
     return (
@@ -168,15 +181,9 @@ export function MakeJoinForm() {
                                 ]}
                                 onPress={() => setShowRegionModal(true)}
                             >
-                                {regionDisplayText ? (
-                                    <Text style={styles.selectedText}>
-                                        {regionDisplayText}
-                                    </Text>
-                                ) : (
-                                    <Text style={styles.placeholderText}>
-                                        활동지역을 선택해주세요
-                                    </Text>
-                                )}
+                                <Text style={styles.placeholderText}>
+                                    활동지역을 선택해주세요
+                                </Text>
                                 <MaterialIcons
                                     name="search"
                                     size={24}
@@ -193,7 +200,7 @@ export function MakeJoinForm() {
                 }}
             />
             {/* 선택된 활동지역 표시 (input 밖) */}
-            {watchRegion && regionDisplayText && (
+            {watchRegion && (
                 <View style={styles.tagsContainer}>
                     <Tag
                         label={regionDisplayText}
@@ -336,11 +343,13 @@ export function MakeJoinForm() {
             />
             <RegionSelectModalSingle
                 visible={showRegionModal}
-                selectedRegion={null} // TODO: region_code로 SelectedRegion 변환 필요
+                selectedRegion={selectedRegion}
                 onClose={() => setShowRegionModal(false)}
                 onApply={(selectedRegion) => {
-                    // TODO: SelectedRegion에서 region_code 추출
-                    setValue("region_code", selectedRegion?.regionId || null);
+                    const regionCodes = getRegionCodes(
+                        selectedRegion ? [selectedRegion] : []
+                    );
+                    setValue("region_code", regionCodes[0] || null);
                     setShowRegionModal(false);
                 }}
             />
