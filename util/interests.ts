@@ -9,8 +9,7 @@ export function getInterestLabel(interestKey: string): string {
     const [first_depth, second_depth] = interestKey.split(":");
     const tag = INTEREST_TAGS.find(
         (tag) =>
-            tag.first_depth === first_depth &&
-            tag.second_depth === second_depth
+            tag.first_depth === first_depth && tag.second_depth === second_depth
     );
     return tag?.second_depth || interestKey; // 찾지 못하면 원본 반환
 }
