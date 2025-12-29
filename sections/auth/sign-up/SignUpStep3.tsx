@@ -14,7 +14,6 @@ export function SignUpStep3() {
     const {
         control,
         setValue,
-        formState: { errors },
     } = useFormContext<SignUpFormValues>();
 
     const selectedInterests =
@@ -44,7 +43,7 @@ export function SignUpStep3() {
         <Controller
             control={control}
             name="selectedInterests"
-            render={() => (
+            render={({ fieldState: { error, isTouched } }) => (
                 <>
                     {/* 관심분야 카테고리별 섹션 */}
                     {Object.entries(tagsByCategory).map(([category, tags]) => {
@@ -75,9 +74,9 @@ export function SignUpStep3() {
                             </View>
                         );
                     })}
-                    {errors.selectedInterests && (
+                    {error && isTouched && (
                         <Text style={styles.errorText}>
-                            {errors.selectedInterests.message}
+                            {error.message}
                         </Text>
                     )}
                 </>

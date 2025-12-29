@@ -102,7 +102,7 @@ export function SignUpStep1() {
             <Controller
                 control={control}
                 name="profileImage"
-                render={({ field: { value }, fieldState: { error } }) => (
+                render={({ field: { value }, fieldState: { error, isTouched } }) => (
                     <View style={styles.avatarSection}>
                         <View style={styles.avatarWrapper}>
                             <Avatar
@@ -112,7 +112,7 @@ export function SignUpStep1() {
                                 onEditPress={pickImage}
                             />
                         </View>
-                        {error && (
+                        {error && isTouched && (
                             <Text style={styles.errorText}>
                                 {error.message}
                             </Text>
@@ -129,7 +129,7 @@ export function SignUpStep1() {
                     name="nickname"
                     render={({
                         field: { onChange, value },
-                        fieldState: { error },
+                        fieldState: { error, isTouched },
                     }) => (
                         <View style={styles.inputWrapper}>
                             <View style={styles.labelRow}>
@@ -143,13 +143,13 @@ export function SignUpStep1() {
                                 value={value}
                                 onChangeText={(text) => onChange(text.trim())}
                                 state={
-                                    error?.message
+                                    error && isTouched
                                         ? "error"
                                         : value
                                         ? "typed"
                                         : "placeholder"
                                 }
-                                errorMessage={error?.message}
+                                errorMessage={error && isTouched ? error.message : undefined}
                             />
                         </View>
                     )}
@@ -164,7 +164,7 @@ export function SignUpStep1() {
                             name="gender"
                             render={({
                                 field: { onChange, value },
-                                fieldState: { error },
+                                fieldState: { error, isTouched },
                             }) => (
                                 <View style={styles.genderSection}>
                                     <View style={styles.labelRow}>
@@ -191,7 +191,7 @@ export function SignUpStep1() {
                                             </View>
                                         ))}
                                     </View>
-                                    {error && (
+                                    {error && isTouched && (
                                         <Text style={styles.errorText}>
                                             {error.message}
                                         </Text>
@@ -208,7 +208,7 @@ export function SignUpStep1() {
                             name="birthDate"
                             render={({
                                 field: { value },
-                                fieldState: { error },
+                                fieldState: { error, isTouched },
                             }) => (
                                 <View
                                     style={[
@@ -224,7 +224,7 @@ export function SignUpStep1() {
                                             STEP1_PLACEHOLDERS.birthDate
                                         }
                                         required
-                                        errorMessage={error?.message}
+                                        errorMessage={error && isTouched ? error.message : undefined}
                                     />
                                     {showDatePicker &&
                                         Platform.OS === "ios" && (
@@ -345,7 +345,7 @@ export function SignUpStep1() {
                     name="selectedRegions"
                     render={({
                         field: { value, onChange },
-                        fieldState: { error },
+                        fieldState: { error, isTouched },
                     }) => (
                         <View style={styles.inputWrapper}>
                             <View style={styles.labelRow}>
@@ -395,7 +395,7 @@ export function SignUpStep1() {
                                     ))}
                                 </View>
                             )}
-                            {error && (
+                            {error && isTouched && (
                                 <Text style={styles.errorText}>
                                     {error.message}
                                 </Text>

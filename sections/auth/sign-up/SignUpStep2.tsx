@@ -59,7 +59,7 @@ export function SignUpStep2() {
                 name="meetingForm"
                 render={({
                     field: { onChange, value },
-                    fieldState: { error },
+                    fieldState: { error, isTouched },
                 }) => (
                     <View style={styles.section}>
                         <Text style={styles.sectionTitle}>
@@ -82,7 +82,7 @@ export function SignUpStep2() {
                                 />
                             ))}
                         </View>
-                        {error && (
+                        {error && isTouched && (
                             <Text style={styles.errorText}>
                                 {error.message}
                             </Text>
@@ -97,7 +97,7 @@ export function SignUpStep2() {
                 name="meetingFrequency"
                 render={({
                     field: { onChange, value },
-                    fieldState: { error },
+                    fieldState: { error, isTouched },
                 }) => (
                     <View style={styles.section}>
                         <Text style={styles.sectionTitle}>
@@ -120,7 +120,7 @@ export function SignUpStep2() {
                                 />
                             ))}
                         </View>
-                        {error && (
+                        {error && isTouched && (
                             <Text style={styles.errorText}>
                                 {error.message}
                             </Text>
@@ -135,7 +135,7 @@ export function SignUpStep2() {
                 name="meetingAtmosphere"
                 render={({
                     field: { onChange, value },
-                    fieldState: { error },
+                    fieldState: { error, isTouched },
                 }) => (
                     <View style={styles.section}>
                         <Text style={styles.sectionTitle}>
@@ -158,7 +158,7 @@ export function SignUpStep2() {
                                 />
                             ))}
                         </View>
-                        {error && (
+                        {error && isTouched && (
                             <Text style={styles.errorText}>
                                 {error.message}
                             </Text>
