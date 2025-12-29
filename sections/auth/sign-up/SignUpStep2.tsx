@@ -46,10 +46,7 @@ function OptionButton({ icon, label, selected, onPress }: OptionButtonProps) {
 }
 
 export function SignUpStep2() {
-    const {
-        control,
-        formState: { errors },
-    } = useFormContext<SignUpFormValues>();
+    const { control } = useFormContext<SignUpFormValues>();
 
     return (
         <>
@@ -59,7 +56,7 @@ export function SignUpStep2() {
                 name="meetingForm"
                 render={({
                     field: { onChange, value },
-                    fieldState: { error, isTouched },
+                    fieldState: { error },
                 }) => (
                     <View style={styles.section}>
                         <Text style={styles.sectionTitle}>
@@ -82,7 +79,7 @@ export function SignUpStep2() {
                                 />
                             ))}
                         </View>
-                        {error && isTouched && (
+                        {error && (
                             <Text style={styles.errorText}>
                                 {error.message}
                             </Text>
@@ -97,7 +94,7 @@ export function SignUpStep2() {
                 name="meetingFrequency"
                 render={({
                     field: { onChange, value },
-                    fieldState: { error, isTouched },
+                    fieldState: { error },
                 }) => (
                     <View style={styles.section}>
                         <Text style={styles.sectionTitle}>
@@ -120,7 +117,7 @@ export function SignUpStep2() {
                                 />
                             ))}
                         </View>
-                        {error && isTouched && (
+                        {error && (
                             <Text style={styles.errorText}>
                                 {error.message}
                             </Text>
@@ -135,7 +132,7 @@ export function SignUpStep2() {
                 name="meetingAtmosphere"
                 render={({
                     field: { onChange, value },
-                    fieldState: { error, isTouched },
+                    fieldState: { error },
                 }) => (
                     <View style={styles.section}>
                         <Text style={styles.sectionTitle}>
@@ -158,7 +155,7 @@ export function SignUpStep2() {
                                 />
                             ))}
                         </View>
-                        {error && isTouched && (
+                        {error && (
                             <Text style={styles.errorText}>
                                 {error.message}
                             </Text>

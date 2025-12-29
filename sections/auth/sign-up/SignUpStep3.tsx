@@ -11,10 +11,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { SignUpFormValues } from "./schemas/signUpSchema";
 
 export function SignUpStep3() {
-    const {
-        control,
-        setValue,
-    } = useFormContext<SignUpFormValues>();
+    const { control, setValue } = useFormContext<SignUpFormValues>();
 
     const selectedInterests =
         useWatch({ control, name: "selectedInterests" }) || [];
@@ -43,7 +40,7 @@ export function SignUpStep3() {
         <Controller
             control={control}
             name="selectedInterests"
-            render={({ fieldState: { error, isTouched } }) => (
+            render={({ fieldState: { error } }) => (
                 <>
                     {/* 관심분야 카테고리별 섹션 */}
                     {Object.entries(tagsByCategory).map(([category, tags]) => {
@@ -74,10 +71,8 @@ export function SignUpStep3() {
                             </View>
                         );
                     })}
-                    {error && isTouched && (
-                        <Text style={styles.errorText}>
-                            {error.message}
-                        </Text>
+                    {error && (
+                        <Text style={styles.errorText}>{error.message}</Text>
                     )}
                 </>
             )}
