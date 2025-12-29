@@ -43,7 +43,6 @@ export default function MakeJoinScreen() {
             file_url: [],
             main_file_url: "",
             max_members: 0,
-            link_url: "",
         },
         mode: "onChange",
     });
@@ -106,9 +105,10 @@ export default function MakeJoinScreen() {
             const roomService = new RoomService();
 
             // file_url의 첫 번째 요소를 main_file_url로 설정
-            const main_file_url = data.file_url && data.file_url.length > 0 
-                ? data.file_url[0] 
-                : "";
+            const main_file_url =
+                data.file_url && data.file_url.length > 0
+                    ? data.file_url[0]
+                    : "";
 
             await roomService.insertRoom({
                 member_id: user.id,
@@ -117,8 +117,6 @@ export default function MakeJoinScreen() {
                 description: data.description,
                 region_code: data.region_code!,
                 max_members: data.max_members,
-                approval_type: "AUTO",
-                link_url: data.link_url || "",
                 file_url: data.file_url,
                 main_file_url: main_file_url,
             });

@@ -12,7 +12,6 @@ export interface MakeJoinFormValues {
     file_url: string[]; // 이미지 URL 배열 (API: file_url)
     main_file_url: string; // 대표 이미지 URL (API: main_file_url, file_url[0]에서 자동 설정)
     max_members: number; // 최대 정원 (API: max_members)
-    link_url: string; // 링크 URL (API: link_url, 선택적)
 }
 
 export const makeJoinSchema = yup.object().shape({
