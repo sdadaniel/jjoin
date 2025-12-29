@@ -1,6 +1,6 @@
 import { SignUpFormValues } from "@/sections/auth/sign-up/schemas/signUpSchema";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { Alert } from "react-native";
 
@@ -13,9 +13,7 @@ const STEP_FIELDS: Record<1 | 2 | 3, (keyof SignUpFormValues)[]> = {
 export const useSignUpSteps = (form: UseFormReturn<SignUpFormValues>) => {
     const router = useRouter();
     const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
-    const [stepValidationResult, setStepValidationResult] =
-        useState<boolean>(false);
-    const { trigger, watch, getValues } = form;
+    const { trigger, getValues, formState } = form;
 
     // 현재 단계의 필드들을 메모이제이션
     const fieldsToValidate = useMemo(
@@ -23,24 +21,13 @@ export const useSignUpSteps = (form: UseFormReturn<SignUpFormValues>) => {
         [currentStep]
     );
 
-    // 현재 단계의 필드들을 watch로 감시
-    const watchedValues = watch(fieldsToValidate);
-
-    // 값이 변경될 때마다 실시간으로 validation 실행
-    useEffect(() => {
-        const validateStep = async () => {
-            const isValid = await trigger(fieldsToValidate);
-            setStepValidationResult(isValid);
-        };
-
-        validateStep();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [JSON.stringify(watchedValues), currentStep, trigger]);
-
-    // 단계별 유효성 검사 (trigger 결과와 값 존재 여부 확인)
+    // 단계별 유효성 검사 (formState.errors 기반)
     const isStepValid = useMemo<boolean>(() => {
-        // trigger 결과가 false면 invalid
-        if (!stepValidationResult) {
+        const { errors } = formState;
+
+        // 현재 step의 필드들에 에러가 있는지 확인
+        const hasErrors = fieldsToValidate.some((field) => errors[field]);
+        if (hasErrors) {
             return false;
         }
 
@@ -56,7 +43,7 @@ export const useSignUpSteps = (form: UseFormReturn<SignUpFormValues>) => {
             }
             return value !== null && value !== undefined;
         });
-    }, [stepValidationResult, fieldsToValidate, getValues]);
+    }, [formState, fieldsToValidate, getValues]);
 
     const goToNextStep = useCallback(async () => {
         const fieldsToValidate = STEP_FIELDS[currentStep];
