@@ -2,20 +2,19 @@
  * 프로필 편집 폼 validation schema
  */
 
-import { SelectedRegion } from "@/constants/regions";
+import { categoryIdType, regionCodeType } from "@/service/member/type";
 import * as yup from "yup";
 
 export interface ProfileEditFormValues {
     // 기본 정보
     nickname: string;
     gender: "M" | "F";
-    birthDate: string;
-    selectedRegions: SelectedRegion[];
+    member_region_codes: regionCodeType[];
     file_url: string;
-    selectedDate: Date;
+    birth_date: string;
 
     // 관심분야
-    member_category: number[];
+    member_category: categoryIdType[];
 
     // 자기소개
     introduction: string;
@@ -32,7 +31,7 @@ export const profileEditSchema = yup.object().shape({
         .mixed<"M" | "F">()
         .required("성별을 선택해주세요")
         .test("is-gender", "성별을 선택해주세요", (value) => value !== null),
-    birthDate: yup
+    birth_date: yup
         .string()
         .required("생년월일을 선택해주세요")
         .test(
@@ -40,14 +39,11 @@ export const profileEditSchema = yup.object().shape({
             "생년월일을 선택해주세요",
             (value) => !!value && value.trim().length > 0
         ),
-    selectedRegions: yup
+    member_region_codes: yup
         .array()
         .of(
             yup.object().shape({
-                regionId: yup.string().required(),
-                regionName: yup.string().required(),
-                district: yup.string().required(),
-                fullName: yup.string().required(),
+                region_code: yup.string().required(),
             })
         )
         .min(1, "활동지역을 선택해주세요")
@@ -60,10 +56,11 @@ export const profileEditSchema = yup.object().shape({
             "프로필 이미지를 선택해주세요",
             (value) => !!value && value.trim().length > 0
         ),
-    selectedDate: yup.date().required(),
     member_category: yup
         .array()
-        .of(yup.number().required())
-        .min(1, "관심분야를 최소 1개 이상 선택해주세요"),
+        .of(yup.object())
+        .min(1, "관심분야를 최소 1개 이상 선택해주세요")
+        .max(5, "관심분야를 최대 5개까지 선택할 수 있어요"),
+
     introduction: yup.string().max(300, "자기소개는 300자 이내로 입력해주세요"),
 });
