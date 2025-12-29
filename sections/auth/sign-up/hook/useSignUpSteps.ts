@@ -1,6 +1,6 @@
 import { SignUpFormValues } from "@/sections/auth/sign-up/schemas/signUpSchema";
 import { useRouter } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { Alert } from "react-native";
 
@@ -13,24 +13,39 @@ const STEP_FIELDS: Record<1 | 2 | 3, (keyof SignUpFormValues)[]> = {
 export const useSignUpSteps = (form: UseFormReturn<SignUpFormValues>) => {
     const router = useRouter();
     const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
-    const { trigger, formState, getValues } = form;
-    const { errors } = formState;
+    const [stepValidationResult, setStepValidationResult] =
+        useState<boolean>(false);
+    const { trigger, watch, getValues } = form;
 
-    // 단계별 유효성 검사 (formState.errors와 getValues 사용)
+    // 현재 단계의 필드들을 메모이제이션
+    const fieldsToValidate = useMemo(
+        () => STEP_FIELDS[currentStep],
+        [currentStep]
+    );
+
+    // 현재 단계의 필드들을 watch로 감시
+    const watchedValues = watch(fieldsToValidate);
+
+    // 값이 변경될 때마다 실시간으로 validation 실행
+    useEffect(() => {
+        const validateStep = async () => {
+            const isValid = await trigger(fieldsToValidate);
+            setStepValidationResult(isValid);
+        };
+
+        validateStep();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [JSON.stringify(watchedValues), currentStep, trigger]);
+
+    // 단계별 유효성 검사 (trigger 결과와 값 존재 여부 확인)
     const isStepValid = useMemo<boolean>(() => {
-        const fieldsToValidate = STEP_FIELDS[currentStep];
-        const values = getValues();
-
-        // 현재 단계의 필드들에 에러가 없는지 확인
-        const hasErrors = fieldsToValidate.some(
-            (field) => errors[field] !== undefined
-        );
-
-        if (hasErrors) {
+        // trigger 결과가 false면 invalid
+        if (!stepValidationResult) {
             return false;
         }
 
-        // 현재 단계의 필드들이 모두 값이 있는지 확인
+        // 모든 필드에 값이 있는지 확인
+        const values = getValues();
         return fieldsToValidate.every((field) => {
             const value = values[field];
             if (Array.isArray(value)) {
@@ -41,8 +56,7 @@ export const useSignUpSteps = (form: UseFormReturn<SignUpFormValues>) => {
             }
             return value !== null && value !== undefined;
         });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [currentStep, errors]);
+    }, [stepValidationResult, fieldsToValidate, getValues]);
 
     const goToNextStep = useCallback(async () => {
         const fieldsToValidate = STEP_FIELDS[currentStep];
