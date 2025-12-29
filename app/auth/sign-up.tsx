@@ -44,10 +44,7 @@ const SignUpScreenContent = () => {
         defaultValues,
         mode: "onChange",
     });
-    const {
-        handleSubmit,
-        formState: { errors },
-    } = form;
+    const { handleSubmit } = form;
 
     const { currentStep, isStepValid, goToNextStep, onBackPress, title } =
         useSignUpSteps(form);

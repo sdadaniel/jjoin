@@ -1,7 +1,10 @@
-import { SignUpFormValues } from "@/sections/auth/sign-up/schemas/signUpSchema";
+import {
+    SignUpFormValues,
+    signUpSchema,
+} from "@/sections/auth/sign-up/schemas/signUpSchema";
 import { useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { UseFormReturn } from "react-hook-form";
+import { UseFormReturn, useWatch } from "react-hook-form";
 import { Alert } from "react-native";
 
 const STEP_FIELDS: Record<1 | 2 | 3, (keyof SignUpFormValues)[]> = {
@@ -13,37 +16,31 @@ const STEP_FIELDS: Record<1 | 2 | 3, (keyof SignUpFormValues)[]> = {
 export const useSignUpSteps = (form: UseFormReturn<SignUpFormValues>) => {
     const router = useRouter();
     const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
-    const { trigger, getValues, formState } = form;
+    const { trigger, control } = form;
 
-    // 현재 단계의 필드들을 메모이제이션
-    const fieldsToValidate = useMemo(
-        () => STEP_FIELDS[currentStep],
-        [currentStep]
-    );
+    // 현재 단계의 필드 값들을 watch
+    const values = useWatch({
+        control,
+        name: STEP_FIELDS[currentStep],
+    });
 
-    // 단계별 유효성 검사 (formState.errors 기반)
+    // yup에서 step별 부분 스키마만 "즉시" 검증
+    const stepSchema = useMemo(() => {
+        const fields = STEP_FIELDS[currentStep];
+        // yup의 pick은 필드명 배열을 받음
+        return signUpSchema.pick(fields as any);
+    }, [currentStep]);
+
+    // 단계별 유효성 검사
     const isStepValid = useMemo<boolean>(() => {
-        const { errors } = formState;
+        // useWatch는 name에 배열을 전달하면 배열로 반환
+        // 배열을 객체로 변환
+        const stepValues = Object.fromEntries(
+            STEP_FIELDS[currentStep].map((k, i) => [k, values?.[i]])
+        ) as Partial<SignUpFormValues>;
 
-        // 현재 step의 필드들에 에러가 있는지 확인
-        const hasErrors = fieldsToValidate.some((field) => errors[field]);
-        if (hasErrors) {
-            return false;
-        }
-
-        // 모든 필드에 값이 있는지 확인
-        const values = getValues();
-        return fieldsToValidate.every((field) => {
-            const value = values[field];
-            if (Array.isArray(value)) {
-                return value.length > 0;
-            }
-            if (typeof value === "string") {
-                return value.trim().length > 0;
-            }
-            return value !== null && value !== undefined;
-        });
-    }, [formState, fieldsToValidate, getValues]);
+        return stepSchema.isValidSync(stepValues, { abortEarly: true });
+    }, [values, currentStep, stepSchema]);
 
     const goToNextStep = useCallback(async () => {
         const fieldsToValidate = STEP_FIELDS[currentStep];
