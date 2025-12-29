@@ -1,3 +1,10 @@
+export type categoryIdType = {
+    categoryId: number;
+};
+export type regionCodeType = {
+    region_code: string;
+};
+
 export interface User {
     id: number;
     uuid: string;
@@ -5,8 +12,8 @@ export interface User {
     gender: "M" | "F";
     birth_date: string;
     introduction: string | null;
-    member_region_codes: string[];
-    member_category: number[];
+    member_region_codes: regionCodeType[];
+    member_category: categoryIdType[];
     file_url: string;
     created_at: string;
     meeting_atmosphere: string;
