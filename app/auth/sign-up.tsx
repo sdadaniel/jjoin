@@ -43,6 +43,7 @@ const SignUpScreenContent = () => {
         resolver: yupResolver(signUpSchema) as any,
         defaultValues,
         mode: "onChange",
+        reValidateMode: "onChange",
     });
     const { handleSubmit } = form;
 
@@ -62,6 +63,7 @@ const SignUpScreenContent = () => {
             <View style={styles.container}>
                 <Header title={title} onBackPress={onBackPress} />
                 <SignUpContent currentStep={currentStep} />
+
                 <SignUpFooter
                     currentStep={currentStep}
                     isStepValid={isStepValid}
