@@ -22,8 +22,8 @@ export const STEP1_LABELS = {
 } as const;
 
 export const GENDER_OPTIONS = [
-    { value: "male" as const, label: "남" },
-    { value: "female" as const, label: "여" },
+    { value: "M" as const, label: "남" },
+    { value: "F" as const, label: "여" },
 ] as const;
 
 export const DATE_PICKER_TEXTS = {

@@ -12,10 +12,10 @@ export type MeetingAtmosphere = "professional" | "casual" | null;
 export interface SignUpFormValues {
     // 1단계: 기본 정보
     nickname: string;
-    gender: "male" | "female" | null;
+    gender: "M" | "F" | null;
     birthDate: string;
     regions: SelectedRegion[];
-    thumbnail_url: string | null;
+    file_url: string | null;
     selectedDate: Date;
 
     // 2단계: 모임 유형
@@ -35,7 +35,7 @@ export const step1Schema = yup.object().shape({
         .min(2, "닉네임은 2자 이상 입력해주세요")
         .max(10, "닉네임은 10자 이내로 입력해주세요"),
     gender: yup
-        .mixed<"male" | "female">()
+        .mixed<"M" | "F">()
         .required("성별을 선택해주세요")
         .test("is-gender", "성별을 선택해주세요", (value) => value !== null),
     birthDate: yup
@@ -57,8 +57,9 @@ export const step1Schema = yup.object().shape({
             })
         )
         .min(1, "활동지역을 선택해주세요")
+
         .max(3, "활동지역은 최대 3개까지 선택할 수 있어요"),
-    thumbnail_url: yup
+    file_url: yup
         .string()
         .nullable()
         .required("프로필 이미지를 선택해주세요")
@@ -106,7 +107,7 @@ export const signUpSchema = yup.object().shape({
     gender: step1Schema.fields.gender,
     birthDate: step1Schema.fields.birthDate,
     regions: step1Schema.fields.regions,
-    thumbnail_url: step1Schema.fields.thumbnail_url,
+    file_url: step1Schema.fields.file_url,
     selectedDate: step1Schema.fields.selectedDate,
     meetingForm: step2Schema.fields.meetingForm,
     meetingFrequency: step2Schema.fields.meetingFrequency,
