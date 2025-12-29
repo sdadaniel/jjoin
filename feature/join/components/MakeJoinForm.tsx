@@ -9,8 +9,9 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
+import { useCategories } from "@/hooks/useCategories";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { MakeJoinFormValues } from "../schemas/makeJoinSchema";
@@ -20,6 +21,7 @@ import { RegionSelectModalSingle } from "./RegionSelectModalSingle";
 
 export function MakeJoinForm() {
     const { control, setValue } = useFormContext<MakeJoinFormValues>();
+    const { categories } = useCategories();
 
     const maxDescriptionLength = 500;
 
@@ -34,6 +36,25 @@ export function MakeJoinForm() {
         control,
         name: "region_code",
     });
+
+    // 선택된 카테고리 정보 가져오기
+    const selectedCategory = useMemo(() => {
+        if (!watchCategory || !categories) {
+            return null;
+        }
+        return categories.find((cat) => cat.id === watchCategory) || null;
+    }, [watchCategory, categories]);
+
+    // 카테고리 표시 텍스트 생성 (대분류 • 중분류)
+    const categoryDisplayText = useMemo(() => {
+        if (!selectedCategory) {
+            return "";
+        }
+        const firstDepth =
+            selectedCategory.first_depth || selectedCategory.name || "";
+        const secondDepth = selectedCategory.second_depth || "";
+        return secondDepth ? `${firstDepth} • ${secondDepth}` : firstDepth;
+    }, [selectedCategory]);
 
     return (
         <ScrollView
@@ -73,9 +94,6 @@ export function MakeJoinForm() {
                     field: { value, onChange },
                     fieldState: { error },
                 }) => {
-                    // TODO: category_id로 카테고리 정보 가져오기 (카테고리 스토어 사용)
-                    const displayText = value ? String(value) : "";
-
                     return (
                         <View style={styles.section}>
                             <View style={styles.labelRow}>
@@ -91,9 +109,9 @@ export function MakeJoinForm() {
                                 ]}
                                 onPress={() => setShowCategoryModal(true)}
                             >
-                                {displayText ? (
+                                {categoryDisplayText ? (
                                     <Text style={styles.selectedText}>
-                                        {displayText}
+                                        {categoryDisplayText}
                                     </Text>
                                 ) : (
                                     <Text style={styles.placeholderText}>
@@ -116,10 +134,10 @@ export function MakeJoinForm() {
                 }}
             />
             {/* 선택된 카테고리 표시 (input 밖) */}
-            {watchCategory && (
+            {watchCategory && categoryDisplayText && (
                 <View style={styles.tagsContainer}>
                     <Tag
-                        label={`카테고리 ID: ${watchCategory}`}
+                        label={categoryDisplayText}
                         onPress={() => {
                             setValue("category_id", null);
                         }}
