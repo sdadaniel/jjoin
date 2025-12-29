@@ -15,7 +15,7 @@ export interface SignUpFormValues {
     gender: "male" | "female" | null;
     birthDate: string;
     regions: SelectedRegion[];
-    profileImage: string | null;
+    thumbnail_url: string | null;
     selectedDate: Date;
 
     // 2단계: 모임 유형
@@ -58,7 +58,7 @@ export const step1Schema = yup.object().shape({
         )
         .min(1, "활동지역을 선택해주세요")
         .max(3, "활동지역은 최대 3개까지 선택할 수 있어요"),
-    profileImage: yup
+    thumbnail_url: yup
         .string()
         .nullable()
         .required("프로필 이미지를 선택해주세요")
@@ -97,7 +97,8 @@ export const step3Schema = yup.object().shape({
     categories: yup
         .array()
         .of(yup.number().required())
-        .min(1, "관심분야를 최소 1개 이상 선택해주세요"),
+        .min(1, "관심분야를 최소 1개 이상 선택해주세요")
+        .max(5, "관심분야는 최대 5개까지 선택할 수 있어요"),
 });
 
 export const signUpSchema = yup.object().shape({
@@ -105,7 +106,7 @@ export const signUpSchema = yup.object().shape({
     gender: step1Schema.fields.gender,
     birthDate: step1Schema.fields.birthDate,
     regions: step1Schema.fields.regions,
-    profileImage: step1Schema.fields.profileImage,
+    thumbnail_url: step1Schema.fields.thumbnail_url,
     selectedDate: step1Schema.fields.selectedDate,
     meetingForm: step2Schema.fields.meetingForm,
     meetingFrequency: step2Schema.fields.meetingFrequency,
