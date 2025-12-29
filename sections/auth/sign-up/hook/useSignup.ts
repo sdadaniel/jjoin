@@ -62,11 +62,12 @@ const useSignup = (uuid: string) => {
                     birth_date: data.birthDate.trim(),
                     region_code: regionCodes.length > 0 ? regionCodes : null,
                     category_id: data.categories,
-                    thumbnail_url: file_url,
+                    file_url: file_url,
                     meeting_atmosphere: data.meetingAtmosphere,
                     meeting_form: data.meetingForm,
                     meeting_frequency: data.meetingFrequency,
                 };
+                console.log({ insertData });
 
                 // memberService를 사용하여 회원가입 처리
                 await memberService.insertMember(insertData);
