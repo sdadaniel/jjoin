@@ -1,5 +1,7 @@
 import { SignUpFormValues } from "@/sections/auth/sign-up/schemas/signUpSchema";
 import { getRegionCodes } from "@/sections/auth/sign-up/utils";
+import { memberService } from "@/service/member/memberService";
+import { User } from "@/service/member/type";
 import { useUserStore } from "@/store";
 import { inferMimeType } from "@/util/file";
 import { STORAGE_BUCKET_PROFILE_IMAGE } from "@/util/storage";
@@ -19,14 +21,14 @@ const useSignup = (uuid: string) => {
             try {
                 const regionCodes = getRegionCodes(data.regions);
 
-                if (!data.profileImage) {
+                if (!data.thumbnail_url) {
                     Alert.alert("오류", "프로필 이미지를 선택해주세요.");
                     return;
                 }
 
                 // 파일 경로에서 파일명 추출
                 const originalFileName =
-                    data.profileImage.split("/").pop() || "image.jpg";
+                    data.thumbnail_url.split("/").pop() || "image.jpg";
                 const [nameWithoutExt, ext] = originalFileName.split(".");
                 const timestamp = Date.now();
                 const randomNum = Math.floor(Math.random() * 10000);
@@ -34,11 +36,11 @@ const useSignup = (uuid: string) => {
                     ext || "jpg"
                 }`;
 
-                // profileImage를 파일로 읽어 Supabase Storage에 업로드
-                const fetchRes = await fetch(data.profileImage);
+                // thumbnail_url을 파일로 읽어 Supabase Storage에 업로드
+                const fetchRes = await fetch(data.thumbnail_url);
                 const contentType =
                     fetchRes.headers.get("content-type") ||
-                    inferMimeType(data.profileImage);
+                    inferMimeType(data.thumbnail_url);
                 const arrayBuffer = await fetchRes.arrayBuffer();
 
                 const { data: uploadData, error: uploadError } =
@@ -58,48 +60,53 @@ const useSignup = (uuid: string) => {
                     nickname: data.nickname.trim(),
                     gender: data.gender,
                     birth_date: data.birthDate.trim(),
-                    region_codes: regionCodes.length > 0 ? regionCodes : null,
+                    region_code: regionCodes.length > 0 ? regionCodes : null,
+                    category_id: data.categories,
+                    thumbnail_url: file_url,
+                    meeting_atmosphere: data.meetingAtmosphere,
                     meeting_form: data.meetingForm,
                     meeting_frequency: data.meetingFrequency,
-                    meeting_atmosphere: data.meetingAtmosphere,
-                    interests: data.categories,
-                    file_url: file_url,
                 };
-                console.log({ insertData });
 
-                // member 테이블에 데이터 삽입
-                // const { data: memberData, error } = await supabase
-                //     .from("member")
-                //     .insert(insertData)
-                //     .select()
-                //     .single();
+                // memberService를 사용하여 회원가입 처리
+                await memberService.insertMember(insertData);
 
-                // if (error) {
-                //     throw error;
-                // }
+                // 회원가입 성공 후 uuid로 member 데이터 조회
+                const memberData = await memberService.getByUuid(uuid);
 
-                // // member 데이터를 User 타입으로 변환
-                // const user: User = {
-                //     id: memberData.id,
-                //     uuid: memberData.uuid,
-                //     nickname: memberData.nickname,
-                //     gender: memberData.gender,
-                //     birth_date: memberData.birth_date,
-                //     introduction:
-                //         memberData.introduction === "NULL"
-                //             ? null
-                //             : memberData.introduction,
-                //     region_codes: memberData.region_codes || [],
-                //     interests: memberData.interests || [],
-                //     file_url: memberData.file_url,
-                //     created_at: memberData.created_at,
-                //     meeting_atmosphere: memberData.meeting_atmosphere,
-                //     meeting_form: memberData.meeting_form,
-                //     meeting_frequency: memberData.meeting_frequency,
-                // };
+                // member_region_code와 member_category를 배열로 변환
+                const region_codes =
+                    memberData.member_region_code?.map(
+                        (item: any) => item.region_code
+                    ) || [];
+                const interests =
+                    memberData.member_category?.map((item: any) =>
+                        item.category_id.toString()
+                    ) || [];
 
-                // setUser(user);
-                // router.replace("/home");
+                // member 데이터를 User 타입으로 변환
+                const user: User = {
+                    id: memberData.id,
+                    uuid: memberData.uuid,
+                    nickname: memberData.nickname,
+                    gender: memberData.gender,
+                    birth_date: memberData.birth_date,
+                    introduction:
+                        memberData.introduction === "NULL" ||
+                        memberData.introduction === null
+                            ? null
+                            : memberData.introduction,
+                    region_codes: region_codes,
+                    interests: interests,
+                    file_url: memberData.file_url,
+                    created_at: memberData.created_at,
+                    meeting_atmosphere: memberData.meeting_atmosphere,
+                    meeting_form: memberData.meeting_form,
+                    meeting_frequency: memberData.meeting_frequency,
+                };
+
+                setUser(user);
+                router.replace("/home");
             } catch (error: any) {
                 console.error("회원가입 에러:", error);
                 Alert.alert(
