@@ -45,7 +45,10 @@ const SignUpScreenContent = () => {
         mode: "onChange",
         reValidateMode: "onChange",
     });
-    const { handleSubmit } = form;
+    const {
+        handleSubmit,
+        formState: { errors },
+    } = form;
 
     const { currentStep, isStepValid, goToNextStep, onBackPress, title } =
         useSignUpSteps(form);
@@ -62,6 +65,7 @@ const SignUpScreenContent = () => {
         <FormProvider {...form}>
             <View style={styles.container}>
                 <Header title={title} onBackPress={onBackPress} />
+
                 <SignUpContent currentStep={currentStep} />
 
                 <SignUpFooter
