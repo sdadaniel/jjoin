@@ -55,5 +55,5 @@ export function formatRegionCodes(regionCodes?: string[] | null): string {
         return "지역 정보 없음";
     }
 
-    return formattedNames.join("/");
+    return formattedNames.join(" / ");
 }
