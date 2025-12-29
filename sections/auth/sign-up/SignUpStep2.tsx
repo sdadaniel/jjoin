@@ -57,7 +57,10 @@ export function SignUpStep2() {
             <Controller
                 control={control}
                 name="meetingForm"
-                render={({ field: { onChange, value } }) => (
+                render={({
+                    field: { onChange, value },
+                    fieldState: { error },
+                }) => (
                     <View style={styles.section}>
                         <Text style={styles.sectionTitle}>
                             {STEP2_SECTION_TITLES.form}
@@ -79,9 +82,9 @@ export function SignUpStep2() {
                                 />
                             ))}
                         </View>
-                        {errors.meetingForm && (
+                        {error && (
                             <Text style={styles.errorText}>
-                                {errors.meetingForm.message}
+                                {error.message}
                             </Text>
                         )}
                     </View>
@@ -92,7 +95,10 @@ export function SignUpStep2() {
             <Controller
                 control={control}
                 name="meetingFrequency"
-                render={({ field: { onChange, value } }) => (
+                render={({
+                    field: { onChange, value },
+                    fieldState: { error },
+                }) => (
                     <View style={styles.section}>
                         <Text style={styles.sectionTitle}>
                             {STEP2_SECTION_TITLES.frequency}
@@ -114,9 +120,9 @@ export function SignUpStep2() {
                                 />
                             ))}
                         </View>
-                        {errors.meetingFrequency && (
+                        {error && (
                             <Text style={styles.errorText}>
-                                {errors.meetingFrequency.message}
+                                {error.message}
                             </Text>
                         )}
                     </View>
@@ -127,7 +133,10 @@ export function SignUpStep2() {
             <Controller
                 control={control}
                 name="meetingAtmosphere"
-                render={({ field: { onChange, value } }) => (
+                render={({
+                    field: { onChange, value },
+                    fieldState: { error },
+                }) => (
                     <View style={styles.section}>
                         <Text style={styles.sectionTitle}>
                             {STEP2_SECTION_TITLES.atmosphere}
@@ -149,9 +158,9 @@ export function SignUpStep2() {
                                 />
                             ))}
                         </View>
-                        {errors.meetingAtmosphere && (
+                        {error && (
                             <Text style={styles.errorText}>
-                                {errors.meetingAtmosphere.message}
+                                {error.message}
                             </Text>
                         )}
                     </View>
