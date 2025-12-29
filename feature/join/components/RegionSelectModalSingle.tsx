@@ -104,6 +104,7 @@ export function RegionSelectModalSingle({
                 <View style={styles.container}>
                     <View style={styles.regionContainer}>
                         {/* 왼쪽: 광역자치단체 */}
+
                         <ScrollView
                             style={styles.regionList}
                             showsVerticalScrollIndicator={false}

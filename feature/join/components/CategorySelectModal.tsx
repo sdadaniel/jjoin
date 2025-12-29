@@ -58,16 +58,18 @@ export function CategorySelectModal({
     const mainCategories = useMemo(() => {
         return Array.from(
             new Set(
-                categories?.map(
-                    (cat) => cat.first_depth || cat.name || ""
-                ) || []
+                categories?.map((cat) => cat.first_depth || cat.name || "") ||
+                    []
             )
         );
     }, [categories]);
 
     // 현재 보고 있는 대카테고리의 소카테고리 목록
     const currentSubCategories = useMemo(() => {
-        if (!currentMainCategory || !categoriesByMainCategory[currentMainCategory]) {
+        if (
+            !currentMainCategory ||
+            !categoriesByMainCategory[currentMainCategory]
+        ) {
             return [];
         }
         return categoriesByMainCategory[currentMainCategory];
@@ -100,7 +102,13 @@ export function CategorySelectModal({
                 setSelectedSubCategory(null);
             }
         }
-    }, [visible, initialSelectedCategory, categories, mainCategories, currentMainCategory]);
+    }, [
+        visible,
+        initialSelectedCategory,
+        categories,
+        mainCategories,
+        currentMainCategory,
+    ]);
 
     // 소카테고리 선택/해제 (단일 선택)
     const toggleSubCategory = (category: Category) => {
@@ -187,7 +195,8 @@ export function CategorySelectModal({
                                 <View style={styles.subCategoryList}>
                                     {currentSubCategories.map((category) => {
                                         const isSelected =
-                                            selectedSubCategory?.id === category.id;
+                                            selectedSubCategory?.id ===
+                                            category.id;
                                         const displayName =
                                             category.second_depth ||
                                             category.name ||
