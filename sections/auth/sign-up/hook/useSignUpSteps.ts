@@ -8,7 +8,7 @@ import { UseFormReturn, useWatch } from "react-hook-form";
 import { Alert } from "react-native";
 
 const STEP_FIELDS: Record<1 | 2 | 3, (keyof SignUpFormValues)[]> = {
-    1: ["nickname", "gender", "birthDate", "selectedRegions", "profileImage"],
+    1: ["nickname", "gender", "birthDate", "regions", "profileImage"],
     2: ["meetingForm", "meetingFrequency", "meetingAtmosphere"],
     3: ["categories"],
 };

@@ -14,7 +14,7 @@ export interface SignUpFormValues {
     nickname: string;
     gender: "male" | "female" | null;
     birthDate: string;
-    selectedRegions: SelectedRegion[];
+    regions: SelectedRegion[];
     profileImage: string | null;
     selectedDate: Date;
 
@@ -46,7 +46,7 @@ export const step1Schema = yup.object().shape({
             "생년월일을 선택해주세요",
             (value) => !!value && value.trim().length > 0
         ),
-    selectedRegions: yup
+    regions: yup
         .array()
         .of(
             yup.object().shape({
@@ -104,7 +104,7 @@ export const signUpSchema = yup.object().shape({
     nickname: step1Schema.fields.nickname,
     gender: step1Schema.fields.gender,
     birthDate: step1Schema.fields.birthDate,
-    selectedRegions: step1Schema.fields.selectedRegions,
+    regions: step1Schema.fields.regions,
     profileImage: step1Schema.fields.profileImage,
     selectedDate: step1Schema.fields.selectedDate,
     meetingForm: step2Schema.fields.meetingForm,

@@ -25,7 +25,7 @@ const defaultValues: SignUpFormValues = {
     nickname: "",
     gender: null,
     birthDate: "",
-    selectedRegions: [],
+    regions: [],
     profileImage: null,
     selectedDate: new Date(2000, 0, 1),
     meetingForm: null,

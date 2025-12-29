@@ -37,7 +37,7 @@ export function SignUpStep1() {
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [showRegionModal, setShowRegionModal] = useState(false);
     const selectedDate = watch("selectedDate");
-    const selectedRegions = watch("selectedRegions");
+    const selectedRegions = watch("regions");
 
     const openDatePicker = () => {
         setShowDatePicker(true);
@@ -91,7 +91,7 @@ export function SignUpStep1() {
 
     const handleRegionRemove = (index: number) => {
         const newRegions = selectedRegions.filter((_, i) => i !== index);
-        setValue("selectedRegions", newRegions);
+        setValue("regions", newRegions);
     };
 
     return (
@@ -342,7 +342,7 @@ export function SignUpStep1() {
                 {/* 활동지역 */}
                 <Controller
                     control={control}
-                    name="selectedRegions"
+                    name="regions"
                     render={({
                         field: { value, onChange },
                         fieldState: { error },
@@ -411,7 +411,7 @@ export function SignUpStep1() {
                 selectedRegions={selectedRegions}
                 onClose={() => setShowRegionModal(false)}
                 onApply={(regions) => {
-                    setValue("selectedRegions", regions);
+                    setValue("regions", regions);
                     setShowRegionModal(false);
                 }}
                 maxRegions={MAX_REGIONS}

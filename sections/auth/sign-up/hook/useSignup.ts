@@ -17,7 +17,7 @@ const useSignup = (uuid: string) => {
         async (data: SignUpFormValues) => {
             setLoading(true);
             try {
-                const regionCodes = getRegionCodes(data.selectedRegions);
+                const regionCodes = getRegionCodes(data.regions);
 
                 if (!data.profileImage) {
                     Alert.alert("오류", "프로필 이미지를 선택해주세요.");
