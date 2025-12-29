@@ -10,6 +10,7 @@ import {
     Typography,
 } from "@/constants/designTokens";
 import { useCategories } from "@/hooks/useCategories";
+import { formatRegionCode } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useMemo, useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
@@ -55,6 +56,14 @@ export function MakeJoinForm() {
         const secondDepth = selectedCategory.second_depth || "";
         return secondDepth ? `${firstDepth} • ${secondDepth}` : firstDepth;
     }, [selectedCategory]);
+
+    // 지역 표시 텍스트 생성 (시/도 • 구/시/군)
+    const regionDisplayText = useMemo(() => {
+        if (!watchRegion) {
+            return "";
+        }
+        return formatRegionCode(watchRegion);
+    }, [watchRegion]);
 
     return (
         <ScrollView
@@ -109,15 +118,9 @@ export function MakeJoinForm() {
                                 ]}
                                 onPress={() => setShowCategoryModal(true)}
                             >
-                                {categoryDisplayText ? (
-                                    <Text style={styles.selectedText}>
-                                        {categoryDisplayText}
-                                    </Text>
-                                ) : (
-                                    <Text style={styles.placeholderText}>
-                                        카테고리를 선택해주세요
-                                    </Text>
-                                )}
+                                <Text style={styles.placeholderText}>
+                                    카테고리를 선택해주세요
+                                </Text>
                                 <MaterialIcons
                                     name="search"
                                     size={24}
@@ -150,9 +153,6 @@ export function MakeJoinForm() {
                 control={control}
                 name="region_code"
                 render={({ field: { value }, fieldState: { error } }) => {
-                    // TODO: region_code로 지역 정보 가져오기
-                    const displayText = value || "";
-
                     return (
                         <View style={styles.section}>
                             <View style={styles.labelRow}>
@@ -168,9 +168,9 @@ export function MakeJoinForm() {
                                 ]}
                                 onPress={() => setShowRegionModal(true)}
                             >
-                                {displayText ? (
+                                {regionDisplayText ? (
                                     <Text style={styles.selectedText}>
-                                        {displayText}
+                                        {regionDisplayText}
                                     </Text>
                                 ) : (
                                     <Text style={styles.placeholderText}>
@@ -193,10 +193,10 @@ export function MakeJoinForm() {
                 }}
             />
             {/* 선택된 활동지역 표시 (input 밖) */}
-            {watchRegion && (
+            {watchRegion && regionDisplayText && (
                 <View style={styles.tagsContainer}>
                     <Tag
-                        label={`지역 코드: ${watchRegion}`}
+                        label={regionDisplayText}
                         onPress={() => {
                             setValue("region_code", null);
                         }}
