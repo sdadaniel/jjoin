@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     },
     optionButtonSelected: {
         borderColor: Colors.primary[300],
-        borderWidth: 2,
+        borderWidth: 1,
     },
     optionLabel: {
         ...Typography.bodyMedium,
