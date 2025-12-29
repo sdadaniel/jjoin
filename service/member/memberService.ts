@@ -75,6 +75,13 @@ export class MemberService {
         if (error) {
             throw error;
         }
+        
+        // RPC 함수가 빈 결과를 반환하는 경우를 처리
+        if (!member || (Array.isArray(member) && member.length === 0)) {
+            // RPC 함수가 성공했지만 데이터를 반환하지 않는 경우, uuid로 다시 조회
+            return await this.getByUuid(insertMember.uuid);
+        }
+        
         return member;
     }
 
