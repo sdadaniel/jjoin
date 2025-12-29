@@ -10,11 +10,14 @@ import {
     MakeJoinFormValues,
     makeJoinSchema,
 } from "@/feature/join/schemas/makeJoinSchema";
+import { RoomService } from "@/service/room/roomService";
+import { useUserStore } from "@/store";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import {
+    Alert,
     BackHandler,
     Keyboard,
     KeyboardAvoidingView,
@@ -28,15 +31,19 @@ import {
  */
 export default function MakeJoinScreen() {
     const router = useRouter();
+    const { user } = useUserStore();
+    const [loading, setLoading] = useState(false);
     const form = useForm<MakeJoinFormValues>({
         resolver: yupResolver(makeJoinSchema) as any,
         defaultValues: {
-            title: "",
-            category: null,
-            region: null,
+            name: "",
+            category_id: null,
+            region_code: null,
             description: "",
-            images: [],
-            maxParticipants: "",
+            file_url: [],
+            main_file_url: "",
+            max_members: 0,
+            link_url: "",
         },
         mode: "onChange",
     });
@@ -89,11 +96,44 @@ export default function MakeJoinScreen() {
 
     // 쪼인 생성
     const onSubmit = async (data: MakeJoinFormValues) => {
-        // TODO: 쪼인 생성 API 호출
-        // const result = await createJoin(data);
+        if (!user?.id) {
+            Alert.alert("오류", "사용자 정보를 불러올 수 없습니다.");
+            return;
+        }
 
-        // 성공 모달 표시
-        setShowSuccessModal(true);
+        setLoading(true);
+        try {
+            const roomService = new RoomService();
+
+            // file_url의 첫 번째 요소를 main_file_url로 설정
+            const main_file_url = data.file_url && data.file_url.length > 0 
+                ? data.file_url[0] 
+                : "";
+
+            await roomService.insertRoom({
+                member_id: user.id,
+                name: data.name,
+                category_id: data.category_id!,
+                description: data.description,
+                region_code: data.region_code!,
+                max_members: data.max_members,
+                approval_type: "AUTO",
+                link_url: data.link_url || "",
+                file_url: data.file_url,
+                main_file_url: main_file_url,
+            });
+
+            // 성공 모달 표시
+            setShowSuccessModal(true);
+        } catch (error: any) {
+            console.error("쪼인 생성 에러:", error);
+            Alert.alert(
+                "오류",
+                error.message || "쪼인 생성 중 문제가 발생했습니다."
+            );
+        } finally {
+            setLoading(false);
+        }
     };
 
     // 뒤로가기 확인
@@ -152,7 +192,8 @@ export default function MakeJoinScreen() {
                         variant="fill"
                         color={isFormValid ? "primary" : "extra"}
                         size="large"
-                        disabled={!isFormValid}
+                        disabled={!isFormValid || loading}
+                        loading={loading}
                     />
                 </View>
             </FormProvider>
