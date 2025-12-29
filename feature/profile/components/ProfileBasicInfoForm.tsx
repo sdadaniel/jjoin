@@ -5,7 +5,12 @@
 
 import { Avatar, Input, RegionSelectModal, Tag } from "@/components/ui";
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
+import { SelectedRegion } from "@/constants/regions";
 import { MAX_REGIONS } from "@/feature/profile/const";
+import {
+    convertRegionCodesToSelectedRegions,
+    getRegionCodes,
+} from "@/feature/profile/utils";
 import { BirthDateInput } from "@/sections/auth/sign-up/BirthDateInput";
 import {
     DATE_PICKER_CONFIG,
@@ -15,12 +20,13 @@ import {
     STEP1_PLACEHOLDERS,
 } from "@/sections/auth/sign-up/const";
 import { GenderChip } from "@/sections/auth/sign-up/GenderChip";
+import { regionCodeType } from "@/service/member/type";
 import { formatDate } from "@/util/date";
 import { simplifyCityName } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import {
     Alert,
@@ -34,19 +40,52 @@ import {
 import { ProfileEditFormValues } from "../schemas/profileEditSchema";
 
 export function ProfileBasicInfoForm() {
-    const {
-        control,
-        setValue,
-        formState: { errors },
-    } = useFormContext<ProfileEditFormValues>();
+    const { control, setValue } = useFormContext<ProfileEditFormValues>();
 
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [showRegionModal, setShowRegionModal] = useState(false);
+    const [tempDate, setTempDate] = useState<Date | null>(null); // iOS DatePicker용 임시 날짜
 
-    const selectedDate = useWatch({ control, name: "selectedDate" });
-    const selectedRegions = useWatch({ control, name: "selectedRegions" });
+    const birth_date = useWatch({ control, name: "birth_date" });
+    const member_region_codes = useWatch({
+        control,
+        name: "member_region_codes",
+    });
+
+    // member_region_codes를 SelectedRegion[]로 변환
+    const selectedRegions = useMemo(() => {
+        if (!member_region_codes || member_region_codes.length === 0) {
+            return [];
+        }
+        const regionCodes = member_region_codes.map(
+            (item: regionCodeType) => item.region_code
+        );
+        return convertRegionCodesToSelectedRegions(regionCodes);
+    }, [member_region_codes]);
+
+    // birth_date 문자열을 Date 객체로 변환
+    const selectedDate = useMemo(() => {
+        if (!birth_date) {
+            return new Date(2000, 0, 1);
+        }
+        const dateParts = birth_date.split("-");
+        if (dateParts.length === 3) {
+            const year = parseInt(dateParts[0], 10);
+            const month = parseInt(dateParts[1], 10) - 1;
+            const day = parseInt(dateParts[2], 10);
+            if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
+                return new Date(year, month, day);
+            }
+        }
+        return new Date(2000, 0, 1);
+    }, [birth_date]);
+
+    // iOS DatePicker에서 사용할 날짜 (임시 날짜가 있으면 사용, 없으면 selectedDate 사용)
+    const datePickerValue = tempDate || selectedDate;
 
     const openDatePicker = () => {
+        // 모달을 열 때 현재 birth_date를 기반으로 임시 날짜 초기화
+        setTempDate(selectedDate);
         setShowDatePicker(true);
     };
 
@@ -75,29 +114,41 @@ export function ProfileBasicInfoForm() {
         if (Platform.OS === "android") {
             setShowDatePicker(false);
             if (event.type === "set" && date) {
-                setValue("selectedDate", date);
-                setValue("birthDate", formatDate(date));
+                setValue("birth_date", formatDate(date));
             }
         } else {
-            // iOS에서는 날짜 변경 시 selectedDate와 birthDate 모두 업데이트
+            // iOS에서는 날짜 변경 시 임시 날짜만 업데이트 (확인 버튼을 누를 때까지 birth_date는 변경하지 않음)
             if (date) {
-                setValue("selectedDate", date);
-                setValue("birthDate", formatDate(date));
+                setTempDate(date);
             }
         }
     };
 
     const handleDateConfirm = () => {
-        // iOS에서 확인 버튼을 누를 때 최신 selectedDate 값을 사용하여 birthDate 업데이트
-        if (selectedDate) {
-            setValue("birthDate", formatDate(selectedDate));
+        // iOS에서 확인 버튼을 누를 때 임시 날짜를 사용하여 birth_date 업데이트
+        if (tempDate) {
+            setValue("birth_date", formatDate(tempDate));
         }
+        setTempDate(null);
+        setShowDatePicker(false);
+    };
+
+    const handleDateCancel = () => {
+        // iOS에서 취소 버튼을 누를 때 임시 날짜 초기화
+        setTempDate(null);
         setShowDatePicker(false);
     };
 
     const handleRegionRemove = (index: number) => {
-        const newRegions = selectedRegions.filter((_, i) => i !== index);
-        setValue("selectedRegions", newRegions);
+        const newSelectedRegions = selectedRegions.filter(
+            (_, i) => i !== index
+        );
+        // SelectedRegion[]를 regionCodeType[]로 변환
+        const regionCodes = getRegionCodes(newSelectedRegions);
+        const newMemberRegionCodes: regionCodeType[] = regionCodes.map(
+            (code) => ({ region_code: code })
+        );
+        setValue("member_region_codes", newMemberRegionCodes);
     };
 
     return (
@@ -106,7 +157,7 @@ export function ProfileBasicInfoForm() {
             <Controller
                 control={control}
                 name="file_url"
-                render={({ field: { value } }) => (
+                render={({ field: { value }, fieldState: { error } }) => (
                     <View style={styles.avatarSection}>
                         <View style={styles.avatarWrapper}>
                             <Avatar
@@ -116,9 +167,9 @@ export function ProfileBasicInfoForm() {
                                 onEditPress={pickImage}
                             />
                         </View>
-                        {errors.file_url && (
+                        {error && (
                             <Text style={styles.errorText}>
-                                {errors.file_url.message}
+                                {error.message}
                             </Text>
                         )}
                     </View>
@@ -131,7 +182,10 @@ export function ProfileBasicInfoForm() {
                 <Controller
                     control={control}
                     name="nickname"
-                    render={({ field: { onChange, value } }) => (
+                    render={({
+                        field: { onChange, value },
+                        fieldState: { error },
+                    }) => (
                         <View style={styles.inputWrapper}>
                             <View style={styles.labelRow}>
                                 <Text style={styles.label}>
@@ -143,8 +197,14 @@ export function ProfileBasicInfoForm() {
                                 placeholder={STEP1_PLACEHOLDERS.nickname}
                                 value={value}
                                 onChangeText={onChange}
-                                state={value ? "typed" : "placeholder"}
-                                errorMessage={errors.nickname?.message}
+                                state={
+                                    error
+                                        ? "error"
+                                        : value
+                                        ? "typed"
+                                        : "placeholder"
+                                }
+                                errorMessage={error ? error.message : undefined}
                             />
                         </View>
                     )}
@@ -157,7 +217,10 @@ export function ProfileBasicInfoForm() {
                         <Controller
                             control={control}
                             name="gender"
-                            render={({ field: { onChange, value } }) => (
+                            render={({
+                                field: { onChange, value },
+                                fieldState: { error },
+                            }) => (
                                 <View style={styles.genderSection}>
                                     <View style={styles.labelRow}>
                                         <Text style={styles.label}>
@@ -183,9 +246,9 @@ export function ProfileBasicInfoForm() {
                                             </View>
                                         ))}
                                     </View>
-                                    {errors.gender && (
+                                    {error && (
                                         <Text style={styles.errorText}>
-                                            {errors.gender.message}
+                                            {error.message}
                                         </Text>
                                     )}
                                 </View>
@@ -197,8 +260,11 @@ export function ProfileBasicInfoForm() {
                     <View style={{ flex: 3 }}>
                         <Controller
                             control={control}
-                            name="birthDate"
-                            render={({ field: { value } }) => (
+                            name="birth_date"
+                            render={({
+                                field: { value },
+                                fieldState: { error },
+                            }) => (
                                 <View
                                     style={[
                                         styles.birthDateSection,
@@ -213,7 +279,9 @@ export function ProfileBasicInfoForm() {
                                             STEP1_PLACEHOLDERS.birthDate
                                         }
                                         required
-                                        errorMessage={errors.birthDate?.message}
+                                        errorMessage={
+                                            error ? error.message : undefined
+                                        }
                                     />
                                     {showDatePicker &&
                                         Platform.OS === "ios" && (
@@ -227,9 +295,7 @@ export function ProfileBasicInfoForm() {
                                             >
                                                 <Pressable
                                                     style={styles.modalOverlay}
-                                                    onPress={() =>
-                                                        setShowDatePicker(false)
-                                                    }
+                                                    onPress={handleDateCancel}
                                                 >
                                                     <Pressable
                                                         style={
@@ -245,10 +311,8 @@ export function ProfileBasicInfoForm() {
                                                             }
                                                         >
                                                             <Pressable
-                                                                onPress={() =>
-                                                                    setShowDatePicker(
-                                                                        false
-                                                                    )
+                                                                onPress={
+                                                                    handleDateCancel
                                                                 }
                                                             >
                                                                 <Text
@@ -287,7 +351,9 @@ export function ProfileBasicInfoForm() {
                                                             </Pressable>
                                                         </View>
                                                         <DateTimePicker
-                                                            value={selectedDate}
+                                                            value={
+                                                                datePickerValue
+                                                            }
                                                             mode="date"
                                                             display="spinner"
                                                             onChange={
@@ -322,9 +388,9 @@ export function ProfileBasicInfoForm() {
                                                 }
                                             />
                                         )}
-                                    {errors.birthDate && (
+                                    {error && (
                                         <Text style={styles.errorText}>
-                                            {errors.birthDate.message}
+                                            {error.message}
                                         </Text>
                                     )}
                                 </View>
@@ -336,8 +402,8 @@ export function ProfileBasicInfoForm() {
                 {/* 활동지역 */}
                 <Controller
                     control={control}
-                    name="selectedRegions"
-                    render={({ field: { value, onChange } }) => (
+                    name="member_region_codes"
+                    render={({ field: { value }, fieldState: { error } }) => (
                         <View style={styles.inputWrapper}>
                             <View style={styles.labelRow}>
                                 <Text style={styles.label}>
@@ -374,9 +440,9 @@ export function ProfileBasicInfoForm() {
                             </Pressable>
 
                             {/* 선택된 지역 태그 */}
-                            {value.length > 0 && (
+                            {selectedRegions.length > 0 && (
                                 <View style={styles.selectedRegionTags}>
-                                    {value.map((region, index) => {
+                                    {selectedRegions.map((region, index) => {
                                         // "서울특별시 도봉구" → "서울•도봉구" 형식으로 변환
                                         const parts =
                                             region.fullName.split(" ");
@@ -398,9 +464,9 @@ export function ProfileBasicInfoForm() {
                                     })}
                                 </View>
                             )}
-                            {errors.selectedRegions && (
+                            {error && (
                                 <Text style={styles.errorText}>
-                                    {errors.selectedRegions.message}
+                                    {error.message}
                                 </Text>
                             )}
                         </View>
@@ -413,8 +479,13 @@ export function ProfileBasicInfoForm() {
                 visible={showRegionModal}
                 selectedRegions={selectedRegions}
                 onClose={() => setShowRegionModal(false)}
-                onApply={(regions) => {
-                    setValue("selectedRegions", regions);
+                onApply={(regions: SelectedRegion[]) => {
+                    // SelectedRegion[]를 regionCodeType[]로 변환
+                    const regionCodes = getRegionCodes(regions);
+                    const memberRegionCodes: regionCodeType[] = regionCodes.map(
+                        (code) => ({ region_code: code })
+                    );
+                    setValue("member_region_codes", memberRegionCodes);
                     setShowRegionModal(false);
                 }}
                 maxRegions={MAX_REGIONS}

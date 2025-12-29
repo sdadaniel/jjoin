@@ -7,6 +7,7 @@ import { Chip } from "@/components/ui";
 import { PortalModal } from "@/components/ui/PortalModal";
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { useToast } from "@/context";
+import { Category } from "@/store/categoriesStore";
 import { useEffect, useMemo, useState } from "react";
 import {
     Platform,
@@ -16,13 +17,13 @@ import {
     Text,
     View,
 } from "react-native";
-import { INTEREST_TAGS, InterestTag } from "../const";
 
 export interface InterestSelectModalProps {
     visible: boolean;
-    selectedInterests: string[]; // interest id 배열
+    selectedInterests: number[]; // categoryId 배열
+    categories: Category[] | null; // 카테고리 목록
     onClose: () => void;
-    onApply: (interests: string[]) => void;
+    onApply: (categoryIds: number[]) => void; // categoryId 배열 반환
     maxInterests?: number; // 기본값: 무제한
     minInterests?: number; // 기본값: 1
 }
@@ -30,12 +31,13 @@ export interface InterestSelectModalProps {
 export function InterestSelectModal({
     visible,
     selectedInterests: initialSelectedInterests,
+    categories,
     onClose,
     onApply,
     maxInterests,
     minInterests = 1,
 }: InterestSelectModalProps) {
-    const [selectedInterests, setSelectedInterests] = useState<string[]>(
+    const [selectedInterests, setSelectedInterests] = useState<number[]>(
         initialSelectedInterests
     );
 
@@ -48,27 +50,34 @@ export function InterestSelectModal({
 
     // 카테고리별로 관심분야 그룹화
     const interestsByCategory = useMemo(() => {
-        const grouped: Record<string, InterestTag[]> = {};
+        if (!categories || categories.length === 0) {
+            return {};
+        }
 
-        INTEREST_TAGS.forEach((tag) => {
-            if (!grouped[tag.first_depth]) {
-                grouped[tag.first_depth] = [];
+        const grouped: Record<string, Category[]> = {};
+
+        categories.forEach((category) => {
+            const firstDepth = category.first_depth || category.name || "";
+            if (!grouped[firstDepth]) {
+                grouped[firstDepth] = [];
             }
-            grouped[tag.first_depth].push(tag);
+            grouped[firstDepth].push(category);
         });
 
         return grouped;
-    }, []);
+    }, [categories]);
 
     // 관심분야 선택/해제
-    const toggleInterest = (tag: InterestTag) => {
-        const tagKey = `${tag.first_depth}:${tag.second_depth}`;
-        const isSelected = selectedInterests.includes(tagKey);
+    const toggleInterest = (category: Category) => {
+        const categoryId = category.id;
+        if (!categoryId) return;
+
+        const isSelected = selectedInterests.includes(categoryId);
 
         if (isSelected) {
             // 해제
             setSelectedInterests(
-                selectedInterests.filter((id) => id !== tagKey)
+                selectedInterests.filter((id) => id !== categoryId)
             );
         } else {
             // 선택 (최대 개수 체크)
@@ -76,7 +85,7 @@ export function InterestSelectModal({
                 showToast(`최대 ${maxInterests}개까지 선택할 수 있어요`);
                 return;
             }
-            setSelectedInterests([...selectedInterests, tagKey]);
+            setSelectedInterests([...selectedInterests, categoryId]);
         }
     };
 
@@ -108,33 +117,42 @@ export function InterestSelectModal({
                         showsVerticalScrollIndicator={false}
                     >
                         {Object.entries(interestsByCategory).map(
-                            ([category, tags]) => {
-                                if (tags.length === 0) return null;
+                            ([categoryName, categoryList]) => {
+                                if (categoryList.length === 0) return null;
 
                                 return (
                                     <View
-                                        key={category}
+                                        key={categoryName}
                                         style={styles.categorySection}
                                     >
                                         <Text style={styles.categoryTitle}>
-                                            {category}
+                                            {categoryName}
                                         </Text>
                                         <View style={styles.tagsContainer}>
-                                            {tags.map((tag, index) => {
-                                                const tagKey = `${tag.first_depth}:${tag.second_depth}`;
+                                            {categoryList.map((category) => {
+                                                const categoryId = category.id;
+                                                if (!categoryId) return null;
+
                                                 const isSelected =
                                                     selectedInterests.includes(
-                                                        tagKey
+                                                        categoryId
                                                     );
+                                                const label =
+                                                    category.second_depth ||
+                                                    category.name ||
+                                                    "";
+
                                                 return (
                                                     <Chip
-                                                        key={`${tag.first_depth}-${tag.second_depth}-${index}`}
-                                                        label={tag.second_depth}
+                                                        key={categoryId}
+                                                        label={label}
                                                         selected={isSelected}
                                                         variant="multi"
                                                         style="line"
                                                         onPress={() =>
-                                                            toggleInterest(tag)
+                                                            toggleInterest(
+                                                                category
+                                                            )
                                                         }
                                                     />
                                                 );

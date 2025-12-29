@@ -5,48 +5,48 @@
 
 import { Input, Tag } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
+import { useCategories } from "@/hooks/useCategories";
+import { categoryIdType } from "@/service/member/type";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import {
-    INTEREST_TAGS,
-    MAX_INTERESTS,
-    PROFILE_LABELS,
-    PROFILE_PLACEHOLDERS,
-} from "../const";
+import { MAX_INTERESTS, PROFILE_LABELS, PROFILE_PLACEHOLDERS } from "../const";
 import { ProfileEditFormValues } from "../schemas/profileEditSchema";
 import { InterestSelectModal } from "./InterestSelectModal";
 
 export function InterestsForm() {
-    const {
-        control,
-        setValue,
-        watch,
-        formState: { errors },
-    } = useFormContext<ProfileEditFormValues>();
+    const { control, setValue } = useFormContext<ProfileEditFormValues>();
+
+    const { categories } = useCategories();
 
     const [showInterestModal, setShowInterestModal] = useState(false);
 
     const member_category = useWatch({ control, name: "member_category" });
 
-    // 선택된 태그 정보 가져오기
-    const selectedTags = INTEREST_TAGS.filter((tag) => {
-        return member_category.includes(tag.id);
-    });
-
     const maxInterests = MAX_INTERESTS;
 
-    const handleInterestApply = (interests: number[]) => {
-        setValue("member_category", interests);
+    // InterestSelectModal에서 받은 categoryId 배열을 categoryIdType[]로 변환
+    const handleInterestApply = (categoryIds: number[]) => {
+        const newCategoryIds: categoryIdType[] = categoryIds.map(
+            (categoryId) => ({
+                categoryId,
+            })
+        );
+
+        setValue("member_category", newCategoryIds);
         setShowInterestModal(false);
     };
 
-    const handleInterestRemove = (interestId: number) => {
-        const newInterests = member_category.filter(
-            (id) => id !== interestId
+    // categoryId로 태그 제거
+    const handleInterestRemove = (categoryId: number) => {
+        if (!member_category || !Array.isArray(member_category)) {
+            return;
+        }
+        const newCategories = member_category.filter(
+            (item: categoryIdType) => item.categoryId !== categoryId
         );
-        setValue("member_category", newInterests);
+        setValue("member_category", newCategories);
     };
 
     return (
@@ -54,7 +54,7 @@ export function InterestsForm() {
             <Controller
                 control={control}
                 name="member_category"
-                render={({ field: { value } }) => (
+                render={({ field: { value }, fieldState: { error } }) => (
                     <View style={styles.inputWrapper}>
                         <View style={styles.labelRow}>
                             <Text style={styles.label}>
@@ -77,8 +77,17 @@ export function InterestsForm() {
                                     )}
                                     value=""
                                     onChangeText={() => {}}
-                                    state="placeholder"
+                                    state={
+                                        error
+                                            ? "error"
+                                            : value && value.length > 0
+                                            ? "typed"
+                                            : "placeholder"
+                                    }
                                     editable={false}
+                                    errorMessage={
+                                        error ? error.message : undefined
+                                    }
                                 />
                                 <View style={styles.iconWrapper}>
                                     <MaterialIcons
@@ -89,26 +98,35 @@ export function InterestsForm() {
                                 </View>
                             </View>
                         </Pressable>
+
                         {/* 선택된 관심사 태그 */}
-                        {selectedTags.length > 0 && (
+                        {member_category?.length > 0 && (
                             <View style={styles.selectedInterestTags}>
-                                {selectedTags.map((tag, index) => {
-                                    const tagKey = `${tag.first_depth}:${tag.second_depth}`;
+                                {member_category.map((category, index) => {
+                                    const categoryItem = categories?.find(
+                                        (cat) => cat.id === category.categoryId
+                                    );
                                     return (
                                         <Tag
-                                            key={`${tag.first_depth}-${tag.second_depth}-${index}`}
-                                            label={tag.second_depth}
+                                            key={category.categoryId}
+                                            label={
+                                                categoryItem?.first_depth +
+                                                "•" +
+                                                categoryItem?.second_depth
+                                            }
                                             onPress={() =>
-                                                handleInterestRemove(tagKey)
+                                                handleInterestRemove(
+                                                    category.categoryId
+                                                )
                                             }
                                         />
                                     );
                                 })}
                             </View>
                         )}
-                        {errors.member_category && (
+                        {error && (
                             <Text style={styles.errorText}>
-                                {errors.member_category.message}
+                                {error.message}
                             </Text>
                         )}
                     </View>
@@ -118,9 +136,14 @@ export function InterestsForm() {
             {/* 관심분야 선택 모달 */}
             <InterestSelectModal
                 visible={showInterestModal}
-                selectedInterests={member_category.map(String)}
+                selectedInterests={
+                    member_category?.map(
+                        (item: categoryIdType) => item.categoryId
+                    ) || []
+                }
+                categories={categories}
                 onClose={() => setShowInterestModal(false)}
-                onApply={(interests) => handleInterestApply(interests.map(Number))}
+                onApply={handleInterestApply}
                 maxInterests={maxInterests}
             />
         </>

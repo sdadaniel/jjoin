@@ -14,27 +14,27 @@ import {
 import { ProfileEditFormValues } from "../schemas/profileEditSchema";
 
 export function IntroductionForm() {
-    const {
-        control,
-        watch,
-        formState: { errors },
-    } = useFormContext<ProfileEditFormValues>();
+    const { control } = useFormContext<ProfileEditFormValues>();
 
-    const introduction = watch("introduction");
     const maxLength = MAX_INTRODUCTION_LENGTH;
 
     return (
         <Controller
             control={control}
             name="introduction"
-            render={({ field: { onChange, value } }) => (
+            render={({ field: { onChange, value }, fieldState: { error } }) => (
                 <View style={styles.inputWrapper}>
                     <View style={styles.labelRow}>
                         <Text style={styles.label}>
                             {PROFILE_LABELS.introduction}
                         </Text>
                     </View>
-                    <View style={styles.textAreaContainer}>
+                    <View
+                        style={[
+                            styles.textAreaContainer,
+                            error && styles.textAreaContainerError,
+                        ]}
+                    >
                         <TextInput
                             style={styles.textArea}
                             placeholder={PROFILE_PLACEHOLDERS.introduction}
@@ -53,10 +53,8 @@ export function IntroductionForm() {
                             {(value || "").length}/{maxLength}
                         </Text>
                     </View>
-                    {errors.introduction && (
-                        <Text style={styles.errorText}>
-                            {errors.introduction.message}
-                        </Text>
+                    {error && (
+                        <Text style={styles.errorText}>{error.message}</Text>
                     )}
                 </View>
             )}
@@ -84,6 +82,9 @@ const styles = StyleSheet.create({
         borderColor: Colors.extra[300],
         borderRadius: 8,
         minHeight: 120,
+    },
+    textAreaContainerError: {
+        borderColor: Colors.error,
     },
     textArea: {
         ...Typography.bodyLarge,
