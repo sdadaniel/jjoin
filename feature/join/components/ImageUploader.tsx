@@ -63,9 +63,9 @@ export function ImageUploader({
         item,
         drag,
         isActive,
-        index,
+        getIndex,
     }: RenderItemParams<string>) => {
-        const isFirstImage = index === 0;
+        const isFirstImage = getIndex() === 0;
 
         return (
             <ScaleDecorator>
