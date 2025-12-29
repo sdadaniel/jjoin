@@ -43,7 +43,6 @@ const SignUpScreenContent = () => {
         resolver: yupResolver(signUpSchema) as any,
         defaultValues,
         mode: "onChange",
-        reValidateMode: "onChange",
     });
     const {
         handleSubmit,
