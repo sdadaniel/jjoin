@@ -1,6 +1,6 @@
 import { getAuthService } from "@/service/auth";
 import { ContentService } from "@/service/content/contentService";
-import { MemberService } from "@/service/member/memberService";
+import { getMemberService } from "@/service/member/memberService";
 import { RoomService } from "@/service/room/roomService";
 import { useUserStore } from "@/store";
 import { useRouter } from "expo-router";
@@ -22,7 +22,7 @@ export default function HomeScreen() {
     /**
      * member service
      */
-    const memberService = new MemberService();
+    const memberService = getMemberService();
     const onGetByUuid = async () => {
         try {
             // uuid로 member 확인

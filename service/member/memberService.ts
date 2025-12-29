@@ -1,11 +1,11 @@
-
 import { supabase } from "@/util/supabase";
 
 export class MemberService {
     async getByUuid(uuid: string): Promise<any> {
         let { data: member, error } = await supabase
-        .from('member')
-        .select(`
+            .from("member")
+            .select(
+                `
             *,
             member_region_code (
             region_code
@@ -13,9 +13,10 @@ export class MemberService {
             member_category (
             category_id
             )
-        `)
-        .eq('uuid',uuid)
-        .single()
+        `
+            )
+            .eq("uuid", uuid)
+            .single();
 
         if (error) {
             throw error;
@@ -23,10 +24,22 @@ export class MemberService {
         return member;
     }
 
+    async getCategories(): Promise<any> {
+        let { data: category, error } = await supabase
+            .from("category")
+            .select("*");
+
+        if (error) {
+            throw error;
+        }
+        return category;
+    }
+
     async getById(id: number): Promise<any> {
-        let {data: member, error} = await supabase
-        .from('member')
-        .select(`
+        let { data: member, error } = await supabase
+            .from("member")
+            .select(
+                `
             *,
             member_region_code (
             region_code
@@ -34,55 +47,69 @@ export class MemberService {
             member_category (
             category_id
             )
-        `)
-        .eq('id',id)
-        .single();
+        `
+            )
+            .eq("id", id)
+            .single();
 
-        if(error) {
+        if (error) {
             throw error;
         }
         return member;
     }
 
     async insertMember(insertMember: any): Promise<any> {
-        const { data: member, error} = await supabase.rpc('insert_member',{
-            uuid: insertMember.uuid
-                ,nickname: insertMember.nickname
-                ,gender: insertMember.gender
-                ,birth_date: insertMember.birth_date
-                ,region_code:insertMember.region_code
-                ,category_id:insertMember.category_id
-                ,file_url: insertMember.file_url
-                ,meeting_atmosphere: insertMember.meeting_atmosphere
-                ,meeting_form: insertMember.meeting_form
-                ,meeting_frequency: insertMember.meeting_frequency
+        const { data: member, error } = await supabase.rpc("insert_member", {
+            uuid: insertMember.uuid,
+            nickname: insertMember.nickname,
+            gender: insertMember.gender,
+            birth_date: insertMember.birth_date,
+            region_code: insertMember.region_code,
+            category_id: insertMember.category_id,
+            file_url: insertMember.file_url,
+            meeting_atmosphere: insertMember.meeting_atmosphere,
+            meeting_form: insertMember.meeting_form,
+            meeting_frequency: insertMember.meeting_frequency,
         });
-        
-        if(error|| !member.success){
-            throw member?.error || error ;
+
+        if (error || !member.success) {
+            throw member?.error || error;
         }
         return member;
-
     }
 
     async updateMember(updateMember: any): Promise<any> {
         console.log(updateMember);
-        const { data: member, error} = await supabase.rpc('update_member',{
-            update_id: updateMember.id
-                ,update_nickname: updateMember.nickname
-                ,update_gender: updateMember.gender
-                ,update_birth_date: updateMember.birth_date
-                ,update_region_code:updateMember.region_code
-                ,update_category_id:updateMember.category_id
-                ,update_file_url: updateMember.file_url
-                ,update_meeting_atmosphere: updateMember.meeting_atmosphere
-                ,update_meeting_form: updateMember.meeting_form
-                ,update_meeting_frequency: updateMember.meeting_frequency
+        const { data: member, error } = await supabase.rpc("update_member", {
+            update_id: updateMember.id,
+            update_nickname: updateMember.nickname,
+            update_gender: updateMember.gender,
+            update_birth_date: updateMember.birth_date,
+            update_region_code: updateMember.region_code,
+            update_category_id: updateMember.category_id,
+            update_file_url: updateMember.file_url,
+            update_meeting_atmosphere: updateMember.meeting_atmosphere,
+            update_meeting_form: updateMember.meeting_form,
+            update_meeting_frequency: updateMember.meeting_frequency,
         });
-        
-        if(error|| !member.success){
-            throw member?.error || error ;
+
+        if (error || !member.success) {
+            throw member?.error || error;
         }
         return member;
     }
+}
+
+// 싱글톤 인스턴스
+let memberServiceInstance: MemberService | null = null;
+
+/**
+ * MemberService 싱글톤 인스턴스 가져오기
+ * 첫 호출 시 인스턴스를 생성하고, 이후 호출에서는 동일한 인스턴스를 반환합니다.
+ */
+export function getMemberService(): MemberService {
+    if (!memberServiceInstance) {
+        memberServiceInstance = new MemberService();
+    }
+    return memberServiceInstance;
 }
