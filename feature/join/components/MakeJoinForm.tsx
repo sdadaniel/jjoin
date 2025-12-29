@@ -30,11 +30,11 @@ export function MakeJoinForm() {
 
     const watchCategory = useWatch({
         control,
-        name: "category",
+        name: "category_id",
     });
     const watchRegion = useWatch({
         control,
-        name: "region",
+        name: "region_code",
     });
 
     return (
@@ -46,7 +46,7 @@ export function MakeJoinForm() {
             {/* 쪼인명 */}
             <Controller
                 control={control}
-                name="title"
+                name="name"
                 render={({
                     field: { onChange, onBlur, value },
                     fieldState: { error },
@@ -70,25 +70,13 @@ export function MakeJoinForm() {
             {/* 카테고리 */}
             <Controller
                 control={control}
-                name="category"
+                name="category_id"
                 render={({
                     field: { value, onChange },
                     fieldState: { error },
                 }) => {
-                    // 선택된 카테고리의 라벨 찾기
-                    const selectedCategoryLabel = value
-                        ? (() => {
-                              const [first_depth, second_depth] =
-                                  value.split(":");
-                              const tag = INTEREST_TAGS.find(
-                                  (tag) =>
-                                      tag.first_depth === first_depth &&
-                                      tag.second_depth === second_depth
-                              );
-                              return tag?.second_depth || null;
-                          })()
-                        : null;
-                    const displayText = selectedCategoryLabel || "";
+                    // TODO: category_id로 카테고리 정보 가져오기 (카테고리 스토어 사용)
+                    const displayText = value ? String(value) : "";
 
                     return (
                         <View style={styles.section}>
@@ -130,45 +118,24 @@ export function MakeJoinForm() {
                 }}
             />
             {/* 선택된 카테고리 표시 (input 밖) */}
-            {watchCategory &&
-                (() => {
-                    const [first_depth, second_depth] =
-                        watchCategory.split(":");
-                    const selectedTag = INTEREST_TAGS.find(
-                        (tag) =>
-                            tag.first_depth === first_depth &&
-                            tag.second_depth === second_depth
-                    );
-                    if (!selectedTag) return null;
-
-                    const formattedLabel = `${selectedTag.first_depth} • ${selectedTag.second_depth}`;
-
-                    return (
-                        <View style={styles.tagsContainer}>
-                            <Tag
-                                label={formattedLabel}
-                                onPress={() => {
-                                    setValue("category", null);
-                                }}
-                            />
-                        </View>
-                    );
-                })()}
+            {watchCategory && (
+                <View style={styles.tagsContainer}>
+                    <Tag
+                        label={`카테고리 ID: ${watchCategory}`}
+                        onPress={() => {
+                            setValue("category_id", null);
+                        }}
+                    />
+                </View>
+            )}
             <Spacer size={24} />
             {/* 활동지역 */}
             <Controller
                 control={control}
-                name="region"
+                name="region_code"
                 render={({ field: { value }, fieldState: { error } }) => {
-                    // 선택된 지역의 표시 텍스트 생성
-                    const displayText = value
-                        ? (() => {
-                              const parts = value.fullName.split(" ");
-                              const city = simplifyCityName(parts[0]);
-                              const district = parts.slice(1).join(" ");
-                              return `${city}•${district}`;
-                          })()
-                        : "";
+                    // TODO: region_code로 지역 정보 가져오기
+                    const displayText = value || "";
 
                     return (
                         <View style={styles.section}>
@@ -212,21 +179,12 @@ export function MakeJoinForm() {
             {/* 선택된 활동지역 표시 (input 밖) */}
             {watchRegion && (
                 <View style={styles.tagsContainer}>
-                    {(() => {
-                        const parts = watchRegion.fullName.split(" ");
-                        const city = simplifyCityName(parts[0]);
-                        const district = parts.slice(1).join(" ");
-                        const formattedLabel = `${city}•${district}`;
-
-                        return (
-                            <Tag
-                                label={formattedLabel}
-                                onPress={() => {
-                                    setValue("region", null);
-                                }}
-                            />
-                        );
-                    })()}
+                    <Tag
+                        label={`지역 코드: ${watchRegion}`}
+                        onPress={() => {
+                            setValue("region_code", null);
+                        }}
+                    />
                 </View>
             )}
             <Spacer size={24} />
@@ -292,7 +250,7 @@ export function MakeJoinForm() {
             {/* 대표사진 */}
             <Controller
                 control={control}
-                name="images"
+                name="file_url"
                 render={({
                     field: { value, onChange },
                     fieldState: { error },
@@ -315,7 +273,7 @@ export function MakeJoinForm() {
             {/* 최대정원 */}
             <Controller
                 control={control}
-                name="maxParticipants"
+                name="max_members"
                 render={({
                     field: { onChange, value },
                     fieldState: { error },
@@ -328,13 +286,16 @@ export function MakeJoinForm() {
                         <View style={styles.maxParticipantsWrapper}>
                             <Input
                                 placeholder="300"
-                                value={value}
-                                onChangeText={onChange}
+                                value={value ? String(value) : ""}
+                                onChangeText={(text) => {
+                                    const num = parseInt(text, 10);
+                                    onChange(isNaN(num) ? 0 : num);
+                                }}
                                 keyboardType="number-pad"
                                 state={
                                     error
                                         ? "error"
-                                        : value
+                                        : value && value > 0
                                         ? "typed"
                                         : "placeholder"
                                 }
@@ -350,19 +311,22 @@ export function MakeJoinForm() {
             {/* 모달들 */}
             <CategorySelectModal
                 visible={showCategoryModal}
-                selectedCategory={watch("category")}
+                selectedCategory={watchCategory ? String(watchCategory) : null}
                 onClose={() => setShowCategoryModal(false)}
                 onApply={(categoryId) => {
-                    setValue("category", categoryId);
+                    // TODO: categoryId를 number로 변환
+                    const categoryIdNum = parseInt(categoryId, 10);
+                    setValue("category_id", isNaN(categoryIdNum) ? null : categoryIdNum);
                     setShowCategoryModal(false);
                 }}
             />
             <RegionSelectModalSingle
                 visible={showRegionModal}
-                selectedRegion={watchRegion}
+                selectedRegion={null} // TODO: region_code로 SelectedRegion 변환 필요
                 onClose={() => setShowRegionModal(false)}
                 onApply={(selectedRegion) => {
-                    setValue("region", selectedRegion);
+                    // TODO: SelectedRegion에서 region_code 추출
+                    setValue("region_code", selectedRegion?.regionId || null);
                     setShowRegionModal(false);
                 }}
             />
