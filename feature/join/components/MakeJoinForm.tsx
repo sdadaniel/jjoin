@@ -324,8 +324,10 @@ export function MakeJoinForm() {
                                 }
                                 errorMessage={error?.message}
                                 style={styles.maxParticipantsInput}
+                                endAdornment={
+                                    <Text style={styles.suffix}>명</Text>
+                                }
                             />
-                            <Text style={styles.suffix}>명</Text>
                         </View>
                     </View>
                 )}
@@ -425,14 +427,16 @@ const styles = StyleSheet.create({
         textAlign: "right",
         marginTop: Spacing.xs,
     },
+
     maxParticipantsWrapper: {
         flexDirection: "row",
         alignItems: "center",
         gap: Spacing.sm,
     },
     maxParticipantsInput: {
-        flex: 1,
+        width: 113,
     },
+
     suffix: {
         ...Typography.bodyLarge,
         color: Colors.extra[700],
