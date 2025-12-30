@@ -1,15 +1,12 @@
 import { Header } from "@/components/layout";
-import { Button } from "@/components/ui";
-import { Colors, Spacing } from "@/constants/designTokens";
-import {
-    ConfirmExitModal,
-    MakeJoinForm,
-    SuccessModal,
-} from "@/feature/join/components";
+import { Button, ConfirmModal } from "@/components/ui";
+import { Colors, Spacing, Typography } from "@/constants/designTokens";
+import { ConfirmExitModal, MakeJoinForm } from "@/feature/join/components";
 import {
     MakeJoinFormValues,
     makeJoinSchema,
 } from "@/feature/join/schemas/makeJoinSchema";
+
 import { useUpdateRoom } from "@/hooks/mutations/room";
 import { useRoomByRoomId } from "@/hooks/queries/room";
 import { useUserStore } from "@/store";
@@ -21,12 +18,16 @@ import {
     ActivityIndicator,
     Alert,
     BackHandler,
+    Image,
     Keyboard,
     KeyboardAvoidingView,
     Platform,
     StyleSheet,
+    Text,
     View,
 } from "react-native";
+import { SvgUri } from "react-native-svg";
+import { YStack } from "tamagui";
 
 const FORM_FIELDS: (keyof MakeJoinFormValues)[] = [
     "name",
@@ -75,7 +76,8 @@ export default function EditJoinScreen() {
                     setShowExitModal(true);
                     return true;
                 }
-                return false;
+                router.back();
+                return true;
             };
 
             const subscription = BackHandler.addEventListener(
@@ -84,7 +86,7 @@ export default function EditJoinScreen() {
             );
 
             return () => subscription.remove();
-        }, [isDirty])
+        }, [isDirty, router])
     );
 
     // 키보드 이벤트 리스너
@@ -166,16 +168,16 @@ export default function EditJoinScreen() {
         router.back();
     };
 
-    // 성공 모달 닫기
-    const handleCloseSuccess = () => {
+    // 성공 모달 확인 (첫 게시글 작성)
+    const handleConfirmSuccess = () => {
         setShowSuccessModal(false);
+        // TODO: 게시글 작성 페이지로 이동
         router.back();
     };
 
-    // 첫 게시글 작성
-    const handleWriteFirstPost = () => {
+    // 성공 모달 취소 (닫기)
+    const handleCancelSuccess = () => {
         setShowSuccessModal(false);
-        // TODO: 게시글 작성 페이지로 이동
         router.back();
     };
 
@@ -236,12 +238,38 @@ export default function EditJoinScreen() {
             />
 
             {/* 성공 모달 */}
-            <SuccessModal
+            <ConfirmModal
                 visible={showSuccessModal}
-                onClose={handleCloseSuccess}
-                onWriteFirstPost={handleWriteFirstPost}
-                title="쪼인 수정 완료"
-                message="쪼인 수정이 완료되었어요."
+                onClose={handleCancelSuccess}
+                onConfirm={handleConfirmSuccess}
+                content={
+                    <View style={{ padding: 20 }}>
+                        <YStack
+                            style={{
+                                alignItems: "center",
+                            }}
+                            gap="$5"
+                        >
+                            <CheckIcon />
+                            <Text
+                                style={[
+                                    successModalStyles.message,
+                                    Typography.subtitleLarge,
+                                ]}
+                            >
+                                쪼인 수정이 완료되었어요.
+                            </Text>
+                        </YStack>
+                    </View>
+                }
+                confirmText="게시글 작성하기"
+                cancelText="닫기"
+                confirmVariant="fill"
+                cancelVariant="line"
+                confirmColor="primary"
+                cancelColor="extra"
+                cancelButtonFlex={1}
+                confirmButtonFlex={2}
             />
         </View>
     );
@@ -344,5 +372,38 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.white,
         borderTopWidth: 1,
         borderTopColor: Colors.extra[200],
+    },
+});
+
+// 체크 아이콘 컴포넌트
+const checkIconAsset = require("@/assets/icons/check.svg");
+const checkIconUri = Image.resolveAssetSource(checkIconAsset)?.uri;
+
+function CheckIcon() {
+    if (!checkIconUri) {
+        return null;
+    }
+    return <SvgUri uri={checkIconUri} width={36} height={36} />;
+}
+
+const successModalStyles = StyleSheet.create({
+    iconContainer: {
+        alignItems: "center",
+        marginBottom: 24,
+    },
+    iconCircle: {
+        width: 80,
+        height: 80,
+        borderRadius: 40,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    textContainer: {
+        alignItems: "center",
+    },
+    message: {
+        ...Typography.subtitleMedium,
+        color: Colors.extra[700],
+        textAlign: "center",
     },
 });
