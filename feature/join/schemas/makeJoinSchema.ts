@@ -64,7 +64,7 @@ export const makeJoinSchema = yup.object().shape({
     max_members: yup
         .number()
         .required("최대정원을 입력해주세요")
-        .min(2, "최대 정원은 2명 이상이어야 합니다")
-        .max(300, "최대 정원은 300명 이하여야 합니다"),
+        .min(2, "최대 정원은 2명 이상, 300명 이하로 설정할 수 있어요.")
+        .max(300, "최대 정원은 2명 이상, 300명 이하로 설정할 수 있어요."),
     link_url: yup.string().default(""),
 });
