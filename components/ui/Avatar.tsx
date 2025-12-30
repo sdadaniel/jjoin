@@ -4,6 +4,7 @@
  */
 
 import { Colors } from "@/constants/designTokens";
+import { resolveSupabaseImageUrl } from "@/util/storage";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { LinearGradient } from "expo-linear-gradient";
 import {
@@ -141,7 +142,9 @@ export function Avatar({
                         source={
                             typeof imageUri === "string"
                                 ? {
-                                      uri: imageUri,
+                                      uri:
+                                          resolveSupabaseImageUrl(imageUri) ||
+                                          imageUri,
                                       cache: "force-cache",
                                   }
                                 : imageUri
