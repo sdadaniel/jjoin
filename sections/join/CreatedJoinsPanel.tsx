@@ -1,15 +1,67 @@
 import { Button } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
+import { useAuth } from "@/context";
 import { JoinCard } from "@/feature/join/components/JoinCard";
+import { useCategories } from "@/hooks/common";
+import { useRoomByMemberId } from "@/hooks/queries/room";
+import { formatRegionCodes } from "@/util/regions";
 import { useRouter } from "expo-router";
+import { useMemo } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
 export default function CreatedJoinsPanel() {
     const router = useRouter();
-    const hasData = false;
-    const joins = hasData ? DUMMY_JOINS : [];
 
-    const renderItem = ({ item }: { item: (typeof DUMMY_JOINS)[number] }) => (
+    const { user } = useAuth();
+    const { categories } = useCategories();
+
+    const { data, isLoading } = useRoomByMemberId(user?.id);
+
+    // 데이터 변환: [{ room: {...} }] 형태를 JoinCard에 맞는 형태로 변환
+    const transformedData = useMemo(() => {
+        if (!data || !Array.isArray(data)) {
+            return [];
+        }
+
+        return data
+            .map((item) => {
+                const room = item.room;
+                if (!room) return null;
+
+                // 카테고리 이름 찾기
+                const category = categories?.find(
+                    (cat) => cat.id === room.category_id
+                );
+                const categoryName = category
+                    ? category.second_depth
+                        ? `${category.first_depth} • ${category.second_depth}`
+                        : category.first_depth || category.name || ""
+                    : "";
+
+                // 지역 이름 변환
+                const location = formatRegionCodes([room.region_code]);
+
+                // 모집 상태 (현재는 member_count 정보가 없으므로 임시로 0으로 표시)
+                const currentMembers = 0; // TODO: member_count 정보 추가 필요
+                const recruitmentStatus = `${currentMembers}/${room.max_members}명`;
+                const isRecruiting = currentMembers < room.max_members;
+
+                return {
+                    id: room.id,
+                    category: categoryName,
+                    title: room.name,
+                    description: room.description,
+                    location: location,
+                    recruitmentStatus: recruitmentStatus,
+                    isRecruiting: isRecruiting,
+                    imageUrl: room.main_file_url || room.file_url?.[0],
+                    isOperator: room.member_id === user?.id,
+                };
+            })
+            .filter((item) => item !== null);
+    }, [data, categories, user?.id]);
+
+    const renderItem = ({ item }: { item: any }) => (
         <JoinCard
             category={item.category}
             title={item.title}
@@ -25,13 +77,17 @@ export default function CreatedJoinsPanel() {
         />
     );
 
+    if (isLoading) {
+        return <></>;
+    }
+
     return (
         <FlatList
-            data={joins}
-            keyExtractor={(item) => item.id}
+            data={transformedData}
+            keyExtractor={(item) => String(item.id)}
             renderItem={renderItem}
             contentContainerStyle={
-                joins.length === 0
+                transformedData?.length === 0
                     ? styles.emptyContainer
                     : styles.listContainer
             }
@@ -77,139 +133,3 @@ const styles = StyleSheet.create({
         textAlign: "center",
     },
 });
-
-// 더미 데이터
-const DUMMY_JOINS = [
-    {
-        id: "1",
-        category: "사교·맛집탐방",
-        title: "분위기 맛집 브런치 탐방 쪼인",
-        description: "맛따라 길따라 분위기 맛집을 찾는...",
-        location: "서울·종로구",
-        recruitmentStatus: "1/100 모집중",
-        isRecruiting: true,
-        imageUrl:
-            "https://images.unsplash.com/photo-1551218808-94e220e084d2?w=200",
-        isOperator: true,
-    },
-    {
-        id: "2",
-        category: "운동·러닝",
-        title: "저녁 한강러닝 쪼인",
-        description: "퇴근 후 러닝 하실 분 모집합니다. 지역은...",
-        location: "서울·영등포구",
-        recruitmentStatus: "300/300 모집완료",
-        isRecruiting: false,
-        imageUrl:
-            "https://images.unsplash.com/photo-1571008887538-b36bb32f4571?w=200",
-        isOperator: true,
-    },
-    {
-        id: "3",
-        category: "운동·요가",
-        title: "[서울] 요가 명상 쪼인",
-        description: "힘든 현생 벗어나서 요가 명상에하실 분들...",
-        location: "서울·대문구",
-        recruitmentStatus: "1/100 모집중",
-        isRecruiting: true,
-        imageUrl:
-            "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=200",
-        isOperator: true,
-    },
-    {
-        id: "4",
-        category: "사교·카페탐방",
-        title: "카페 브런치 탐방 하실분 쪼인",
-        description: "맛따라 길따라 분위기 맛집을 찾는...",
-        location: "서울·종로구",
-        recruitmentStatus: "1/100 모집중",
-        isRecruiting: true,
-        imageUrl:
-            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
-        isOperator: true,
-    },
-    {
-        id: "4",
-        category: "사교·카페탐방",
-        title: "카페 브런치 탐방 하실분 쪼인",
-        description: "맛따라 길따라 분위기 맛집을 찾는...",
-        location: "서울·종로구",
-        recruitmentStatus: "1/100 모집중",
-        isRecruiting: true,
-        imageUrl:
-            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
-        isOperator: true,
-    },
-    {
-        id: "4",
-        category: "사교·카페탐방",
-        title: "카페 브런치 탐방 하실분 쪼인",
-        description: "맛따라 길따라 분위기 맛집을 찾는...",
-        location: "서울·종로구",
-        recruitmentStatus: "1/100 모집중",
-        isRecruiting: true,
-        imageUrl:
-            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
-        isOperator: true,
-    },
-    {
-        id: "4",
-        category: "사교·카페탐방",
-        title: "카페 브런치 탐방 하실분 쪼인",
-        description: "맛따라 길따라 분위기 맛집을 찾는...",
-        location: "서울·종로구",
-        recruitmentStatus: "1/100 모집중",
-        isRecruiting: true,
-        imageUrl:
-            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
-        isOperator: true,
-    },
-    {
-        id: "4",
-        category: "사교·카페탐방",
-        title: "카페 브런치 탐방 하실분 쪼인",
-        description: "맛따라 길따라 분위기 맛집을 찾는...",
-        location: "서울·종로구",
-        recruitmentStatus: "1/100 모집중",
-        isRecruiting: true,
-        imageUrl:
-            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
-        isOperator: true,
-    },
-    {
-        id: "4",
-        category: "사교·카페탐방",
-        title: "카페 브런치 탐방 하실분 쪼인",
-        description: "맛따라 길따라 분위기 맛집을 찾는...",
-        location: "서울·종로구",
-        recruitmentStatus: "1/100 모집중",
-        isRecruiting: true,
-        imageUrl:
-            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
-        isOperator: true,
-    },
-    {
-        id: "4",
-        category: "사교·카페탐방",
-        title: "카페 브런치 탐방 하실분 쪼인",
-        description: "맛따라 길따라 분위기 맛집을 찾는...",
-        location: "서울·종로구",
-        recruitmentStatus: "1/100 모집중",
-        isRecruiting: true,
-        imageUrl:
-            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
-        isOperator: true,
-    },
-    {
-        id: "4",
-        category: "사교·카페탐방",
-        title: "카페 브런치 탐방 하실분 쪼인",
-        description: "맛따라 길따라 분위기 맛집을 찾는...",
-        location: "서울·종로구",
-        recruitmentStatus: "1/100 모집중",
-        isRecruiting: true,
-        imageUrl:
-            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200",
-        isOperator: true,
-    },
-];
