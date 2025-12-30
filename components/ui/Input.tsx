@@ -5,8 +5,8 @@
 
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
 import { useState } from "react";
-import { StyleSheet, TextInput, TextInputProps } from "react-native";
-import { styled, Text, YStack } from "tamagui";
+import { StyleSheet, TextInput, TextInputProps, View } from "react-native";
+import { styled, Text, XStack, YStack } from "tamagui";
 
 export type InputState = "placeholder" | "typing" | "typed" | "error";
 
@@ -22,6 +22,7 @@ export interface InputProps {
     editable?: boolean;
     multiline?: boolean;
     style?: TextInputProps["style"];
+    endAdornment?: React.ReactNode;
     [key: string]: any;
 }
 
@@ -73,6 +74,7 @@ export function Input({
     style,
     onBlur,
     onFocus,
+    endAdornment,
     ...props
 }: InputProps) {
     const [isFocused, setIsFocused] = useState(false);
@@ -95,20 +97,24 @@ export function Input({
                     {required && <RequiredText>*</RequiredText>}
                 </YStack>
             )}
-            <TextInput
-                style={[getInputStyle(state, isFocused), style]}
-                value={value}
-                onChangeText={onChangeText}
-                placeholder={placeholder}
-                placeholderTextColor={Colors.extra[400]}
-                autoCapitalize={autoCapitalize}
-                editable={editable}
-                multiline={multiline}
-                onFocus={handleFocus}
-                onBlur={handleBlur}
-                textAlignVertical={multiline ? "top" : "center"}
-                {...props}
-            />
+
+            <XStack style={styles.xStack}>
+                <TextInput
+                    style={[getInputStyle(state, isFocused), style]}
+                    value={value}
+                    onChangeText={onChangeText}
+                    placeholder={placeholder}
+                    placeholderTextColor={Colors.extra[400]}
+                    autoCapitalize={autoCapitalize}
+                    editable={editable}
+                    multiline={multiline}
+                    onFocus={handleFocus}
+                    onBlur={handleBlur}
+                    textAlignVertical={multiline ? "top" : "center"}
+                    {...props}
+                />
+                {endAdornment && <View>{endAdornment}</View>}
+            </XStack>
             {state === "error" && errorMessage && (
                 <ErrorText>{errorMessage}</ErrorText>
             )}
@@ -117,7 +123,12 @@ export function Input({
 }
 
 const styles = StyleSheet.create({
+    xStack: {
+        alignItems: "flex-end",
+        gap: 10,
+    },
     base: {
+        width: "100%",
         fontSize: Typography.bodyLarge.fontSize,
         fontWeight: Typography.bodyLarge.fontWeight,
         color: Colors.extra[700],
