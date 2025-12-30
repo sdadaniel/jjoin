@@ -10,7 +10,7 @@ import {
     MakeJoinFormValues,
     makeJoinSchema,
 } from "@/feature/join/schemas/makeJoinSchema";
-import { RoomService } from "@/service/room/roomService";
+import { useInsertRoom } from "@/hooks/mutations/room";
 import { useUserStore } from "@/store";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -41,7 +41,6 @@ const FORM_FIELDS: (keyof MakeJoinFormValues)[] = [
 export default function MakeJoinScreen() {
     const router = useRouter();
     const { user } = useUserStore();
-    const [loading, setLoading] = useState(false);
     const form = useForm<MakeJoinFormValues>({
         resolver: yupResolver(makeJoinSchema) as any,
         defaultValues: {
@@ -60,6 +59,8 @@ export default function MakeJoinScreen() {
     const [showExitModal, setShowExitModal] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+    const insertRoomMutation = useInsertRoom();
 
     // 폼 필드 값 감시
     const values = useWatch({
@@ -118,23 +119,18 @@ export default function MakeJoinScreen() {
     }, []);
 
     // 쪼인 생성
-    const onSubmit = async (data: MakeJoinFormValues) => {
+    const onSubmit = (data: MakeJoinFormValues) => {
         if (!user?.id) {
             Alert.alert("오류", "사용자 정보를 불러올 수 없습니다.");
             return;
         }
 
-        setLoading(true);
-        try {
-            const roomService = new RoomService();
+        // file_url의 첫 번째 요소를 main_file_url로 설정
+        const main_file_url =
+            data.file_url && data.file_url.length > 0 ? data.file_url[0] : "";
 
-            // file_url의 첫 번째 요소를 main_file_url로 설정
-            const main_file_url =
-                data.file_url && data.file_url.length > 0
-                    ? data.file_url[0]
-                    : "";
-
-            await roomService.insertRoom({
+        insertRoomMutation.mutate(
+            {
                 member_id: user.id,
                 name: data.name,
                 category_id: data.category_id!,
@@ -143,19 +139,21 @@ export default function MakeJoinScreen() {
                 max_members: data.max_members,
                 file_url: data.file_url,
                 main_file_url: main_file_url,
-            });
-
-            // 성공 모달 표시
-            setShowSuccessModal(true);
-        } catch (error: any) {
-            console.error("쪼인 생성 에러:", error);
-            Alert.alert(
-                "오류",
-                error.message || "쪼인 생성 중 문제가 발생했습니다."
-            );
-        } finally {
-            setLoading(false);
-        }
+            },
+            {
+                onSuccess: () => {
+                    // 성공 모달 표시
+                    setShowSuccessModal(true);
+                },
+                onError: (error: Error) => {
+                    console.error("쪼인 생성 에러:", error);
+                    Alert.alert(
+                        "오류",
+                        error.message || "쪼인 생성 중 문제가 발생했습니다."
+                    );
+                },
+            }
+        );
     };
 
     // 뒤로가기 확인
@@ -214,8 +212,8 @@ export default function MakeJoinScreen() {
                         variant="fill"
                         color={isFormValid ? "primary" : "extra"}
                         size="large"
-                        disabled={!isFormValid || loading}
-                        loading={loading}
+                        disabled={!isFormValid || insertRoomMutation.isPending}
+                        loading={insertRoomMutation.isPending}
                     />
                 </View>
             </FormProvider>
