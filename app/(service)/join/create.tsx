@@ -145,13 +145,6 @@ export default function MakeJoinScreen() {
                     // 성공 모달 표시
                     setShowSuccessModal(true);
                 },
-                onError: (error: Error) => {
-                    console.error("쪼인 생성 에러:", error);
-                    Alert.alert(
-                        "오류",
-                        error.message || "쪼인 생성 중 문제가 발생했습니다."
-                    );
-                },
             }
         );
     };
