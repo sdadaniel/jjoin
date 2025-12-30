@@ -81,7 +81,9 @@ export class RoomService {
     async getRoomByRoomId(id: number): Promise<any> {
         let { data: room, error } = await supabase
             .from("room")
-            .select(`*,room_member(*),member_count`)
+            .select(
+                `*,room_member(*,member!JJOIN_MEMBER_member_id_fkey1(*)),member_count`
+            )
             .is("deleted_at", null)
             .eq("id", id);
         if (error) {
@@ -97,7 +99,8 @@ export class RoomService {
             .select(`room(*)`)
             .eq("member_id", id)
             .is("room.deleted_at", null)
-            .is("terminated_at", null);
+            .is("terminated_at", null)
+            .order("created_at", { ascending: false });
         if (error) {
             throw error;
         }
