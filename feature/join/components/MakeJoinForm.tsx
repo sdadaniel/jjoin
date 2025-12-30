@@ -13,7 +13,7 @@ import {
     convertRegionCodesToSelectedRegions,
     getRegionCodes,
 } from "@/feature/profile/utils";
-import { useCategories } from "@/hooks/useCategories";
+import { useCategories } from "@/hooks/common";
 import { formatRegionCodes } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useMemo, useState } from "react";

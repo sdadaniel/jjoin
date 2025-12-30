@@ -7,7 +7,7 @@ import { Button } from "@/components/ui";
 import { PortalModal } from "@/components/ui/PortalModal";
 import { Radio } from "@/components/ui/Radio";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
-import { useCategories } from "@/hooks/useCategories";
+import { useCategories } from "@/hooks/common";
 import { Category } from "@/store/categoriesStore";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";

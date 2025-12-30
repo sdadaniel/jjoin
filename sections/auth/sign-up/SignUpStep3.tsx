@@ -6,7 +6,7 @@
 import { Chip } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import { INTEREST_TAGS, InterestTag } from "@/feature/profile/const";
-import { useCategories } from "@/hooks/useCategories";
+import { useCategories } from "@/hooks/common";
 import { useEffect, useMemo } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { Alert, StyleSheet, Text, View } from "react-native";

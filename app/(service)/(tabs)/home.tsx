@@ -5,7 +5,7 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
-import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { useAuthGuard } from "@/hooks/common";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState } from "react";
 import {

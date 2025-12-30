@@ -1,5 +1,5 @@
 import { SegmentedPanel, SegmentedTabBar, Title } from "@/components/ui";
-import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { useAuthGuard } from "@/hooks/common";
 import { CreatedJoinsPanel, JoinedJoinsPanel } from "@/sections/join";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";

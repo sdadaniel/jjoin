@@ -1,5 +1,5 @@
 import { useAuth } from "@/context";
-import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { useAuthGuard } from "@/hooks/common";
 import { getAuthService } from "@/service/auth";
 import { AuthProviderType } from "@/service/auth/types";
 import { useUserStore } from "@/store";

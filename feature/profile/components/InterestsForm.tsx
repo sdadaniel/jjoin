@@ -5,7 +5,7 @@
 
 import { Input, Tag } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
-import { useCategories } from "@/hooks/useCategories";
+import { useCategories } from "@/hooks/common";
 import { categoryIdType } from "@/service/member/type";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useState } from "react";
