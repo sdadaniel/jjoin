@@ -4,3 +4,4 @@
 
 export { useRoomByMemberId } from "./useRoomByMemberId";
 export { useRoomByRoomId } from "./useRoomByRoomId";
+export { useRoomByRoomIdNonSuspense } from "./useRoomByRoomIdNonSuspense";
