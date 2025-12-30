@@ -2,11 +2,14 @@
  * 방 생성 뮤테이션 훅
  */
 
+import { useToast } from "@/context/toast";
 import { InsertRoomParams, roomService } from "@/service/room/roomService";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Alert } from "react-native";
 
 export function useInsertRoom() {
     const queryClient = useQueryClient();
+    const { showToast } = useToast();
 
     return useMutation<void, Error, InsertRoomParams>({
         mutationFn: async (params: InsertRoomParams) => {
@@ -22,6 +25,15 @@ export function useInsertRoom() {
             queryClient.invalidateQueries({
                 queryKey: ["room", "category"],
             });
+        },
+        onError: (error: any) => {
+            if (error?.code === "23505") {
+                Alert.alert(
+                    "이미 사용 중인 쪼인명입니다. 다른 이름을 사용해주세요."
+                );
+            } else {
+                throw error;
+            }
         },
     });
 }

@@ -2,6 +2,7 @@
  * 방 수정 뮤테이션 훅
  */
 
+import { useToast } from "@/context";
 import { roomService } from "@/service/room/roomService";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -19,6 +20,7 @@ export interface UpdateRoomParams {
 
 export function useUpdateRoom() {
     const queryClient = useQueryClient();
+    const { showToast } = useToast();
 
     return useMutation<void, Error, UpdateRoomParams>({
         mutationFn: async (params: UpdateRoomParams) => {
@@ -38,6 +40,16 @@ export function useUpdateRoom() {
             queryClient.invalidateQueries({
                 queryKey: ["room", "category"],
             });
+        },
+        onError: (error: any) => {
+            // unique constraint 오류 (23505) 감지
+            if (error?.code === "23505") {
+                showToast(
+                    "이미 사용 중인 쪼인명입니다. 다른 이름을 사용해주세요."
+                );
+            } else {
+                throw error;
+            }
         },
     });
 }
