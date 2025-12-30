@@ -1,5 +1,6 @@
 export { CategorySelectModal } from "./CategorySelectModal";
 export { ConfirmExitModal } from "./ConfirmExitModal";
+export { JoinDetailMenuModal } from "./JoinDetailMenuModal";
 export { ImageUploader } from "./ImageUploader";
 export { JoinCard } from "./JoinCard";
 export { JoinedJoinsPanel } from "./JoinedJoinsPanel";
