@@ -4,7 +4,7 @@
  */
 
 import { BorderRadius, Colors, Typography } from "@/constants/designTokens";
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable, StyleSheet, ViewStyle } from "react-native";
 import { Spinner, Text } from "tamagui";
 
 export type ButtonVariant = "fill" | "line";
@@ -23,6 +23,7 @@ export interface ButtonProps {
      * true면 버튼을 완전 라운드(pill) 형태로 렌더링합니다.
      */
     round?: boolean;
+    style?: ViewStyle;
 }
 
 const sizeStyles = StyleSheet.create({
@@ -58,6 +59,7 @@ export function Button({
     disabled = false,
     loading = false,
     round = false,
+    style,
 }: ButtonProps) {
     const isDisabled = disabled || loading;
 
@@ -110,6 +112,7 @@ export function Button({
                     justifyContent: "center",
                     opacity: isDisabled ? 0.5 : pressed ? 0.8 : 1,
                 },
+                style,
             ]}
         >
             {loading ? (

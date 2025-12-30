@@ -62,3 +62,5 @@ export { PortalModal } from "./PortalModal";
 export type { PortalModalProps } from "./PortalModal";
 
 export * from "./modals";
+
+export { GlobalLoadingIndicator } from "./GlobalLoadingIndicator";

@@ -24,6 +24,8 @@ export interface ConfirmModalProps {
     cancelVariant?: "fill" | "line";
     confirmColor?: "primary" | "extra";
     cancelColor?: "primary" | "extra";
+    confirmButtonFlex?: number;
+    cancelButtonFlex?: number;
 }
 
 export function ConfirmModal({
@@ -37,6 +39,8 @@ export function ConfirmModal({
     cancelVariant = "line",
     confirmColor = "primary",
     cancelColor = "primary",
+    confirmButtonFlex = 1,
+    cancelButtonFlex = 1,
 }: ConfirmModalProps) {
     if (!visible) return null;
 
@@ -54,7 +58,7 @@ export function ConfirmModal({
                 >
                     <View style={styles.content}>{content}</View>
                     <View style={styles.buttonContainer}>
-                        <View style={styles.cancelButtonWrapper}>
+                        <View style={{ flex: cancelButtonFlex }}>
                             <Button
                                 title={cancelText}
                                 onPress={onClose}
@@ -63,13 +67,14 @@ export function ConfirmModal({
                                 size="large"
                             />
                         </View>
-                        <View style={styles.confirmButtonWrapper}>
+                        <View style={{ flex: confirmButtonFlex }}>
                             <Button
                                 title={confirmText}
                                 onPress={onConfirm}
                                 variant={confirmVariant}
                                 color={confirmColor}
                                 size="large"
+                                style={{ width: "100%" }}
                             />
                         </View>
                     </View>
@@ -105,8 +110,7 @@ const styles = StyleSheet.create({
         elevation: 5,
     },
     content: {
-        marginBottom: 32,
-        alignItems: "center",
+        marginBottom: 18,
     },
     contentContainer: {
         width: "100%",
@@ -119,12 +123,6 @@ const styles = StyleSheet.create({
     },
     buttonContainer: {
         flexDirection: "row",
-        gap: 12,
-    },
-    cancelButtonWrapper: {
-        flex: 1,
-    },
-    confirmButtonWrapper: {
-        flex: 1,
+        gap: 8,
     },
 });
