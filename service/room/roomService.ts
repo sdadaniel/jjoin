@@ -1,5 +1,48 @@
 import { supabase } from "@/util/supabase";
 
+/**
+ * Room 정보 타입
+ */
+export interface Room {
+    id: number;
+    name: string;
+    file_url: string[];
+    link_url: string | null;
+    member_id: number;
+    created_at: string;
+    deleted_at: string | null;
+    updated_at: string | null;
+    category_id: number;
+    description: string;
+    max_members: number;
+    region_code: string;
+    approval_type: string;
+    main_file_url: string;
+}
+
+/**
+ * getRoomByMemberId 반환 타입
+ * room_member 테이블에서 조회하므로 room이 중첩된 형태로 반환됨
+ */
+export type RoomByMemberIdResponse = {
+    room: Room;
+}[];
+
+/**
+ * insertRoom 파라미터 타입
+ */
+export interface InsertRoomParams {
+    member_id: number;
+    name: string;
+    category_id: number;
+    description: string;
+    region_code: string;
+    max_members: number;
+    link_url?: string;
+    file_url: string[];
+    main_file_url: string;
+}
+
 export class RoomService {
     async findRoomByCategoryId(
         category_id: number | null,
@@ -48,7 +91,7 @@ export class RoomService {
         return room;
     }
 
-    async getRoomByMemberId(id: number): Promise<any> {
+    async getRoomByMemberId(id: number): Promise<RoomByMemberIdResponse> {
         let { data: room, error } = await supabase
             .from("room_member")
             .select(`room(*)`)
@@ -59,7 +102,7 @@ export class RoomService {
             throw error;
         }
 
-        return room;
+        return room as unknown as RoomByMemberIdResponse;
     }
 
     async findMemberByRoomId(id: number): Promise<any> {
@@ -75,7 +118,7 @@ export class RoomService {
         return roomMember;
     }
 
-    async insertRoom(insertRoom: any): Promise<any> {
+    async insertRoom(insertRoom: InsertRoomParams): Promise<void> {
         let { data: room, error } = await supabase
             .from("room")
             .insert([
