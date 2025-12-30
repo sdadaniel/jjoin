@@ -14,8 +14,8 @@ import { RoomService } from "@/service/room/roomService";
 import { useUserStore } from "@/store";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import {
     Alert,
     BackHandler,
@@ -25,6 +25,15 @@ import {
     StyleSheet,
     View,
 } from "react-native";
+
+const FORM_FIELDS: (keyof MakeJoinFormValues)[] = [
+    "name",
+    "category_id",
+    "region_code",
+    "description",
+    "file_url",
+    "max_members",
+];
 
 /**
  * 쪼인 만들기 화면
@@ -52,7 +61,22 @@ export default function MakeJoinScreen() {
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
 
-    const isFormValid = formState.isValid;
+    // 폼 필드 값 감시
+    const values = useWatch({
+        control: form.control,
+        name: FORM_FIELDS,
+    });
+
+    // 폼 유효성 검사
+    const isFormValid = useMemo(() => {
+        // useWatch는 name에 배열을 전달하면 배열로 반환
+        const formValues = Object.fromEntries(
+            FORM_FIELDS.map((k, i) => [k, values?.[i]])
+        ) as Partial<MakeJoinFormValues>;
+
+        return makeJoinSchema.isValidSync(formValues, { abortEarly: true });
+    }, [values]);
+
     const isDirty = formState.isDirty;
 
     // Android 뒤로가기 버튼 처리
