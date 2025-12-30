@@ -72,7 +72,7 @@ export default function CreatedJoinsPanel() {
             imageUrl={item.imageUrl}
             isOperator={item.isOperator}
             onPress={() => {
-                console.log("쪼인 상세:", item.id);
+                router.push(`/join/${item.id}`);
             }}
         />
     );
