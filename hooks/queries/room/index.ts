@@ -3,3 +3,4 @@
  */
 
 export { useRoomByMemberId } from "./useRoomByMemberId";
+export { useRoomByRoomId } from "./useRoomByRoomId";

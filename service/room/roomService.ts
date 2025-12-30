@@ -43,6 +43,53 @@ export interface InsertRoomParams {
     main_file_url: string;
 }
 
+/**
+ * Member 정보 타입 (room_member의 member 관계)
+ */
+export interface Member {
+    id: number;
+    uuid: string;
+    gender: string;
+    file_url: string;
+    nickname: string;
+    birth_date: string;
+    created_at: string;
+    introduction: string | null;
+    meeting_form: string;
+    meeting_frequency: string;
+    meeting_atmosphere: string;
+}
+
+/**
+ * RoomMember 정보 타입
+ */
+
+export interface RoomMember {
+    id: number;
+    type: string;
+    member: Member;
+    reason: string | null;
+    room_id: number;
+    member_id: number;
+    created_at: string;
+    treated_at: string | null;
+    updated_at: Date | null;
+    approval_at: Date | null;
+    terminated_at: Date | null;
+    treat_member_id: number | null;
+}
+
+/**
+ * getRoomByRoomId 반환 타입
+ * room_member와 member_count를 포함한 Room 정보
+ */
+export interface RoomDetail extends Room {
+    member_count: number;
+    room_member: RoomMember[];
+}
+
+export type RoomDetailResponse = RoomDetail;
+
 export class RoomService {
     async findRoomByCategoryId(
         category_id: number | null,
@@ -78,14 +125,15 @@ export class RoomService {
         }
     }
 
-    async getRoomByRoomId(id: number): Promise<any> {
+    async getRoomByRoomId(id: number): Promise<RoomDetail> {
         let { data: room, error } = await supabase
             .from("room")
             .select(
                 `*,room_member(*,member!JJOIN_MEMBER_member_id_fkey1(*)),member_count`
             )
             .is("deleted_at", null)
-            .eq("id", id);
+            .eq("id", id)
+            .single();
         if (error) {
             throw error;
         }
@@ -288,3 +336,24 @@ export class RoomService {
         return roomMember;
     }
 }
+
+// 싱글톤 인스턴스
+let roomServiceInstance: RoomService | null = null;
+
+/**
+ * RoomService 싱글톤 인스턴스 가져오기
+ * 첫 호출 시 인스턴스를 생성하고, 이후 호출에서는 동일한 인스턴스를 반환합니다.
+ * @deprecated roomService 인스턴스를 직접 import하여 사용하세요.
+ */
+export function getRoomService(): RoomService {
+    if (!roomServiceInstance) {
+        roomServiceInstance = new RoomService();
+    }
+    return roomServiceInstance;
+}
+
+// 싱글톤 인스턴스 직접 export
+if (!roomServiceInstance) {
+    roomServiceInstance = new RoomService();
+}
+export const roomService = roomServiceInstance;

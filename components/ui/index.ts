@@ -60,3 +60,5 @@ export type { TitleProps } from "./Title";
 
 export { PortalModal } from "./PortalModal";
 export type { PortalModalProps } from "./PortalModal";
+
+export * from "./modals";

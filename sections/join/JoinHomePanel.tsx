@@ -1,3 +1,4 @@
+import { Avatar } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -77,10 +78,10 @@ export default function JoinHomePanel({
                         const isAdmin = member.type === "ADMIN";
                         return (
                             <View key={member.id} style={styles.memberItem}>
-                                {/* <Avatar
-                                    imageUri={memberData.file_url?.[0]}
+                                <Avatar
+                                    imageUri={memberData.file_url}
                                     size="medium"
-                                /> */}
+                                />
                                 <View style={styles.memberInfo}>
                                     <View style={styles.memberHeader}>
                                         <Text style={styles.memberName}>
@@ -116,7 +117,7 @@ export default function JoinHomePanel({
 
 const styles = StyleSheet.create({
     scrollView: {
-        flex: 1,
+        // flex: 1,
     },
     scrollContent: {
         paddingBottom: 40,

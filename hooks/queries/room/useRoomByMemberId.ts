@@ -4,11 +4,9 @@
 
 import {
     RoomByMemberIdResponse,
-    RoomService,
+    roomService,
 } from "@/service/room/roomService";
 import { useQuery } from "@tanstack/react-query";
-
-const roomService = new RoomService();
 
 export function useRoomByMemberId(memberId: number | null | undefined) {
     return useQuery<RoomByMemberIdResponse | null>({

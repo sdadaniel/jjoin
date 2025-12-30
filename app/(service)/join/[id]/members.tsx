@@ -1,10 +1,12 @@
 import { Avatar, Button } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
-import { RoomService } from "@/service/room/roomService";
+import { useRoomByRoomId } from "@/hooks/queries/room";
+import { RoomMember } from "@/service/room/roomService";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import {
     ActivityIndicator,
     Alert,
@@ -19,66 +21,52 @@ import {
 export default function MemberManagementScreen() {
     const router = useRouter();
     const params = useLocalSearchParams<{ id: string }>();
-    const { user } = useAuth();
-    const [room, setRoom] = useState<any>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [showMenu, setShowMenu] = useState(false);
-
     const roomId = params.id ? parseInt(params.id, 10) : null;
 
-    useEffect(() => {
-        if (!roomId) {
-            setError("방 ID가 없습니다.");
-            setLoading(false);
-            return;
-        }
-
-        const fetchRoom = async () => {
-            try {
-                setLoading(true);
-                const roomService = new RoomService();
-                const data = await roomService.getRoomByRoomId(roomId);
-                if (data && data.length > 0) {
-                    setRoom(data[0]);
-                } else {
-                    setError("방을 찾을 수 없습니다.");
-                }
-            } catch (err: any) {
-                setError(
-                    err.message || "방 정보를 불러오는 중 오류가 발생했습니다."
-                );
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchRoom();
-    }, [roomId]);
-
-    if (loading) {
+    if (!roomId) {
         return (
             <View style={styles.container}>
                 <CustomHeader onBackPress={() => router.back()} />
-                <View style={styles.loadingContainer}>
-                    <ActivityIndicator
-                        size="large"
-                        color={Colors.primary[300]}
-                    />
+                <View style={styles.errorContainer}>
+                    <Text style={styles.errorText}>방 ID가 없습니다.</Text>
                 </View>
             </View>
         );
     }
 
+    return (
+        <View style={styles.container}>
+            <CustomHeader onBackPress={() => router.back()} />
+
+            <Suspense
+                fallback={
+                    <View style={styles.loadingContainer}>
+                        <ActivityIndicator
+                            size="large"
+                            color={Colors.primary[300]}
+                        />
+                    </View>
+                }
+            >
+                <MemberManagementContent roomId={roomId} />
+            </Suspense>
+        </View>
+    );
+}
+
+function MemberManagementContent({ roomId }: { roomId: number }) {
+    const { user } = useAuth();
+    const queryClient = useQueryClient();
+    const [showMenu, setShowMenu] = useState(false);
+
+    const { data: room, error } = useRoomByRoomId(roomId);
+
     if (error || !room) {
         return (
-            <View style={styles.container}>
-                <CustomHeader onBackPress={() => router.back()} />
-                <View style={styles.errorContainer}>
-                    <Text style={styles.errorText}>
-                        {error || "방을 찾을 수 없습니다."}
-                    </Text>
-                </View>
+            <View style={styles.errorContainer}>
+                <Text style={styles.errorText}>
+                    {error?.message || "방을 찾을 수 없습니다."}
+                </Text>
             </View>
         );
     }
@@ -96,17 +84,18 @@ export default function MemberManagementScreen() {
                 style: "destructive",
                 onPress: async () => {
                     try {
-                        const roomService = new RoomService();
+                        const { roomService } = await import(
+                            "@/service/room/roomService"
+                        );
                         await roomService.deleteMemberByRoomMemberId({
                             id: memberId,
                             reason: "운영자에 의한 강제 탈퇴",
                             treat_member_id: user?.id,
                         });
-                        // 데이터 다시 불러오기
-                        const data = await roomService.getRoomByRoomId(roomId!);
-                        if (data && data.length > 0) {
-                            setRoom(data[0]);
-                        }
+                        // 쿼리 무효화하여 데이터 다시 불러오기
+                        queryClient.invalidateQueries({
+                            queryKey: ["room", "detail", roomId],
+                        });
                     } catch (err: any) {
                         Alert.alert(
                             "오류",
@@ -129,18 +118,18 @@ export default function MemberManagementScreen() {
                     text: "양도",
                     onPress: async () => {
                         try {
-                            const roomService = new RoomService();
+                            const { roomService } = await import(
+                                "@/service/room/roomService"
+                            );
                             await roomService.transRoom({
                                 giverId: user?.id,
                                 takerId: memberId,
+                                roomId: roomId,
                             });
-                            // 데이터 다시 불러오기
-                            const data = await roomService.getRoomByRoomId(
-                                roomId!
-                            );
-                            if (data && data.length > 0) {
-                                setRoom(data[0]);
-                            }
+                            // 쿼리 무효화하여 데이터 다시 불러오기
+                            queryClient.invalidateQueries({
+                                queryKey: ["room", "detail", roomId],
+                            });
                         } catch (err: any) {
                             Alert.alert(
                                 "오류",
@@ -157,7 +146,7 @@ export default function MemberManagementScreen() {
     // 탈퇴 해제 처리
     const handleUnblock = async (memberId: number) => {
         try {
-            const roomService = new RoomService();
+            const { roomService } = await import("@/service/room/roomService");
             // terminated_at을 null로 업데이트
             await roomService.updateMemberByRoomMemberId({
                 id: memberId,
@@ -165,11 +154,10 @@ export default function MemberManagementScreen() {
                 reason: null,
                 treat_member_id: user?.id,
             });
-            // 데이터 다시 불러오기
-            const data = await roomService.getRoomByRoomId(roomId!);
-            if (data && data.length > 0) {
-                setRoom(data[0]);
-            }
+            // 쿼리 무효화하여 데이터 다시 불러오기
+            queryClient.invalidateQueries({
+                queryKey: ["room", "detail", roomId],
+            });
         } catch (err: any) {
             Alert.alert(
                 "오류",
@@ -179,12 +167,7 @@ export default function MemberManagementScreen() {
     };
 
     return (
-        <View style={styles.container}>
-            <CustomHeader
-                onBackPress={() => router.back()}
-                onMenuPress={isOperator ? () => setShowMenu(true) : undefined}
-            />
-
+        <>
             {/* 더보기 메뉴 */}
             {showMenu && (
                 <Modal
@@ -215,7 +198,8 @@ export default function MemberManagementScreen() {
                     </Text>
 
                     <View style={styles.memberList}>
-                        {members.map((member: any) => {
+                        {members.map((member: RoomMember) => {
+                            console.log({ member999: member });
                             const memberData = member.member || {};
                             const isAdmin = member.type === "ADMIN";
                             const isTerminated = !!member.terminated_at;
@@ -226,7 +210,7 @@ export default function MemberManagementScreen() {
                             return (
                                 <View key={member.id} style={styles.memberItem}>
                                     <Avatar
-                                        imageUri={memberData.file_url?.[0]}
+                                        imageUri={memberData.file_url}
                                         size="medium"
                                     />
                                     <View style={styles.memberInfo}>
@@ -331,7 +315,7 @@ export default function MemberManagementScreen() {
                     </View>
                 </View>
             </ScrollView>
-        </View>
+        </>
     );
 }
 
@@ -482,11 +466,12 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         gap: 8,
         alignItems: "flex-start",
+        marginTop: 4,
     },
     button: {
-        flex: 0,
+        minWidth: 80,
     },
     singleButton: {
-        flex: 0,
+        minWidth: 80,
     },
 });

@@ -97,4 +97,3 @@ const styles = StyleSheet.create({
         color: Colors.extra[600],
     },
 });
-

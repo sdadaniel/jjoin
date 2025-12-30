@@ -1,101 +1,151 @@
-import {
-    Button,
-    PortalModal,
-    SegmentedPanel,
-    SegmentedTabBar,
-} from "@/components/ui";
-import { Colors, Spacing, Typography } from "@/constants/designTokens";
+import { ConfirmModal, SegmentedPanel, SegmentedTabBar } from "@/components/ui";
+import { Colors, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
 import { JoinDetailMenuModal } from "@/feature/join/components";
 import { useCategories } from "@/hooks/common";
+import { useRoomByRoomId } from "@/hooks/queries/room";
 import { JoinBoardPanel, JoinHomePanel } from "@/sections/join";
-import { RoomService } from "@/service/room/roomService";
+import { roomService } from "@/service/room/roomService";
 import { formatRegionCodes } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import {
     ActivityIndicator,
     Alert,
     Pressable,
     StyleSheet,
-    Text,
     View,
 } from "react-native";
+import { Text } from "tamagui";
 
 export default function JoinDetailScreen() {
     const router = useRouter();
     const params = useLocalSearchParams<{ id: string }>();
     const { categories } = useCategories();
     const { user } = useAuth();
-    const [room, setRoom] = useState<any>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const [showMenu, setShowMenu] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [activeTab, setActiveTab] = useState<"home" | "board">("home");
 
     const roomId = params.id ? parseInt(params.id, 10) : null;
-    const isOperator = room?.member_id === user?.id;
 
-    useEffect(() => {
-        if (!roomId) {
-            setError("방 ID가 없습니다.");
-            setLoading(false);
-            return;
-        }
-
-        const fetchRoom = async () => {
-            try {
-                setLoading(true);
-                const roomService = new RoomService();
-                const data = await roomService.getRoomByRoomId(roomId);
-                if (data && data.length > 0) {
-                    setRoom(data[0]);
-                } else {
-                    setError("방을 찾을 수 없습니다.");
-                }
-            } catch (err: any) {
-                setError(
-                    err.message || "방 정보를 불러오는 중 오류가 발생했습니다."
-                );
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchRoom();
-    }, [roomId]);
-
-    if (loading) {
-        return (
-            <View style={styles.container}>
-                <CustomHeader onBackPress={() => router.back()} />
-                <View style={styles.loadingContainer}>
-                    <ActivityIndicator
-                        size="large"
-                        color={Colors.primary[300]}
-                    />
-                </View>
-            </View>
-        );
-    }
-
-    if (error || !room) {
+    // roomId가 null이면 조기 반환
+    if (!roomId) {
         return (
             <View style={styles.container}>
                 <CustomHeader onBackPress={() => router.back()} />
                 <View style={styles.errorContainer}>
-                    <Text style={styles.errorText}>
-                        {error || "방을 찾을 수 없습니다."}
-                    </Text>
+                    <Text style={styles.errorText}>방 ID가 없습니다.</Text>
                 </View>
             </View>
         );
     }
 
+    return (
+        <View style={styles.container}>
+            <CustomHeader
+                onBackPress={() => router.back()}
+                menuButton={
+                    <Suspense fallback={null}>
+                        <MenuButton
+                            roomId={roomId}
+                            user={user}
+                            setShowMenu={setShowMenu}
+                        />
+                    </Suspense>
+                }
+            />
+
+            <Suspense
+                fallback={
+                    <View style={styles.loadingContainer}>
+                        <ActivityIndicator
+                            size="large"
+                            color={Colors.primary[300]}
+                        />
+                    </View>
+                }
+            >
+                <JoinDetailContent
+                    roomId={roomId}
+                    user={user}
+                    categories={categories}
+                    showMenu={showMenu}
+                    setShowMenu={setShowMenu}
+                    activeTab={activeTab}
+                    setActiveTab={setActiveTab}
+                    setShowDeleteModal={setShowDeleteModal}
+                    router={router}
+                />
+            </Suspense>
+
+            {/* 삭제 확인 모달 */}
+            <ConfirmModal
+                visible={showDeleteModal}
+                onClose={() => setShowDeleteModal(false)}
+                onConfirm={async () => {
+                    try {
+                        await roomService.deleteRoomByRoomId(roomId);
+                        setShowDeleteModal(false);
+                        router.back();
+                    } catch (err: any) {
+                        Alert.alert(
+                            "오류",
+                            err.message || "쪼인 삭제 중 오류가 발생했습니다."
+                        );
+                    }
+                }}
+                content={
+                    <>
+                        <Text
+                            style={[
+                                Typography.subtitleLarge,
+                                { textAlign: "center" },
+                            ]}
+                        >
+                            모든 게시판 글이 삭제되요.{"\n"}가입한 멤버들과 다시
+                            모일 수 없어요.
+                        </Text>
+                    </>
+                }
+                confirmText="쪼인 삭제"
+                cancelText="유지하기"
+                confirmVariant="line"
+                cancelVariant="fill"
+            />
+        </View>
+    );
+}
+
+// Suspense 내부에서 사용할 컴포넌트
+function JoinDetailContent({
+    roomId,
+    user,
+    categories,
+    showMenu,
+    setShowMenu,
+    activeTab,
+    setActiveTab,
+    setShowDeleteModal,
+    router,
+}: {
+    roomId: number;
+    user: any;
+    categories: any;
+    showMenu: boolean;
+    setShowMenu: (show: boolean) => void;
+    activeTab: "home" | "board";
+    setActiveTab: (tab: "home" | "board") => void;
+    setShowDeleteModal: (show: boolean) => void;
+    router: any;
+}) {
+    const { data: room } = useRoomByRoomId(roomId);
+
     // 카테고리 이름 찾기
-    const category = categories?.find((cat) => cat.id === room.category_id);
+    const category = categories?.find(
+        (cat: any) => cat.id === room.category_id
+    );
     const categoryName = category
         ? category.second_depth
             ? `${category.first_depth} • ${category.second_depth}`
@@ -114,12 +164,7 @@ export default function JoinDetailScreen() {
     const members = room.room_member || [];
 
     return (
-        <View style={styles.container}>
-            <CustomHeader
-                onBackPress={() => router.back()}
-                onMenuPress={isOperator ? () => setShowMenu(true) : undefined}
-            />
-
+        <>
             {/* 탭 */}
             <View style={styles.tabs}>
                 <SegmentedTabBar
@@ -138,7 +183,7 @@ export default function JoinDetailScreen() {
                 roomId={roomId}
                 onClose={() => setShowMenu(false)}
                 onEdit={() => {
-                    // TODO: 쪼인 수정 페이지로 이동
+                    router.push(`/join/${roomId}/edit`);
                 }}
                 onMemberManagement={() => {
                     router.push(`/join/${roomId}/members`);
@@ -162,36 +207,17 @@ export default function JoinDetailScreen() {
             <SegmentedPanel value="board" active={activeTab}>
                 <JoinBoardPanel />
             </SegmentedPanel>
-
-            {/* 삭제 확인 모달 */}
-            <DeleteConfirmModal
-                visible={showDeleteModal}
-                onClose={() => setShowDeleteModal(false)}
-                onConfirm={async () => {
-                    try {
-                        const roomService = new RoomService();
-                        await roomService.deleteRoomByRoomId(roomId!);
-                        setShowDeleteModal(false);
-                        router.back();
-                    } catch (err: any) {
-                        Alert.alert(
-                            "오류",
-                            err.message || "쪼인 삭제 중 오류가 발생했습니다."
-                        );
-                    }
-                }}
-            />
-        </View>
+        </>
     );
 }
 
 // 커스텀 헤더 컴포넌트
 function CustomHeader({
     onBackPress,
-    onMenuPress,
+    menuButton,
 }: {
     onBackPress: () => void;
-    onMenuPress?: () => void;
+    menuButton?: React.ReactNode;
 }) {
     return (
         <View style={styles.header}>
@@ -202,16 +228,39 @@ function CustomHeader({
                     color={Colors.extra[700]}
                 />
             </Pressable>
-            {onMenuPress && (
-                <Pressable onPress={onMenuPress} style={styles.menuButton}>
-                    <MaterialIcons
-                        name="more-vert"
-                        size={24}
-                        color={Colors.extra[600]}
-                    />
-                </Pressable>
-            )}
+            {menuButton && <View style={styles.menuButton}>{menuButton}</View>}
         </View>
+    );
+}
+
+// 메뉴 버튼 컴포넌트 (Suspense 내부에서 사용)
+function MenuButton({
+    roomId,
+    user,
+    setShowMenu,
+}: {
+    roomId: number;
+    user: any;
+    setShowMenu: (show: boolean) => void;
+}) {
+    const { data: room } = useRoomByRoomId(roomId);
+    const isOperator = room?.member_id === user?.id;
+
+    if (!isOperator) {
+        return null;
+    }
+
+    return (
+        <Pressable
+            onPress={() => setShowMenu(true)}
+            style={styles.menuButtonInner}
+        >
+            <MaterialIcons
+                name="more-vert"
+                size={24}
+                color={Colors.extra[600]}
+            />
+        </Pressable>
     );
 }
 
@@ -256,82 +305,13 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
     },
+    menuButtonInner: {
+        width: 24,
+        height: 24,
+        alignItems: "center",
+        justifyContent: "center",
+    },
     tabs: {
         backgroundColor: Colors.white,
-    },
-});
-
-// 삭제 확인 모달 컴포넌트
-interface DeleteConfirmModalProps {
-    visible: boolean;
-    onClose: () => void;
-    onConfirm: () => void;
-}
-
-function DeleteConfirmModal({
-    visible,
-    onClose,
-    onConfirm,
-}: DeleteConfirmModalProps) {
-    return (
-        <PortalModal
-            visible={visible}
-            onRequestClose={onClose}
-            title="쪼인 삭제"
-            showHeader={true}
-        >
-            <View style={deleteModalStyles.container}>
-                <Text style={deleteModalStyles.message}>
-                    정말 쪼인을 삭제하시겠어요?{"\n"}
-                    삭제된 쪼인은 복구할 수 없어요.
-                </Text>
-                <View style={deleteModalStyles.buttonContainer}>
-                    <View style={deleteModalStyles.cancelButton}>
-                        <Button
-                            title="취소"
-                            onPress={onClose}
-                            variant="line"
-                            color="extra"
-                            size="large"
-                        />
-                    </View>
-                    <View style={deleteModalStyles.deleteButton}>
-                        <Button
-                            title="삭제"
-                            onPress={onConfirm}
-                            variant="fill"
-                            color="primary"
-                            size="large"
-                        />
-                    </View>
-                </View>
-            </View>
-        </PortalModal>
-    );
-}
-
-const deleteModalStyles = StyleSheet.create({
-    container: {
-        flex: 1,
-        padding: Spacing.lg,
-        justifyContent: "space-between",
-    },
-    message: {
-        ...Typography.bodyLarge,
-        color: Colors.extra[700],
-        textAlign: "center",
-        marginTop: 40,
-        lineHeight: 24,
-    },
-    buttonContainer: {
-        flexDirection: "row",
-        gap: 12,
-        marginBottom: 20,
-    },
-    cancelButton: {
-        flex: 1,
-    },
-    deleteButton: {
-        flex: 1,
     },
 });

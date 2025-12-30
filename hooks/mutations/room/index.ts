@@ -3,3 +3,5 @@
  */
 
 export { useInsertRoom } from "./useInsertRoom";
+export { useUpdateRoom } from "./useUpdateRoom";
+export type { UpdateRoomParams } from "./useUpdateRoom";

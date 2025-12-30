@@ -2,10 +2,8 @@
  * 방 생성 뮤테이션 훅
  */
 
-import { InsertRoomParams, RoomService } from "@/service/room/roomService";
+import { InsertRoomParams, roomService } from "@/service/room/roomService";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
-const roomService = new RoomService();
 
 export function useInsertRoom() {
     const queryClient = useQueryClient();
