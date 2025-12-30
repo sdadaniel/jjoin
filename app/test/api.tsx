@@ -96,7 +96,7 @@ export default function HomeScreen() {
     const roomService = new RoomService();
     const onFind = async () => {
         try {
-            const result = await roomService.find(null, 5);
+            const result = await roomService.findRoomByCategoryId(null, 5);
             console.log("onFind 결과: ", JSON.stringify(result, null, 2));
         } catch (error) {
             console.log("on Find error:", error);
@@ -104,7 +104,7 @@ export default function HomeScreen() {
     };
     const onGetByRid = async () => {
         try {
-            const result = await roomService.getByRId(10);
+            const result = await roomService.getRoomByRoomId(10);
             console.log("onGetByRid 결과: ", JSON.stringify(result, null, 2));
         } catch (error) {
             console.log("onGetByRid error:", error);
@@ -112,7 +112,7 @@ export default function HomeScreen() {
     };
     const onGetByMid = async () => {
         try {
-            const result = await roomService.getByMId(46);
+            const result = await roomService.getRoomByMemberId(46);
             console.log("onGetByMid 결과: ", JSON.stringify(result, null, 2));
         } catch (error) {
             console.log("onGetByRid error:", error);
@@ -120,7 +120,7 @@ export default function HomeScreen() {
     };
     const onFindMemberByRid = async () => {
         try {
-            const result = await roomService.findMemberByRId(11);
+            const result = await roomService.findMemberByRoomId(11);
             console.log(
                 "onFindMemberByRid 결과: ",
                 JSON.stringify(result, null, 2)
@@ -188,7 +188,7 @@ export default function HomeScreen() {
     };
     const onDeleteRoomById = async () => {
         try {
-            const result = await roomService.deleteRoomById(6);
+            const result = await roomService.deleteRoomByRoomId(6);
             console.log(
                 "onDeleteRoomById 결과: ",
                 JSON.stringify(result, null, 2)
@@ -199,7 +199,7 @@ export default function HomeScreen() {
     };
     const onUpdateMemberByRMId = async () => {
         try {
-            const result = await roomService.updateMemberByRMId({
+            const result = await roomService.updateMemberByRoomMemberId({
                 id: 2,
                 type: "NORMAL",
                 reason: "합격!",
@@ -215,7 +215,7 @@ export default function HomeScreen() {
     };
     const onDeleteMemberByRMId = async () => {
         try {
-            const result = await roomService.deleteMemberByRMId({
+            const result = await roomService.deleteMemberByRoomMemberId({
                 id: 2,
                 reason: "나가.",
                 treat_member_id: 11,
