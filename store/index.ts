@@ -4,3 +4,4 @@
 
 export { useUserStore } from "./userStore";
 export { useCategoriesStore } from "./categoriesStore";
+export { useLoadingStore } from "./loadingStore";

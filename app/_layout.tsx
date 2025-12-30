@@ -1,6 +1,7 @@
+import { GlobalLoadingIndicator } from "@/components/ui";
 import { ScreenStyles } from "@/constants/designTokens";
 import { AuthProvider, ToastProvider } from "@/context";
-import { PortalProvider } from "@gorhom/portal";
+import { PortalHost, PortalProvider } from "@gorhom/portal";
 import { defaultConfig } from "@tamagui/config/v4";
 import { TamaguiProvider, createTamagui } from "@tamagui/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -62,6 +63,8 @@ export default function RootLayout() {
                             </SafeAreaProvider>
                         </ToastProvider>
                     </AuthProvider>
+                    <PortalHost name="loading" />
+                    <GlobalLoadingIndicator />
                 </PortalProvider>
             </TamaguiProvider>
         </GestureHandlerRootView>
