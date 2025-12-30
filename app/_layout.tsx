@@ -3,6 +3,7 @@ import { AuthProvider, ToastProvider } from "@/context";
 import { PortalProvider } from "@gorhom/portal";
 import { defaultConfig } from "@tamagui/config/v4";
 import { TamaguiProvider, createTamagui } from "@tamagui/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { KeyboardAvoidingView, Platform } from "react-native";
@@ -21,6 +22,7 @@ declare module "@tamagui/core" {
     interface TamaguiCustomConfig extends Conf {}
 }
 
+const queryClient = new QueryClient();
 export default function RootLayout() {
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>
@@ -38,18 +40,22 @@ export default function RootLayout() {
                                                 : "height"
                                         }
                                     >
-                                        <Stack
-                                            screenOptions={{
-                                                headerShown: false,
-                                                contentStyle:
-                                                    ScreenStyles.contentStyle,
-                                            }}
-                                            initialRouteName="(service)"
+                                        <QueryClientProvider
+                                            client={queryClient}
                                         >
-                                            <Stack.Screen name="(service)" />
-                                            <Stack.Screen name="auth/sign-in" />
-                                            <Stack.Screen name="auth/sign-up" />
-                                        </Stack>
+                                            <Stack
+                                                screenOptions={{
+                                                    headerShown: false,
+                                                    contentStyle:
+                                                        ScreenStyles.contentStyle,
+                                                }}
+                                                initialRouteName="(service)"
+                                            >
+                                                <Stack.Screen name="(service)" />
+                                                <Stack.Screen name="auth/sign-in" />
+                                                <Stack.Screen name="auth/sign-up" />
+                                            </Stack>
+                                        </QueryClientProvider>
                                         <StatusBar style="auto" />
                                     </KeyboardAvoidingView>
                                 </SafeAreaView>
