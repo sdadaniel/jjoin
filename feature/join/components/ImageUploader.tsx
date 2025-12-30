@@ -8,7 +8,6 @@ import * as ImagePicker from "expo-image-picker";
 import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import DraggableFlatList, {
     RenderItemParams,
-    ScaleDecorator,
 } from "react-native-draggable-flatlist";
 
 export interface ImageUploaderProps {
@@ -23,13 +22,9 @@ export function ImageUploader({
     maxImages = 5,
 }: ImageUploaderProps) {
     const pickImage = async () => {
-        if (images.length >= maxImages) {
-            Alert.alert("알림", `최대 ${maxImages}개까지 업로드할 수 있어요`);
-            return;
-        }
-
         const permissionResult =
             await ImagePicker.requestMediaLibraryPermissionsAsync();
+        console.log({ permissionResult });
 
         if (!permissionResult.granted) {
             Alert.alert("권한 필요", "갤러리에 접근하려면 권한이 필요합니다.");
@@ -42,6 +37,7 @@ export function ImageUploader({
             quality: 0.8,
             allowsMultipleSelection: true,
         });
+        console.log({ result });
 
         if (!result.canceled && result.assets) {
             const newImages = result.assets.map((asset) => asset.uri);
@@ -68,37 +64,34 @@ export function ImageUploader({
         const isFirstImage = getIndex() === 0;
 
         return (
-            <ScaleDecorator>
-                <View style={styles.imageContainer}>
-                    <Pressable
-                        onLongPress={drag}
-                        disabled={isActive}
-                        style={[
-                            styles.imageWrapper,
-                            isActive && styles.imageWrapperActive,
-                        ]}
-                    >
-                        <Image source={{ uri: item }} style={styles.image} />
-                        {isFirstImage && (
-                            <View style={styles.representativeOverlay}>
-                                <Text style={styles.representativeText}>
-                                    대표
-                                </Text>
-                            </View>
-                        )}
-                    </Pressable>
-                    <Pressable
-                        style={styles.removeButton}
-                        onPress={() => removeImage(item)}
-                    >
-                        <MaterialIcons
-                            name="close"
-                            size={16}
-                            color={Colors.white}
-                        />
-                    </Pressable>
-                </View>
-            </ScaleDecorator>
+            <View style={styles.imageContainer}>
+                <Pressable
+                    onLongPress={drag}
+                    disabled={isActive}
+                    style={[
+                        styles.imageWrapper,
+                        isActive && styles.imageWrapperActive,
+                    ]}
+                >
+                    <Image source={{ uri: item }} style={styles.image} />
+                    {isFirstImage && (
+                        <View style={styles.representativeOverlay}>
+                            <Text style={styles.representativeText}>대표</Text>
+                        </View>
+                    )}
+                </Pressable>
+
+                <Pressable
+                    style={styles.removeButton}
+                    onPress={() => removeImage(item)}
+                >
+                    <MaterialIcons
+                        name="close"
+                        size={16}
+                        color={Colors.white}
+                    />
+                </Pressable>
+            </View>
         );
     };
 
@@ -175,6 +168,7 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.error,
         alignItems: "center",
         justifyContent: "center",
+        zIndex: 10,
         shadowColor: "#000",
         shadowOffset: {
             width: 0,
@@ -205,6 +199,7 @@ const styles = StyleSheet.create({
         borderBottomRightRadius: 8,
         alignItems: "center",
         justifyContent: "center",
+        zIndex: 1,
     },
     representativeText: {
         ...Typography.bodyMedium,
