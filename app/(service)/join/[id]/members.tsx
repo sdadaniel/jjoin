@@ -1,14 +1,14 @@
 import { Avatar, Button } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
-import { useRoomByRoomId } from "@/hooks/queries/room";
+import { useRoomByRoomIdNonSuspense } from "@/hooks/queries/room/useRoomByRoomIdNonSuspense";
 import { RoomMember } from "@/service/room/roomService";
+import { useLoadingStore } from "@/store";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Suspense, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
     Alert,
     Modal,
     Pressable,
@@ -37,19 +37,7 @@ export default function MemberManagementScreen() {
     return (
         <View style={styles.container}>
             <CustomHeader onBackPress={() => router.back()} />
-
-            <Suspense
-                fallback={
-                    <View style={styles.loadingContainer}>
-                        <ActivityIndicator
-                            size="large"
-                            color={Colors.primary[300]}
-                        />
-                    </View>
-                }
-            >
-                <MemberManagementContent roomId={roomId} />
-            </Suspense>
+            <MemberManagementContent roomId={roomId} />
         </View>
     );
 }
@@ -58,8 +46,23 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
     const { user } = useAuth();
     const queryClient = useQueryClient();
     const [showMenu, setShowMenu] = useState(false);
+    const setLoading = useLoadingStore((state) => state.setLoading);
 
-    const { data: room, error } = useRoomByRoomId(roomId);
+    const {
+        data: room,
+        error,
+        isLoading,
+        isFetching,
+    } = useRoomByRoomIdNonSuspense(roomId);
+
+    // 로딩 상태를 전역 store에 동기화
+    useEffect(() => {
+        setLoading(isLoading || isFetching);
+        // cleanup: 컴포넌트 unmount 시 로딩 상태 해제
+        return () => {
+            setLoading(false);
+        };
+    }, [isLoading, isFetching, setLoading]);
 
     if (error || !room) {
         return (

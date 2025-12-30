@@ -3,9 +3,9 @@ import { Colors, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
 import { JoinDetailMenuModal } from "@/feature/join/components";
 import { useCategories } from "@/hooks/common";
+import { useDeleteRoom } from "@/hooks/mutations/room";
 import { useRoomByRoomId } from "@/hooks/queries/room";
 import { JoinBoardPanel, JoinHomePanel } from "@/sections/join";
-import { roomService } from "@/service/room/roomService";
 import { formatRegionCodes } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -29,6 +29,24 @@ export default function JoinDetailScreen() {
     const [activeTab, setActiveTab] = useState<"home" | "board">("home");
 
     const roomId = params.id ? parseInt(params.id, 10) : null;
+
+    const deleteRoomMutation = useDeleteRoom();
+    const handleDeleteRoom = async () => {
+        if (!roomId) return;
+
+        deleteRoomMutation.mutate(roomId, {
+            onSuccess: () => {
+                setShowDeleteModal(false);
+                router.back();
+            },
+            onError: (err: Error) => {
+                Alert.alert(
+                    "오류",
+                    err.message || "쪼인 삭제 중 오류가 발생했습니다."
+                );
+            },
+        });
+    };
 
     // roomId가 null이면 조기 반환
     if (!roomId) {
@@ -84,26 +102,10 @@ export default function JoinDetailScreen() {
             <ConfirmModal
                 visible={showDeleteModal}
                 onClose={() => setShowDeleteModal(false)}
-                onConfirm={async () => {
-                    try {
-                        await roomService.deleteRoomByRoomId(roomId);
-                        setShowDeleteModal(false);
-                        router.back();
-                    } catch (err: any) {
-                        Alert.alert(
-                            "오류",
-                            err.message || "쪼인 삭제 중 오류가 발생했습니다."
-                        );
-                    }
-                }}
+                onConfirm={handleDeleteRoom}
                 content={
                     <>
-                        <Text
-                            style={[
-                                Typography.subtitleLarge,
-                                { textAlign: "center" },
-                            ]}
-                        >
+                        <Text style={[Typography.subtitleLarge]}>
                             모든 게시판 글이 삭제되요.{"\n"}가입한 멤버들과 다시
                             모일 수 없어요.
                         </Text>
