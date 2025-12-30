@@ -37,7 +37,6 @@ export function ImageUploader({
             quality: 0.8,
             allowsMultipleSelection: true,
         });
-        console.log({ result });
 
         if (!result.canceled && result.assets) {
             const newImages = result.assets.map((asset) => asset.uri);
@@ -132,7 +131,7 @@ const styles = StyleSheet.create({
         height: 116,
     },
     imageScrollContent: {
-        gap: 12,
+        gap: 10,
         paddingRight: 12,
         paddingTop: 8,
         paddingBottom: 8,
@@ -142,7 +141,7 @@ const styles = StyleSheet.create({
         width: 100,
         height: 100,
         position: "relative",
-        marginRight: 12,
+        // marginRight: 8,
     },
     imageWrapper: {
         width: 100,
@@ -151,7 +150,7 @@ const styles = StyleSheet.create({
         overflow: "hidden",
     },
     imageWrapperActive: {
-        opacity: 0.8,
+        opacity: 0.6,
     },
     image: {
         width: "100%",
