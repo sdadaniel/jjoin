@@ -7,6 +7,7 @@ import {
 } from "@/constants/designTokens";
 import { useAuthGuard } from "@/hooks/common";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import {
     Alert,
@@ -137,7 +138,7 @@ export default function HomeScreen() {
     }, [selectedInterest]);
 
     const handlePrimaryCTA = () => {
-        console.log("쪼인 만들기");
+        router.push("/join/create");
     };
 
     const handleJoinPress = (item: JoinItem) => {
