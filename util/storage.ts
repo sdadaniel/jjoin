@@ -80,7 +80,6 @@ export function resolveSupabaseImageUrl(
         return undefined;
     }
     if (path.startsWith("http://") || path.startsWith("https://")) {
-        console.log("[resolveSupabaseImageUrl] already full URL:", path);
         return path;
     }
 
