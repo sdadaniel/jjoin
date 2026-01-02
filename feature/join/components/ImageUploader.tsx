@@ -3,6 +3,10 @@
  */
 
 import { Colors, Typography } from "@/constants/designTokens";
+import {
+    resolveSupabaseImageUrl,
+    STORAGE_BUCKET_POST_IMAGE,
+} from "@/util/storage";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as ImagePicker from "expo-image-picker";
 import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
@@ -24,7 +28,6 @@ export function ImageUploader({
     const pickImage = async () => {
         const permissionResult =
             await ImagePicker.requestMediaLibraryPermissionsAsync();
-        console.log({ permissionResult });
 
         if (!permissionResult.granted) {
             Alert.alert("권한 필요", "갤러리에 접근하려면 권한이 필요합니다.");
@@ -72,7 +75,15 @@ export function ImageUploader({
                         isActive && styles.imageWrapperActive,
                     ]}
                 >
-                    <Image source={{ uri: item }} style={styles.image} />
+                    <Image
+                        source={{
+                            uri: resolveSupabaseImageUrl(
+                                item,
+                                STORAGE_BUCKET_POST_IMAGE
+                            ),
+                        }}
+                        style={styles.image}
+                    />
                     {isFirstImage && (
                         <View style={styles.representativeOverlay}>
                             <Text style={styles.representativeText}>대표</Text>
