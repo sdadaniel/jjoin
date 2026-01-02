@@ -28,6 +28,15 @@ export default function TabsLayout() {
                 const activeRoute = state.routeNames[state.index] as RouteName;
                 const activeTab = routeToTabKey[activeRoute] ?? "home";
 
+                // join/index 화면에서는 탭바를 숨김
+                if (
+                    !["home/index", "join/index", "profile/index"].includes(
+                        activeRoute
+                    )
+                ) {
+                    return null;
+                }
+
                 return (
                     <BottomTabBar
                         activeTab={activeTab}
