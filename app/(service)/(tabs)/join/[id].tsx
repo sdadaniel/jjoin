@@ -1,12 +1,7 @@
-import {
-    ConfirmModal,
-    FAB,
-    SegmentedPanel,
-    SegmentedTabBar,
-} from "@/components/ui";
+import { FAB, SegmentedPanel, SegmentedTabBar } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
-import { JoinDetailMenuModal } from "@/feature/join/components";
+import { MenuModal } from "@/feature/join/components";
 import { useCategories } from "@/hooks/common";
 import { useDeleteRoom } from "@/hooks/mutations/room";
 import { useRoomByRoomId } from "@/hooks/queries/room";
@@ -84,13 +79,15 @@ export default function JoinDetailScreen() {
             <CustomHeader
                 onBackPress={() => router.push("/join")}
                 menuButton={
-                    <Suspense fallback={null}>
-                        <MenuButton
-                            roomId={roomId}
-                            user={user}
-                            setShowMenu={setShowMenu}
-                        />
-                    </Suspense>
+                    activeTab === "home" ? (
+                        <Suspense fallback={null}>
+                            <MenuButton
+                                roomId={roomId}
+                                user={user}
+                                setShowMenu={setShowMenu}
+                            />
+                        </Suspense>
+                    ) : null
                 }
             />
 
@@ -112,29 +109,12 @@ export default function JoinDetailScreen() {
                     setShowMenu={setShowMenu}
                     activeTab={activeTab}
                     setActiveTab={setActiveTab}
+                    showDeleteModal={showDeleteModal}
                     setShowDeleteModal={setShowDeleteModal}
+                    handleDeleteRoom={handleDeleteRoom}
                     router={router}
                 />
             </Suspense>
-
-            {/* 삭제 확인 모달 */}
-            <ConfirmModal
-                visible={showDeleteModal}
-                onClose={() => setShowDeleteModal(false)}
-                onConfirm={handleDeleteRoom}
-                content={
-                    <>
-                        <Text style={[Typography.subtitleLarge]}>
-                            모든 게시판 글이 삭제되요.{"\n"}가입한 멤버들과 다시
-                            모일 수 없어요.
-                        </Text>
-                    </>
-                }
-                confirmText="쪼인 삭제"
-                cancelText="유지하기"
-                confirmVariant="line"
-                cancelVariant="fill"
-            />
         </View>
     );
 }
@@ -148,7 +128,9 @@ function JoinDetailContent({
     setShowMenu,
     activeTab,
     setActiveTab,
+    showDeleteModal,
     setShowDeleteModal,
+    handleDeleteRoom,
     router,
 }: {
     roomId: number;
@@ -158,7 +140,9 @@ function JoinDetailContent({
     setShowMenu: (show: boolean) => void;
     activeTab: "home" | "board";
     setActiveTab: (tab: "home" | "board") => void;
+    showDeleteModal: boolean;
     setShowDeleteModal: (show: boolean) => void;
+    handleDeleteRoom: () => void;
     router: any;
 }) {
     const { data: room } = useRoomByRoomId(roomId);
@@ -203,19 +187,29 @@ function JoinDetailContent({
             </View>
 
             {/* 더보기 메뉴 */}
-            <JoinDetailMenuModal
+            <MenuModal
                 visible={showMenu}
-                roomId={roomId}
                 onClose={() => setShowMenu(false)}
-                onEdit={() => {
-                    router.push(`/(tabs)/join/${roomId}/edit`);
-                }}
-                onMemberManagement={() => {
-                    router.push(`/(tabs)/join/${roomId}/members`);
-                }}
-                onDelete={() => {
-                    setShowDeleteModal(true);
-                }}
+                menuItems={[
+                    {
+                        label: "쪼인 수정",
+                        onPress: () => {
+                            router.push(`/(tabs)/join/${roomId}/edit`);
+                        },
+                    },
+                    {
+                        label: "멤버 관리",
+                        onPress: () => {
+                            router.push(`/(tabs)/join/${roomId}/members`);
+                        },
+                    },
+                    {
+                        label: "쪼인 삭제",
+                        onPress: () => {
+                            setShowDeleteModal(true);
+                        },
+                    },
+                ]}
             />
 
             {/* 쪼인 홈 */}
@@ -227,6 +221,9 @@ function JoinDetailContent({
                     recruitmentStatus={recruitmentStatus}
                     isRecruiting={isRecruiting}
                     members={members}
+                    showDeleteModal={showDeleteModal}
+                    onCloseDeleteModal={() => setShowDeleteModal(false)}
+                    onConfirmDelete={handleDeleteRoom}
                 />
             </SegmentedPanel>
 

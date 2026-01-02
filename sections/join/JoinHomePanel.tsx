@@ -1,4 +1,4 @@
-import { Avatar } from "@/components/ui";
+import { Avatar, ConfirmModal } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -10,6 +10,9 @@ export interface JoinHomePanelProps {
     recruitmentStatus: string;
     isRecruiting: boolean;
     members: any[];
+    showDeleteModal: boolean;
+    onCloseDeleteModal: () => void;
+    onConfirmDelete: () => void;
 }
 
 export default function JoinHomePanel({
@@ -19,13 +22,17 @@ export default function JoinHomePanel({
     recruitmentStatus,
     isRecruiting,
     members,
+    showDeleteModal,
+    onCloseDeleteModal,
+    onConfirmDelete,
 }: JoinHomePanelProps) {
     return (
-        <ScrollView
-            style={styles.scrollView}
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-        >
+        <>
+            <ScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+            >
             {/* 쪼인 정보 섹션 */}
             <View style={styles.infoSection}>
                 {/* 카테고리 */}
@@ -112,6 +119,26 @@ export default function JoinHomePanel({
                 </View>
             </View>
         </ScrollView>
+
+        {/* 삭제 확인 모달 */}
+        <ConfirmModal
+            visible={showDeleteModal}
+            onClose={onCloseDeleteModal}
+            onConfirm={onConfirmDelete}
+            content={
+                <>
+                    <Text style={[Typography.subtitleLarge]}>
+                        모든 게시판 글이 삭제되요.{"\n"}가입한 멤버들과 다시
+                        모일 수 없어요.
+                    </Text>
+                </>
+            }
+            confirmText="쪼인 삭제"
+            cancelText="유지하기"
+            confirmVariant="line"
+            cancelVariant="fill"
+        />
+        </>
     );
 }
 
