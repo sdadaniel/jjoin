@@ -15,6 +15,7 @@ interface HeaderProps {
     /**
      * 커스텀 스타일
      */
+    rightSection?: React.ReactNode;
     style?: object;
 }
 
@@ -22,7 +23,12 @@ interface HeaderProps {
  * 재사용 가능한 헤더 컴포넌트
  * 뒤로가기 버튼과 타이틀을 포함합니다.
  */
-export const Header = ({ title, onBackPress, style }: HeaderProps) => {
+export const Header = ({
+    title,
+    onBackPress,
+    style,
+    rightSection,
+}: HeaderProps) => {
     return (
         <View style={[styles.header, style]}>
             {onBackPress ? (
@@ -37,7 +43,7 @@ export const Header = ({ title, onBackPress, style }: HeaderProps) => {
                 <View style={styles.backButton} />
             )}
             <Text style={styles.headerTitle}>{title}</Text>
-            <View style={styles.headerSpacer} />
+            {rightSection ? rightSection : <View style={styles.headerSpacer} />}
         </View>
     );
 };
