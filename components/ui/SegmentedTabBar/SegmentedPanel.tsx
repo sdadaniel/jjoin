@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 const SegmentedPanel = ({
     value,
@@ -10,10 +10,21 @@ const SegmentedPanel = ({
     children: React.ReactNode;
 }) => {
     return (
-        <View style={{ display: value === active ? "flex" : "none" }}>
+        <View
+            style={[
+                styles.container,
+                { display: value === active ? "flex" : "none" },
+            ]}
+        >
             {children}
         </View>
     );
 };
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
+});
 
 export default SegmentedPanel;
