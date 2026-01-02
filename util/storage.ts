@@ -6,6 +6,10 @@ import { supabase } from "./supabase";
 export const STORAGE_BUCKET_PROFILE_IMAGE = "profile-image";
 export const STORAGE_BUCKET_POST_IMAGE = "post-image";
 
+export type StorageBucket =
+    | typeof STORAGE_BUCKET_PROFILE_IMAGE
+    | typeof STORAGE_BUCKET_POST_IMAGE;
+
 /**
  * 버킷이 public인지 확인
  */
@@ -68,7 +72,10 @@ export async function checkFileExists(path: string): Promise<boolean> {
  * Supabase 스토리지 내 public/profile-image 경로를 절대 URL로 변환.
  * 이미 절대 URL이면 그대로 반환합니다.
  */
-export function resolveSupabaseImageUrl(path?: string | null) {
+export function resolveSupabaseImageUrl(
+    path?: string | null,
+    bucket: StorageBucket = STORAGE_BUCKET_PROFILE_IMAGE
+) {
     if (!path) {
         return undefined;
     }
@@ -77,9 +84,7 @@ export function resolveSupabaseImageUrl(path?: string | null) {
         return path;
     }
 
-    const { data } = supabase.storage
-        .from(STORAGE_BUCKET_PROFILE_IMAGE)
-        .getPublicUrl(path);
+    const { data } = supabase.storage.from(bucket).getPublicUrl(path);
 
     return data.publicUrl;
 }
