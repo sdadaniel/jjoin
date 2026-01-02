@@ -124,17 +124,17 @@ function PostDetailContent({
                 </View>
             );
         }
-
         const member = post.member;
         const nickname = member?.nickname || "이름 없음";
         const avatarUrl = member?.file_url
             ? resolveSupabaseImageUrl(member.file_url)
             : undefined;
 
-        // 좋아요 수 계산
-        const likeCount = Array.isArray(post.post_likey)
-            ? post.post_likey.length
-            : 0;
+        // 좋아요 수 계산 (post_likey는 [{ count: number }] 형태)
+        const likeCount =
+            Array.isArray(post.post_likey) && post.post_likey.length > 0
+                ? post.post_likey[0].count
+                : 0;
         const isLiked = post.my_count && post.my_count.length > 0;
 
         // 이미지 URL 배열

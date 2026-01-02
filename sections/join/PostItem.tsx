@@ -32,8 +32,11 @@ export const PostItem = ({ post }: PostItemProps) => {
         ? resolveSupabaseImageUrl(member.file_url)
         : undefined;
 
-    // 좋아요 수 계산
-    const likeCount = post.post_likey?.length || 0;
+    // 좋아요 수 계산 (post_likey는 [{ count: number }] 형태)
+    const likeCount =
+        Array.isArray(post.post_likey) && post.post_likey.length > 0
+            ? post.post_likey[0].count
+            : 0;
     // 댓글 수는 reply 테이블에서 가져와야 하지만, 현재 데이터 구조에는 없음
     const commentCount = 0; // TODO: reply 데이터 추가 필요
 

@@ -37,7 +37,7 @@ export class ContentService {
         }
 
         // my_count 필터링은 클라이언트 측에서 처리
-        if (post?.my_count) {
+        if (post?.my_count && Array.isArray(post.my_count)) {
             post.my_count = post.my_count.filter(
                 (like: any) => like.member_id === member_id
             );
