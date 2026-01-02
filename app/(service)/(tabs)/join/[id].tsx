@@ -82,7 +82,7 @@ export default function JoinDetailScreen() {
     return (
         <View style={styles.container}>
             <CustomHeader
-                onBackPress={() => router.back()}
+                onBackPress={() => router.push("/join")}
                 menuButton={
                     <Suspense fallback={null}>
                         <MenuButton
