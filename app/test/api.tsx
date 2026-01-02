@@ -263,15 +263,15 @@ export default function HomeScreen() {
      * content service
      */
     const contentService = new ContentService();
-    const onFindPostByRId = async () => {
+    const onFindPostByRoomId = async () => {
         try {
-            const result = await contentService.findPostByRId(11, 43);
+            const result = await contentService.findPostByRoomId(11, 43);
             console.log(
-                "onFindPostByRId 결과: ",
+                "onFindPostByRoomId 결과: ",
                 JSON.stringify(result, null, 2)
             );
         } catch (error) {
-            console.log("onFindPostByRId error:", error);
+            console.log("onFindPostByRoomId error:", error);
         }
     };
 
@@ -478,7 +478,7 @@ export default function HomeScreen() {
                 </View>
                 <View>
                     <Text>------------------CONTENT----------------</Text>
-                    <Button title="findBoard" onPress={onFindPostByRId} />
+                    <Button title="findBoard" onPress={onFindPostByRoomId} />
                     <Button title="getBoardById" onPress={onGetPostById} />
                     <Button title="insertBoard" onPress={onInsertPost} />
                     <Button
