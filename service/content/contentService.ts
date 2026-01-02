@@ -27,13 +27,22 @@ export class ContentService {
     async getPostById(id: number, member_id: number): Promise<any> {
         let { data: post, error } = await supabase
             .from("room_post")
-            .select("*,my_count:post_likey(*),post_likey(count)")
+            .select("*,member(*),my_count:post_likey(*),post_likey(count)")
             .eq("id", id)
-            .eq("post_likey.member_id", member_id)
-            .is("deleted_at", null);
+            .is("deleted_at", null)
+            .single();
+
         if (error) {
             throw error;
         }
+
+        // my_count 필터링은 클라이언트 측에서 처리
+        if (post?.my_count) {
+            post.my_count = post.my_count.filter(
+                (like: any) => like.member_id === member_id
+            );
+        }
+
         return post;
     }
     async insertPost(insertPost: any): Promise<any> {
@@ -96,13 +105,27 @@ export class ContentService {
     async findReplyByBId(id: number, member_id: number): Promise<any> {
         let { data: reply, error } = await supabase
             .from("reply")
-            .select("*,my_count:reply_likey(*),reply_likey(count)")
+            .select("*,member(*),my_count:reply_likey(*),reply_likey(count)")
             .eq("post_id", id)
-            .eq("reply_likey.member_id", member_id)
-            .is("deleted_at", null);
+            .is("deleted_at", null)
+            .order("created_at", { ascending: true });
+
         if (error) {
             throw error;
         }
+
+        // my_count 필터링은 클라이언트 측에서 처리
+        if (reply && Array.isArray(reply)) {
+            reply = reply.map((item: any) => {
+                if (item?.my_count) {
+                    item.my_count = item.my_count.filter(
+                        (like: any) => like.member_id === member_id
+                    );
+                }
+                return item;
+            });
+        }
+
         return reply;
     }
     async insertReply(insertReply: any): Promise<any> {

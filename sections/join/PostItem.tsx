@@ -3,7 +3,8 @@ import { Colors, Typography } from "@/constants/designTokens";
 import type { Post } from "@/hooks/queries/post";
 import { resolveSupabaseImageUrl } from "@/util/storage";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 /**
  * 날짜를 "YYYY. M. D" 형식으로 포맷팅
@@ -21,6 +22,7 @@ interface PostItemProps {
 }
 
 export const PostItem = ({ post }: PostItemProps) => {
+    const router = useRouter();
     const member = post.member;
     const nickname = member?.nickname || "이름 없음";
     const avatarUrl = member?.file_url
@@ -37,8 +39,12 @@ export const PostItem = ({ post }: PostItemProps) => {
     const hasImages = images.length > 0;
     const firstImage = hasImages ? images[0] : null;
 
+    const handlePress = () => {
+        router.push(`/(tabs)/join/${post.room_id}/post/${post.id}` as any);
+    };
+
     return (
-        <View style={styles.postItem}>
+        <Pressable style={styles.postItem} onPress={handlePress}>
             {/* 작성자 정보 */}
             <View style={styles.authorRow}>
                 <View style={styles.avatarContainer}>
@@ -103,7 +109,7 @@ export const PostItem = ({ post }: PostItemProps) => {
                     {formatPostDate(post.created_at)}
                 </Text>
             </View>
-        </View>
+        </Pressable>
     );
 };
 
