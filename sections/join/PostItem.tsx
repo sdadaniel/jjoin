@@ -1,7 +1,10 @@
 import { Avatar } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import type { Post } from "@/hooks/queries/post";
-import { resolveSupabaseImageUrl } from "@/util/storage";
+import {
+    resolveSupabaseImageUrl,
+    STORAGE_BUCKET_POST_IMAGE,
+} from "@/util/storage";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useRouter } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
@@ -67,7 +70,10 @@ export const PostItem = ({ post }: PostItemProps) => {
                     <View style={styles.imageContainer}>
                         <Image
                             source={{
-                                uri: resolveSupabaseImageUrl(firstImage),
+                                uri: resolveSupabaseImageUrl(
+                                    firstImage,
+                                    STORAGE_BUCKET_POST_IMAGE
+                                ),
                             }}
                             style={styles.image}
                             resizeMode="cover"
