@@ -26,7 +26,6 @@ export default function JoinBoardPanel({ roomId }: JoinBoardPanelProps) {
     const { user } = useAuth();
     const memberId = user?.id || null;
     const setLoading = useLoadingStore((state) => state.setLoading);
-    console.log({ roomId });
 
     const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
         usePostsByRoomId(roomId, memberId);
@@ -59,23 +58,25 @@ export default function JoinBoardPanel({ roomId }: JoinBoardPanelProps) {
     }
 
     return (
-        <FlatList
-            data={posts}
-            renderItem={renderItem}
-            keyExtractor={(item) => item.id.toString()}
-            contentContainerStyle={styles.listContainer}
-            onEndReached={handleEndReached}
-            onEndReachedThreshold={0.5}
-            ListEmptyComponent={<EmptyState />}
-            ListFooterComponent={
-                isFetchingNextPage ? (
-                    <View style={styles.footerLoader}>
-                        <Text style={styles.loadingText}>로딩 중...</Text>
-                    </View>
-                ) : null
-            }
-            showsVerticalScrollIndicator={false}
-        />
+        <View style={styles.container}>
+            <FlatList
+                data={posts}
+                renderItem={renderItem}
+                keyExtractor={(item) => item.id.toString()}
+                contentContainerStyle={styles.listContainer}
+                onEndReached={handleEndReached}
+                onEndReachedThreshold={0.5}
+                ListEmptyComponent={<EmptyState />}
+                ListFooterComponent={
+                    isFetchingNextPage ? (
+                        <View style={styles.footerLoader}>
+                            <Text style={styles.loadingText}>로딩 중...</Text>
+                        </View>
+                    ) : null
+                }
+                showsVerticalScrollIndicator={false}
+            />
+        </View>
     );
 }
 
@@ -83,6 +84,8 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: Colors.white,
+        overflow: "visible",
+        position: "relative",
     },
     listContainer: {
         paddingBottom: 100,
