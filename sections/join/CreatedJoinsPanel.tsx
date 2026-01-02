@@ -72,7 +72,7 @@ export default function CreatedJoinsPanel() {
             imageUrl={item.imageUrl}
             isOperator={item.isOperator}
             onPress={() => {
-                router.push(`/(tabs)/join/${item.id}`);
+                router.push(`/join/${item.id}`);
             }}
         />
     );
@@ -99,7 +99,7 @@ export default function CreatedJoinsPanel() {
                     <Button
                         title="쪼인 만들기"
                         onPress={() => {
-                            router.push("/(tabs)/join/create");
+                            router.push("/join/create");
                         }}
                         variant="line"
                         color="extra"

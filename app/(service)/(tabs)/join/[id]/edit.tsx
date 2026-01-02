@@ -175,7 +175,7 @@ export default function EditJoinScreen() {
     // 성공 모달 확인 (첫 게시글 작성)
     const handleConfirmSuccess = () => {
         setShowSuccessModal(false);
-        router.push(`/(tabs)/join/${roomId}/post/create`);
+        router.push(`/join/${roomId}/post/create`);
     };
 
     // 성공 모달 취소 (닫기)
