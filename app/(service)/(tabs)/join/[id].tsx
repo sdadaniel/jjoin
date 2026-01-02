@@ -1,4 +1,9 @@
-import { ConfirmModal, SegmentedPanel, SegmentedTabBar } from "@/components/ui";
+import {
+    ConfirmModal,
+    FAB,
+    SegmentedPanel,
+    SegmentedTabBar,
+} from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
 import { JoinDetailMenuModal } from "@/feature/join/components";
@@ -179,6 +184,10 @@ function JoinDetailContent({
     // 멤버 목록
     const members = room.room_member || [];
 
+    const handleCreatePost = () => {
+        router.push(`/(tabs)/join/${roomId}/post/create` as any);
+    };
+
     return (
         <>
             {/* 탭 */}
@@ -225,6 +234,12 @@ function JoinDetailContent({
             <SegmentedPanel value="board" active={activeTab}>
                 <JoinBoardPanel roomId={roomId} />
             </SegmentedPanel>
+
+            <FAB
+                label="게시글 작성"
+                onPress={handleCreatePost}
+                visible={activeTab === "board"}
+            />
         </>
     );
 }
