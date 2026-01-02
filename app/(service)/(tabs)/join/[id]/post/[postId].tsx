@@ -9,11 +9,13 @@ import {
 import { useAuth } from "@/context";
 import { usePostByPostId } from "@/hooks/queries/post";
 import { useRepliesByPostId } from "@/hooks/queries/reply";
-import { resolveSupabaseImageUrl } from "@/util/storage";
+import {
+    resolveSupabaseImageUrl,
+    STORAGE_BUCKET_POST_IMAGE,
+} from "@/util/storage";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { useNavigation } from "@react-navigation/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import {
     ActivityIndicator,
     Dimensions,
@@ -48,31 +50,6 @@ export default function PostDetailScreen() {
     const roomId = params.id ? parseInt(params.id, 10) : null;
     const postId = params.postId ? parseInt(params.postId, 10) : null;
     const memberId = user?.id || null;
-
-    // Router stack 확인용
-    const navigation = useNavigation();
-
-    useEffect(() => {
-        const state = navigation.getState();
-        const canGoBack = navigation.canGoBack();
-
-        console.log("=== Router Stack Info ===");
-        console.log("Can go back:", canGoBack);
-        console.log("Navigation state:", JSON.stringify(state, null, 2));
-        console.log(
-            "Routes:",
-            state?.routes?.map((route) => ({
-                name: route.name,
-                key: route.key,
-                params: route.params,
-            }))
-        );
-        console.log("Current index:", state?.index);
-        console.log("========================");
-
-        // Alert로도 확인 가능 (원하면 주석 해제)
-        // Alert.alert("Stack Info", `Can go back: ${canGoBack}\nRoutes: ${state?.routes?.length || 0}`);
-    }, [navigation]);
 
     if (!postId || !roomId) {
         return (
@@ -185,6 +162,9 @@ function PostDetailContent({
     // 이미지 URL 배열
     const images = post.file_url || [];
     const hasImages = images.length > 0;
+    console.log({
+        images: resolveSupabaseImageUrl(images[0], STORAGE_BUCKET_POST_IMAGE),
+    });
 
     // 댓글 수
     const commentCount = replies.length;
@@ -249,7 +229,10 @@ function PostDetailContent({
                                 <View style={styles.imageItem}>
                                     <Image
                                         source={{
-                                            uri: resolveSupabaseImageUrl(item),
+                                            uri: resolveSupabaseImageUrl(
+                                                item,
+                                                STORAGE_BUCKET_POST_IMAGE
+                                            ),
                                         }}
                                         style={styles.carouselImage}
                                         resizeMode="cover"
@@ -476,6 +459,7 @@ const styles = StyleSheet.create({
     carouselImage: {
         width: "100%",
         height: "100%",
+        objectFit: "cover",
     },
     imageIndicator: {
         position: "absolute",
