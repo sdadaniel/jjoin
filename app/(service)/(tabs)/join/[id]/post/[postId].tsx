@@ -7,7 +7,9 @@ import {
     Typography,
 } from "@/constants/designTokens";
 import { useAuth } from "@/context";
+import { MenuModal } from "@/feature/join/components";
 import { CommentInput, CommentItem } from "@/feature/post/components";
+import { useDeletePost } from "@/hooks/mutations/post";
 import { usePostByPostId } from "@/hooks/queries/post";
 import { useRepliesByPostId } from "@/hooks/queries/reply";
 import {
@@ -16,9 +18,10 @@ import {
 } from "@/util/storage";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import {
     ActivityIndicator,
+    Alert,
     Dimensions,
     FlatList,
     Image,
@@ -40,26 +43,21 @@ export default function PostDetailScreen() {
     const postId = params.postId ? parseInt(params.postId, 10) : null;
     const memberId = user?.id || null;
 
+    useEffect(() => {
+        if (!postId || !roomId) {
+            Alert.alert("알림", "올바르지 않은 접근입니다.", [
+                {
+                    text: "확인",
+                    onPress: () => {
+                        router.back();
+                    },
+                },
+            ]);
+        }
+    }, [postId, roomId, router]);
+
     if (!postId || !roomId) {
-        return (
-            <View style={styles.container}>
-                <Header
-                    title="게시글"
-                    onBackPress={() => {
-                        if (roomId) {
-                            router.push(
-                                `/(tabs)/join/${roomId}?tab=board` as any
-                            );
-                        } else {
-                            router.back();
-                        }
-                    }}
-                />
-                <View style={styles.errorContainer}>
-                    <Text style={styles.errorText}>게시글 ID가 없습니다.</Text>
-                </View>
-            </View>
-        );
+        return null;
     }
 
     return (
@@ -98,102 +96,63 @@ function PostDetailContent({
     const { data: replies = [] } = useRepliesByPostId(postId, memberId);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [commentText, setCommentText] = useState("");
+    const [showMenu, setShowMenu] = useState(false);
+    const deletePostMutation = useDeletePost();
 
-    if (isLoading) {
-        return (
-            <>
-                <Header
-                    title="게시글"
-                    onBackPress={() =>
-                        router.push(`/(tabs)/join/${roomId}?tab=board` as any)
-                    }
-                />
+    const handleBackPress = () => {
+        router.push(`/(tabs)/join/${roomId}?tab=board` as any);
+    };
+
+    const renderBody = () => {
+        if (isLoading) {
+            return (
                 <View style={styles.loadingContainer}>
                     <ActivityIndicator
                         size="large"
                         color={Colors.primary[300]}
                     />
                 </View>
-            </>
-        );
-    }
+            );
+        }
 
-    if (error || !post) {
-        return (
-            <>
-                <Header
-                    title="게시글"
-                    onBackPress={() =>
-                        router.push(`/(tabs)/join/${roomId}?tab=board` as any)
-                    }
-                />
+        if (error || !post) {
+            return (
                 <View style={styles.errorContainer}>
                     <Text style={styles.errorText}>
                         게시글을 불러올 수 없습니다.
                     </Text>
                 </View>
-            </>
-        );
-    }
+            );
+        }
 
-    const member = post.member;
-    const nickname = member?.nickname || "이름 없음";
-    const avatarUrl = member?.file_url
-        ? resolveSupabaseImageUrl(member.file_url)
-        : undefined;
+        const member = post.member;
+        const nickname = member?.nickname || "이름 없음";
+        const avatarUrl = member?.file_url
+            ? resolveSupabaseImageUrl(member.file_url)
+            : undefined;
 
-    // 좋아요 수 계산
-    const likeCount = Array.isArray(post.post_likey)
-        ? post.post_likey.length
-        : 0;
-    const isLiked = post.my_count && post.my_count.length > 0;
+        // 좋아요 수 계산
+        const likeCount = Array.isArray(post.post_likey)
+            ? post.post_likey.length
+            : 0;
+        const isLiked = post.my_count && post.my_count.length > 0;
 
-    // 이미지 URL 배열
-    const images = post.file_url || [];
-    const hasImages = images.length > 0;
+        // 이미지 URL 배열
+        const images = post.file_url || [];
+        const hasImages = images.length > 0;
 
-    // 댓글 수
-    const commentCount = replies.length;
+        // 댓글 수
+        const commentCount = replies.length;
 
-    // 게시글 작성자인지 확인
-    const isPostAuthor = memberId === post.member_id;
+        const handleImageScroll = (event: any) => {
+            const contentOffsetX = event.nativeEvent.contentOffset.x;
+            const currentIndex = Math.round(
+                contentOffsetX / event.nativeEvent.layoutMeasurement.width
+            );
+            setCurrentImageIndex(currentIndex);
+        };
 
-    const handleImageScroll = (event: any) => {
-        const contentOffsetX = event.nativeEvent.contentOffset.x;
-        const currentIndex = Math.round(
-            contentOffsetX / event.nativeEvent.layoutMeasurement.width
-        );
-        setCurrentImageIndex(currentIndex);
-    };
-
-    return (
-        <>
-            {/* Header */}
-            <View style={styles.header}>
-                <Pressable
-                    onPress={() =>
-                        router.push(`/(tabs)/join/${roomId}?tab=board` as any)
-                    }
-                    style={styles.backButton}
-                >
-                    <MaterialIcons
-                        name="arrow-back-ios"
-                        size={24}
-                        color={Colors.extra[700]}
-                    />
-                </Pressable>
-                {isPostAuthor && (
-                    <Pressable style={styles.moreButton}>
-                        <MaterialIcons
-                            name="more-vert"
-                            size={24}
-                            color={Colors.extra[600]}
-                        />
-                    </Pressable>
-                )}
-                {!isPostAuthor && <View style={styles.moreButton} />}
-            </View>
-
+        return (
             <ScrollView
                 style={styles.scrollView}
                 contentContainerStyle={styles.scrollContent}
@@ -321,6 +280,78 @@ function PostDetailContent({
                     />
                 </View>
             </ScrollView>
+        );
+    };
+
+    const isPostAuthor = post && memberId === post.member_id;
+
+    const handleEditPost = () => {
+        router.push(`/join/${roomId}/post/${postId}/edit` as any);
+    };
+
+    const executeDeletePost = () => {
+        deletePostMutation.mutate(postId, {
+            onSuccess: () => {
+                router.push(`/(tabs)/join/${roomId}?tab=board` as any);
+            },
+            onError: (err: Error) => {
+                Alert.alert(
+                    "오류",
+                    err.message || "게시글 삭제 중 오류가 발생했습니다."
+                );
+            },
+        });
+    };
+
+    const handleDeletePost = () => {
+        Alert.alert("게시글 삭제", "게시글을 삭제하시겠습니까?", [
+            {
+                text: "취소",
+                style: "cancel",
+            },
+            {
+                text: "삭제",
+                style: "destructive",
+                onPress: executeDeletePost,
+            },
+        ]);
+    };
+
+    return (
+        <>
+            <Header
+                title="게시글"
+                onBackPress={handleBackPress}
+                rightSection={
+                    isPostAuthor ? (
+                        <Pressable
+                            style={styles.moreButton}
+                            onPress={() => setShowMenu(true)}
+                        >
+                            <MaterialIcons
+                                name="more-vert"
+                                size={24}
+                                color={Colors.extra[600]}
+                            />
+                        </Pressable>
+                    ) : undefined
+                }
+            />
+            {renderBody()}
+            <MenuModal
+                visible={showMenu}
+                onClose={() => setShowMenu(false)}
+                menuItems={[
+                    {
+                        label: "게시글 수정",
+                        onPress: handleEditPost,
+                    },
+                    {
+                        label: "게시글 삭제",
+                        onPress: handleDeletePost,
+                    },
+                ]}
+            />
         </>
     );
 }
@@ -345,20 +376,6 @@ const styles = StyleSheet.create({
         ...Typography.bodyMedium,
         color: Colors.extra[500],
         textAlign: "center",
-    },
-    header: {
-        height: 54,
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: Spacing.xl,
-        backgroundColor: Colors.white,
-    },
-    backButton: {
-        width: 24,
-        height: 24,
-        alignItems: "center",
-        justifyContent: "center",
     },
     moreButton: {
         width: 24,
