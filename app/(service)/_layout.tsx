@@ -12,7 +12,6 @@ export default function ServiceLayout() {
             initialRouteName="(tabs)"
         >
             <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="profile" />
         </Stack>
     );
 }

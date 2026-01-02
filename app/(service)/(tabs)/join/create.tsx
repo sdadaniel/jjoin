@@ -1,11 +1,7 @@
 import { Header } from "@/components/layout";
-import { Button } from "@/components/ui";
-import { Colors, Spacing } from "@/constants/designTokens";
-import {
-    ConfirmExitModal,
-    MakeJoinForm,
-    SuccessModal,
-} from "@/feature/join/components";
+import { Button, ConfirmModal } from "@/components/ui";
+import { Colors, Spacing, Typography } from "@/constants/designTokens";
+import { ConfirmExitModal, MakeJoinForm } from "@/feature/join/components";
 import {
     MakeJoinFormValues,
     makeJoinSchema,
@@ -19,12 +15,16 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 import {
     Alert,
     BackHandler,
+    Image,
     Keyboard,
     KeyboardAvoidingView,
     Platform,
     StyleSheet,
+    Text,
     View,
 } from "react-native";
+import { SvgUri } from "react-native-svg";
+import { YStack } from "tamagui";
 
 const FORM_FIELDS: (keyof MakeJoinFormValues)[] = [
     "name",
@@ -155,16 +155,15 @@ export default function MakeJoinScreen() {
         router.back();
     };
 
-    // 성공 모달 닫기
-    const handleCloseSuccess = () => {
+    // 성공 모달 확인 (첫 게시글 작성)
+    const handleConfirmSuccess = () => {
         setShowSuccessModal(false);
-        router.back();
+        router.push(`/(tabs)/join/${insertRoomMutation.data?.id}/post/create`);
     };
 
-    // 첫 게시글 작성
-    const handleWriteFirstPost = () => {
+    // 성공 모달 취소 (닫기)
+    const handleCancelSuccess = () => {
         setShowSuccessModal(false);
-        // TODO: 게시글 작성 페이지로 이동
         router.back();
     };
 
@@ -219,14 +218,60 @@ export default function MakeJoinScreen() {
             />
 
             {/* 성공 모달 */}
-            <SuccessModal
+            <ConfirmModal
                 visible={showSuccessModal}
-                onClose={handleCloseSuccess}
-                onWriteFirstPost={handleWriteFirstPost}
+                onClose={handleCancelSuccess}
+                onConfirm={handleConfirmSuccess}
+                content={
+                    <View style={{ padding: 20 }}>
+                        <YStack
+                            style={{
+                                alignItems: "center",
+                            }}
+                            gap="$5"
+                        >
+                            <CheckIcon />
+                            <Text
+                                style={[
+                                    successModalStyles.message,
+                                    Typography.subtitleLarge,
+                                ]}
+                            >
+                                쪼인이 성공적으로 만들어졌어요!
+                            </Text>
+                        </YStack>
+                    </View>
+                }
+                confirmText="첫 게시글 작성하기"
+                cancelText="닫기"
+                confirmVariant="fill"
+                cancelVariant="line"
+                confirmColor="primary"
+                cancelColor="extra"
+                cancelButtonFlex={1}
+                confirmButtonFlex={2}
             />
         </View>
     );
 }
+
+// 체크 아이콘 컴포넌트
+const checkIconAsset = require("@/assets/icons/check.svg");
+const checkIconUri = Image.resolveAssetSource(checkIconAsset)?.uri;
+
+function CheckIcon() {
+    if (!checkIconUri) {
+        return null;
+    }
+    return <SvgUri uri={checkIconUri} width={36} height={36} />;
+}
+
+const successModalStyles = StyleSheet.create({
+    message: {
+        color: Colors.extra[700],
+        textAlign: "center",
+    },
+});
 
 const styles = StyleSheet.create({
     container: {

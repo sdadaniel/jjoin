@@ -169,7 +169,7 @@ export class RoomService {
         return roomMember;
     }
 
-    async insertRoom(insertRoom: InsertRoomParams): Promise<void> {
+    async insertRoom(insertRoom: InsertRoomParams): Promise<Room> {
         let { data: room, error } = await supabase
             .from("room")
             .insert([

@@ -2,18 +2,20 @@
  * 방 생성 뮤테이션 훅
  */
 
-import { useToast } from "@/context/toast";
-import { InsertRoomParams, roomService } from "@/service/room/roomService";
+import {
+    InsertRoomParams,
+    Room,
+    roomService,
+} from "@/service/room/roomService";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "react-native";
 
 export function useInsertRoom() {
     const queryClient = useQueryClient();
-    const { showToast } = useToast();
 
-    return useMutation<void, Error, InsertRoomParams>({
+    return useMutation<Room, Error, InsertRoomParams>({
         mutationFn: async (params: InsertRoomParams) => {
-            await roomService.insertRoom(params);
+            return await roomService.insertRoom(params);
         },
         onSuccess: (data, variables) => {
             // 방 생성 성공 시 관련 쿼리 무효화

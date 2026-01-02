@@ -23,9 +23,12 @@ export default function JoinPlaceholder() {
                 />
             </View>
 
+            {/* 가입한 쪼인 */}
             <SegmentedPanel value="joined" active={activeTab}>
                 <JoinedJoinsPanel />
             </SegmentedPanel>
+
+            {/* 만든 쪼인 */}
             <SegmentedPanel value="created" active={activeTab}>
                 <CreatedJoinsPanel />
             </SegmentedPanel>

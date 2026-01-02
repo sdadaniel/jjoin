@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui";
+import { Button, Spacer } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
 import { JoinCard } from "@/feature/join/components/JoinCard";
@@ -72,7 +72,7 @@ export default function CreatedJoinsPanel() {
             imageUrl={item.imageUrl}
             isOperator={item.isOperator}
             onPress={() => {
-                router.push(`/join/${item.id}`);
+                router.push(`/(tabs)/join/${item.id}`);
             }}
         />
     );
@@ -99,7 +99,7 @@ export default function CreatedJoinsPanel() {
                     <Button
                         title="쪼인 만들기"
                         onPress={() => {
-                            router.push("/join/create");
+                            router.push("/(tabs)/join/create");
                         }}
                         variant="line"
                         color="extra"
@@ -107,6 +107,7 @@ export default function CreatedJoinsPanel() {
                     />
                 </View>
             }
+            ListFooterComponent={<Spacer size={200} />}
             showsVerticalScrollIndicator={false}
         />
     );

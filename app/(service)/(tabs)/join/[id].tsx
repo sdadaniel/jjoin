@@ -9,7 +9,7 @@ import { JoinBoardPanel, JoinHomePanel } from "@/sections/join";
 import { formatRegionCodes } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import {
     ActivityIndicator,
     Alert,
@@ -21,14 +21,28 @@ import { Text } from "tamagui";
 
 export default function JoinDetailScreen() {
     const router = useRouter();
-    const params = useLocalSearchParams<{ id: string }>();
+    const params = useLocalSearchParams<{ id: string; tab?: string }>();
     const { categories } = useCategories();
     const { user } = useAuth();
     const [showMenu, setShowMenu] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [activeTab, setActiveTab] = useState<"home" | "board">("home");
+
+    // 쿼리 파라미터에서 tab을 읽어서 초기 탭 설정
+    const initialTab = (params.tab === "board" ? "board" : "home") as
+        | "home"
+        | "board";
+    const [activeTab, setActiveTab] = useState<"home" | "board">(initialTab);
 
     const roomId = params.id ? parseInt(params.id, 10) : null;
+
+    // 쿼리 파라미터의 tab이 변경되면 탭 업데이트
+    useEffect(() => {
+        if (params.tab === "board") {
+            setActiveTab("board");
+        } else if (params.tab === "home" || !params.tab) {
+            setActiveTab("home");
+        }
+    }, [params.tab]);
 
     const deleteRoomMutation = useDeleteRoom();
     const handleDeleteRoom = async () => {
@@ -185,16 +199,17 @@ function JoinDetailContent({
                 roomId={roomId}
                 onClose={() => setShowMenu(false)}
                 onEdit={() => {
-                    router.push(`/join/${roomId}/edit`);
+                    router.push(`/(tabs)/join/${roomId}/edit`);
                 }}
                 onMemberManagement={() => {
-                    router.push(`/join/${roomId}/members`);
+                    router.push(`/(tabs)/join/${roomId}/members`);
                 }}
                 onDelete={() => {
                     setShowDeleteModal(true);
                 }}
             />
 
+            {/* 쪼인 홈 */}
             <SegmentedPanel value="home" active={activeTab}>
                 <JoinHomePanel
                     room={room}
@@ -206,8 +221,9 @@ function JoinDetailContent({
                 />
             </SegmentedPanel>
 
+            {/* 게시판*/}
             <SegmentedPanel value="board" active={activeTab}>
-                <JoinBoardPanel />
+                <JoinBoardPanel roomId={roomId} />
             </SegmentedPanel>
         </>
     );

@@ -131,6 +131,10 @@ export default function EditJoinScreen() {
             return;
         }
 
+        if (!isDirty) {
+            router.back();
+        }
+
         // file_url의 첫 번째 요소를 main_file_url로 설정
         const main_file_url =
             data.file_url && data.file_url.length > 0 ? data.file_url[0] : "";
@@ -171,8 +175,7 @@ export default function EditJoinScreen() {
     // 성공 모달 확인 (첫 게시글 작성)
     const handleConfirmSuccess = () => {
         setShowSuccessModal(false);
-        // TODO: 게시글 작성 페이지로 이동
-        router.back();
+        router.push(`/(tabs)/join/${roomId}/post/create`);
     };
 
     // 성공 모달 취소 (닫기)

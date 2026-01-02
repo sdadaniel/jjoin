@@ -1,0 +1,314 @@
+import { Header } from "@/components/layout";
+import { Button, ConfirmModal } from "@/components/ui";
+import { Colors, Spacing, Typography } from "@/constants/designTokens";
+import { ConfirmExitModal } from "@/feature/join/components";
+import { CreatePostForm } from "@/feature/post/components";
+import {
+    CreatePostFormValues,
+    createPostSchema,
+} from "@/feature/post/schemas/createPostSchema";
+import { useInsertPost } from "@/hooks/mutations/post";
+import { useUserStore } from "@/store";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
+import {
+    Alert,
+    BackHandler,
+    Image,
+    Keyboard,
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    Text,
+    View,
+} from "react-native";
+import { SvgUri } from "react-native-svg";
+import { YStack } from "tamagui";
+
+const FORM_FIELDS: (keyof CreatePostFormValues)[] = [
+    "title",
+    "content",
+    "file_url",
+];
+
+/**
+ * 게시글 작성 화면
+ */
+export default function CreatePostScreen() {
+    const router = useRouter();
+    const params = useLocalSearchParams<{ id: string }>();
+    const { user } = useUserStore();
+    const roomId = params.id ? parseInt(params.id, 10) : null;
+
+    const [showExitModal, setShowExitModal] = useState(false);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+    const form = useForm<CreatePostFormValues>({
+        resolver: yupResolver(createPostSchema) as any,
+        defaultValues: {
+            title: "",
+            content: "",
+            file_url: [],
+            notice_yn: false,
+        },
+        mode: "onChange",
+    });
+
+    const { handleSubmit, formState } = form;
+    const isDirty = formState.isDirty;
+
+    // Android 뒤로가기 버튼 처리
+    useFocusEffect(
+        useCallback(() => {
+            const onBackPress = () => {
+                if (isDirty) {
+                    setShowExitModal(true);
+                    return true;
+                }
+                router.back();
+                return true;
+            };
+
+            const subscription = BackHandler.addEventListener(
+                "hardwareBackPress",
+                onBackPress
+            );
+
+            return () => subscription.remove();
+        }, [isDirty, router])
+    );
+
+    // 키보드 이벤트 리스너
+    useEffect(() => {
+        const showSubscription = Keyboard.addListener(
+            "keyboardDidShow",
+            (e) => {
+                setKeyboardHeight(e.endCoordinates.height);
+            }
+        );
+        const hideSubscription = Keyboard.addListener("keyboardDidHide", () => {
+            setKeyboardHeight(0);
+        });
+
+        return () => {
+            showSubscription.remove();
+            hideSubscription.remove();
+        };
+    }, []);
+
+    // 폼 필드 값 감시
+    const values = useWatch({
+        control: form.control,
+        name: FORM_FIELDS,
+    });
+
+    // 폼 유효성 검사
+    const isFormValid = useMemo(() => {
+        const formValues = Object.fromEntries(
+            FORM_FIELDS.map((k, i) => [k, values?.[i]])
+        ) as Partial<CreatePostFormValues>;
+
+        return createPostSchema.isValidSync(formValues, { abortEarly: true });
+    }, [values]);
+
+    const insertPostMutation = useInsertPost();
+
+    // 게시글 작성
+    const onSubmit = (data: CreatePostFormValues) => {
+        if (!user?.id || !roomId) {
+            Alert.alert("오류", "사용자 정보를 불러올 수 없습니다.");
+            return;
+        }
+
+        insertPostMutation.mutate(
+            {
+                room_id: roomId,
+                member_id: user.id,
+                title: data.title,
+                content: data.content,
+                file_url: data.file_url,
+                notice_yn: data.notice_yn,
+            },
+            {
+                onSuccess: () => {
+                    setShowSuccessModal(true);
+                },
+                onError: (error: Error) => {
+                    console.error("게시글 작성 에러:", error);
+                    Alert.alert(
+                        "오류",
+                        error.message || "게시글 작성 중 문제가 발생했습니다."
+                    );
+                },
+            }
+        );
+    };
+
+    // 뒤로가기 확인
+    const handleConfirmExit = () => {
+        setShowExitModal(false);
+        router.back();
+    };
+
+    // 성공 모달 확인
+    const handleConfirmSuccess = () => {
+        setShowSuccessModal(false);
+        router.replace(`/(tabs)/join/${roomId}?tab=board`);
+    };
+
+    // 성공 모달 취소
+    const handleCancelSuccess = () => {
+        setShowSuccessModal(false);
+        router.back();
+    };
+
+    if (!roomId) {
+        return (
+            <View style={styles.container}>
+                <Header title="게시글 작성" onBackPress={() => router.back()} />
+                <View style={styles.errorContainer}>
+                    <Text style={styles.errorText}>방 ID가 없습니다.</Text>
+                </View>
+            </View>
+        );
+    }
+
+    return (
+        <View style={styles.container}>
+            <Header
+                title="게시글 작성"
+                onBackPress={() => {
+                    if (isDirty) {
+                        setShowExitModal(true);
+                    } else {
+                        router.back();
+                    }
+                }}
+            />
+
+            <FormProvider {...form}>
+                <KeyboardAvoidingView
+                    style={styles.keyboardView}
+                    behavior={Platform.OS === "ios" ? "padding" : "height"}
+                    keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+                >
+                    <CreatePostForm roomId={roomId} />
+                </KeyboardAvoidingView>
+
+                {/* 하단 버튼 */}
+                <View
+                    style={[
+                        styles.bottomContainer,
+                        keyboardHeight > 0 && {
+                            paddingBottom: keyboardHeight,
+                        },
+                    ]}
+                >
+                    <Button
+                        title="게시글 작성하기"
+                        onPress={handleSubmit(onSubmit)}
+                        variant="fill"
+                        color={isFormValid ? "primary" : "extra"}
+                        size="large"
+                        disabled={!isFormValid || insertPostMutation.isPending}
+                        loading={insertPostMutation.isPending}
+                    />
+                </View>
+            </FormProvider>
+
+            {/* 뒤로가기 확인 모달 */}
+            <ConfirmExitModal
+                visible={showExitModal}
+                onClose={() => setShowExitModal(false)}
+                onConfirm={handleConfirmExit}
+            />
+
+            {/* 성공 모달 */}
+            <ConfirmModal
+                visible={showSuccessModal}
+                onClose={handleCancelSuccess}
+                onConfirm={handleConfirmSuccess}
+                content={
+                    <View style={{ padding: 20 }}>
+                        <YStack
+                            style={{
+                                alignItems: "center",
+                            }}
+                            gap="$5"
+                        >
+                            <CheckIcon />
+                            <Text
+                                style={[
+                                    successModalStyles.message,
+                                    Typography.subtitleLarge,
+                                ]}
+                            >
+                                게시글이 작성되었어요.
+                            </Text>
+                        </YStack>
+                    </View>
+                }
+                confirmText="확인"
+                cancelText="닫기"
+                confirmVariant="fill"
+                cancelVariant="line"
+                confirmColor="primary"
+                cancelColor="extra"
+                cancelButtonFlex={1}
+                confirmButtonFlex={2}
+            />
+        </View>
+    );
+}
+
+// 체크 아이콘 컴포넌트
+const checkIconAsset = require("@/assets/icons/check.svg");
+const checkIconUri = Image.resolveAssetSource(checkIconAsset)?.uri;
+
+function CheckIcon() {
+    if (!checkIconUri) {
+        return null;
+    }
+    return <SvgUri uri={checkIconUri} width={36} height={36} />;
+}
+
+const successModalStyles = StyleSheet.create({
+    message: {
+        color: Colors.extra[700],
+        textAlign: "center",
+    },
+});
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: Colors.white,
+    },
+    errorContainer: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        padding: 20,
+    },
+    errorText: {
+        ...Typography.bodyMedium,
+        color: Colors.extra[500],
+        textAlign: "center",
+    },
+    keyboardView: {
+        flex: 1,
+    },
+    bottomContainer: {
+        position: "absolute",
+        bottom: 0,
+        left: 0,
+        right: 0,
+        padding: Spacing.lg,
+        backgroundColor: Colors.white,
+        borderTopWidth: 1,
+        borderTopColor: Colors.extra[200],
+    },
+});
