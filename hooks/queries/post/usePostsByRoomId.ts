@@ -16,20 +16,24 @@ export interface Post {
     title: string;
     content: string;
     file_url: string[] | null;
-    notice_yn: string;
+    notice_yn: string | boolean;
     created_at: string;
     updated_at: string | null;
     deleted_at: string | null;
     member?: {
         id: number;
+        uuid?: string;
+        gender?: string;
+        file_url?: string;
         nickname: string;
-        file_url: string;
+        birth_date?: string;
+        created_at?: string;
+        introduction?: string;
+        meeting_form?: string;
+        meeting_frequency?: string;
+        meeting_atmosphere?: string;
     };
-    post_likey?: {
-        id: number;
-        member_id: number;
-        post_id: number;
-    }[];
+    post_likey?: Array<{ count: number }>;
     my_count?: {
         id: number;
         member_id: number;
