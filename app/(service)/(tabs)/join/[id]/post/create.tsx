@@ -9,6 +9,9 @@ import {
 } from "@/feature/post/schemas/createPostSchema";
 import { useInsertPost } from "@/hooks/mutations/post";
 import { useUserStore } from "@/store";
+import { inferMimeType } from "@/util/file";
+import { STORAGE_BUCKET_POST_IMAGE } from "@/util/storage";
+import { supabase } from "@/util/supabase";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -117,34 +120,90 @@ export default function CreatePostScreen() {
     const insertPostMutation = useInsertPost();
 
     // 게시글 작성
-    const onSubmit = (data: CreatePostFormValues) => {
+    const onSubmit = async (data: CreatePostFormValues) => {
         if (!user?.id || !roomId) {
             Alert.alert("오류", "사용자 정보를 불러올 수 없습니다.");
             return;
         }
 
-        insertPostMutation.mutate(
-            {
-                room_id: roomId,
-                member_id: user.id,
-                title: data.title,
-                content: data.content,
-                file_url: data.file_url,
-                notice_yn: data.notice_yn,
-            },
-            {
-                onSuccess: () => {
-                    setShowSuccessModal(true);
-                },
-                onError: (error: Error) => {
-                    console.error("게시글 작성 에러:", error);
-                    Alert.alert(
-                        "오류",
-                        error.message || "게시글 작성 중 문제가 발생했습니다."
-                    );
-                },
+        try {
+            // 이미지 파일들을 Supabase Storage에 업로드
+            const uploadedFileUrls: string[] = [];
+
+            if (data.file_url && data.file_url.length > 0) {
+                for (const fileUrl of data.file_url) {
+                    // 이미 Supabase Storage 경로이거나 HTTP URL이면 그대로 사용
+                    if (
+                        fileUrl.startsWith("http://") ||
+                        fileUrl.startsWith("https://") ||
+                        (!fileUrl.startsWith("file://") &&
+                            !fileUrl.startsWith("http://localhost"))
+                    ) {
+                        uploadedFileUrls.push(fileUrl);
+                        continue;
+                    }
+
+                    // 파일 경로에서 파일명 추출
+                    const originalFileName =
+                        fileUrl.split("/").pop() || "image.jpg";
+                    const [nameWithoutExt, ext] = originalFileName.split(".");
+                    const timestamp = Date.now();
+                    const randomNum = Math.floor(Math.random() * 10000);
+                    const fileName = `${nameWithoutExt}_${timestamp}_${randomNum}.${
+                        ext || "jpg"
+                    }`;
+
+                    // file_url을 파일로 읽어 Supabase Storage에 업로드
+                    const fetchRes = await fetch(fileUrl);
+                    const contentType =
+                        fetchRes.headers.get("content-type") ||
+                        inferMimeType(fileUrl);
+                    const arrayBuffer = await fetchRes.arrayBuffer();
+
+                    const { data: uploadData, error: uploadError } =
+                        await supabase.storage
+                            .from(STORAGE_BUCKET_POST_IMAGE)
+                            .upload(fileName, arrayBuffer, {
+                                contentType,
+                            });
+                    if (uploadError) {
+                        throw uploadError;
+                    }
+
+                    uploadedFileUrls.push(uploadData.path);
+                }
             }
-        );
+
+            insertPostMutation.mutate(
+                {
+                    room_id: roomId,
+                    member_id: user.id,
+                    title: data.title,
+                    content: data.content,
+                    file_url: uploadedFileUrls,
+                    notice_yn: data.notice_yn,
+                },
+                {
+                    onSuccess: () => {
+                        setShowSuccessModal(true);
+                    },
+                    onError: (error: Error) => {
+                        console.error("게시글 작성 에러:", error);
+                        Alert.alert(
+                            "오류",
+                            error.message ||
+                                "게시글 작성 중 문제가 발생했습니다."
+                        );
+                    },
+                }
+            );
+        } catch (error: any) {
+            console.error("이미지 업로드 에러:", error);
+            Alert.alert(
+                "오류",
+                error.message || "이미지 업로드 중 문제가 발생했습니다."
+            );
+        }
     };
 
     // 뒤로가기 확인
@@ -156,7 +215,7 @@ export default function CreatePostScreen() {
     // 성공 모달 확인
     const handleConfirmSuccess = () => {
         setShowSuccessModal(false);
-        router.replace(`/(tabs)/join/${roomId}?tab=board`);
+        router.replace(`/join/${roomId}?tab=board`);
     };
 
     // 성공 모달 취소

@@ -4,6 +4,7 @@ import { supabase } from "./supabase";
  * Supabase Storage 버킷 이름 상수
  */
 export const STORAGE_BUCKET_PROFILE_IMAGE = "profile-image";
+export const STORAGE_BUCKET_POST_IMAGE = "post-image";
 
 /**
  * 버킷이 public인지 확인

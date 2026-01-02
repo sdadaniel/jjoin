@@ -104,7 +104,7 @@ export function CreatePostForm({ roomId }: CreatePostFormProps) {
                         <ImageUploader
                             images={value || []}
                             onImagesChange={onChange}
-                            maxImages={10}
+                            maxImages={5}
                         />
                         {errors.file_url && (
                             <Text style={styles.errorText}>
