@@ -1,13 +1,10 @@
-import {
-    Colors,
-    Spacing,
-    Typography,
-} from "@/constants/designTokens";
+import { Colors, Spacing, Typography } from "@/constants/designTokens";
 import { usePostsByMemberId, type Post } from "@/hooks/queries/post";
 import { useUserStore } from "@/store";
-import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { useRouter } from "expo-router";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { Spacer } from "tamagui";
 
 function formatPostDate(dateString: string): string {
     const date = new Date(dateString);
@@ -20,17 +17,25 @@ function formatPostDate(dateString: string): string {
 export function MyPostsSection() {
     const router = useRouter();
     const { user } = useUserStore();
-    const { data: posts = [], isLoading } = usePostsByMemberId(user?.id || null);
+    const { data: posts = [], isLoading } = usePostsByMemberId(
+        user?.id || null
+    );
 
     const handlePostPress = (post: Post) => {
         // Navigate to post detail
         router.push({
-            pathname: "/room/[id]/post/[postId]",
+            pathname: "/join/[id]/post/[postId]",
             params: { id: post.room_id, postId: post.id },
         });
     };
 
-    const renderPostItem = ({ item: post, index }: { item: Post; index: number }) => {
+    const renderPostItem = ({
+        item: post,
+        index,
+    }: {
+        item: Post;
+        index: number;
+    }) => {
         // 좋아요 수 계산
         const likeCount =
             Array.isArray(post.post_likey) && post.post_likey.length > 0
@@ -38,11 +43,10 @@ export function MyPostsSection() {
                 : 0;
 
         // 댓글 수는 현재 데이터 구조에 없으므로 0으로 표시
-        // TODO: reply 데이터 추가 필요
         const commentCount = 0;
 
         // 그룹명 (room 정보에서 가져오기)
-        const groupName = (post as any).room?.name || "그룹명 없음";
+        const joinName = (post as any).room?.name || "그룹명 없음";
 
         return (
             <View>
@@ -51,19 +55,18 @@ export function MyPostsSection() {
                     onPress={() => handlePostPress(post)}
                 >
                     <View style={styles.postContent}>
-                        <Text style={styles.postGroupName}>
-                            {groupName}
-                        </Text>
-                        <Text style={styles.postTitle}>
-                            {post.title}
-                        </Text>
-                        <Text style={styles.postText} numberOfLines={1}>
+                        <Text style={styles.joinName}>{joinName}</Text>
+                        <Spacer size={8} />
+                        <Text style={styles.postTitle}>{post.title}</Text>
+                        <Spacer size={4} />
+                        <Text style={styles.postText} numberOfLines={2}>
                             {post.content}
                         </Text>
+                        <Spacer size={12} />
                         <View style={styles.postFooter}>
                             <View style={styles.postStats}>
                                 <Ionicons
-                                    name="heart-outline"
+                                    name="heart"
                                     size={14}
                                     color={Colors.extra[400]}
                                 />
@@ -71,7 +74,7 @@ export function MyPostsSection() {
                                     {likeCount}
                                 </Text>
                                 <Ionicons
-                                    name="chatbubble-outline"
+                                    name="chatbubble"
                                     size={14}
                                     color={Colors.extra[400]}
                                 />
@@ -85,7 +88,7 @@ export function MyPostsSection() {
                         </View>
                     </View>
                 </Pressable>
-                {index < (posts.length - 1) && (
+                {index < posts.length - 1 && (
                     <View style={styles.postDivider} />
                 )}
             </View>
@@ -133,12 +136,11 @@ const styles = StyleSheet.create({
     },
     postItem: {
         paddingVertical: Spacing.md,
-        paddingHorizontal: Spacing.lg,
     },
     postContent: {
         gap: 4,
     },
-    postGroupName: {
+    joinName: {
         ...Typography.caption,
         color: Colors.extra[500],
     },
@@ -149,7 +151,7 @@ const styles = StyleSheet.create({
     postText: {
         ...Typography.bodyMedium,
         color: Colors.extra[500],
-        marginTop: 2,
+        height: 40,
     },
     postFooter: {
         flexDirection: "row",
