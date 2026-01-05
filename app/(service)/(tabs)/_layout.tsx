@@ -23,6 +23,7 @@ export default function TabsLayout() {
                 headerShown: false,
                 sceneStyle: ScreenStyles.contentStyle,
             }}
+            backBehavior="history"
             initialRouteName="home/index"
             tabBar={({ state, navigation }) => {
                 const activeRoute = state.routeNames[state.index] as RouteName;

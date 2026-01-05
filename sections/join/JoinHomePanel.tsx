@@ -26,6 +26,7 @@ export default function JoinHomePanel({
     onCloseDeleteModal,
     onConfirmDelete,
 }: JoinHomePanelProps) {
+    console.log({ room211: room });
     return (
         <>
             <ScrollView
@@ -33,111 +34,121 @@ export default function JoinHomePanel({
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
             >
-            {/* 쪼인 정보 섹션 */}
-            <View style={styles.infoSection}>
-                {/* 카테고리 */}
-                {categoryName && (
-                    <Text style={styles.category}>{categoryName}</Text>
-                )}
+                {/* 쪼인 정보 섹션 */}
+                <View style={styles.infoSection}>
+                    {/* 카테고리 */}
+                    {categoryName && (
+                        <Text style={styles.category}>{categoryName}</Text>
+                    )}
 
-                {/* 제목 */}
-                <Text style={styles.title}>{room.name}</Text>
+                    {/* 제목 */}
+                    <Text style={styles.title}>{room.name}</Text>
 
-                {/* 위치 및 모집 정보 */}
-                <View style={styles.metaInfo}>
-                    <View style={styles.metaItem}>
-                        <MaterialIcons
-                            name="location-on"
-                            size={12}
-                            color={Colors.extra[400]}
-                        />
-                        <Text style={styles.metaText}>{location}</Text>
+                    {/* 위치 및 모집 정보 */}
+                    <View style={styles.metaInfo}>
+                        <View style={styles.metaItem}>
+                            <MaterialIcons
+                                name="location-on"
+                                size={12}
+                                color={Colors.extra[400]}
+                            />
+                            <Text style={styles.metaText}>{location}</Text>
+                        </View>
+                        <View style={styles.metaItem}>
+                            <MaterialIcons
+                                name="people"
+                                size={12}
+                                color={Colors.extra[400]}
+                            />
+                            <Text style={styles.metaText}>
+                                {recruitmentStatus}{" "}
+                                {isRecruiting ? "모집중" : ""}
+                            </Text>
+                        </View>
                     </View>
-                    <View style={styles.metaItem}>
-                        <MaterialIcons
-                            name="people"
-                            size={12}
-                            color={Colors.extra[400]}
-                        />
-                        <Text style={styles.metaText}>
-                            {recruitmentStatus} {isRecruiting ? "모집중" : ""}
+
+                    {/* 설명 */}
+                    {room.description && (
+                        <Text style={styles.description}>
+                            {room.description}
                         </Text>
-                    </View>
+                    )}
                 </View>
 
-                {/* 설명 */}
-                {room.description && (
-                    <Text style={styles.description}>{room.description}</Text>
-                )}
-            </View>
+                {/* 구분선 */}
+                <View style={styles.divider} />
 
-            {/* 구분선 */}
-            <View style={styles.divider} />
-
-            {/* 멤버 섹션 */}
-            <View style={styles.memberSection}>
-                <Text style={styles.memberSectionTitle}>
-                    쪼인 멤버 ({members.length}명)
-                </Text>
-                <View style={styles.memberList}>
-                    {members.map((member: any) => {
-                        const memberData = member.member || {};
-                        const isAdmin = member.type === "ADMIN";
-                        return (
-                            <View key={member.id} style={styles.memberItem}>
-                                <Avatar
-                                    imageUri={memberData.file_url}
-                                    size="medium"
-                                />
-                                <View style={styles.memberInfo}>
-                                    <View style={styles.memberHeader}>
-                                        <Text style={styles.memberName}>
-                                            {memberData.nickname || "이름 없음"}
-                                        </Text>
-                                        {isAdmin && (
-                                            <View style={styles.operatorBadge}>
-                                                <Text
-                                                    style={styles.operatorText}
+                {/* 멤버 섹션 */}
+                <View style={styles.memberSection}>
+                    <Text style={styles.memberSectionTitle}>
+                        쪼인 멤버 ({members.length}명)
+                    </Text>
+                    <View style={styles.memberList}>
+                        {members.map((member: any) => {
+                            const memberData = member.member || {};
+                            const isAdmin = member.type === "ADMIN";
+                            return (
+                                <View key={member.id} style={styles.memberItem}>
+                                    <Avatar
+                                        imageUri={memberData.file_url}
+                                        size="medium"
+                                    />
+                                    <View style={styles.memberInfo}>
+                                        <View style={styles.memberHeader}>
+                                            <Text style={styles.memberName}>
+                                                {memberData.nickname ||
+                                                    "이름 없음"}
+                                            </Text>
+                                            {isAdmin && (
+                                                <View
+                                                    style={styles.operatorBadge}
                                                 >
-                                                    운영자
-                                                </Text>
-                                            </View>
+                                                    <Text
+                                                        style={
+                                                            styles.operatorText
+                                                        }
+                                                    >
+                                                        운영자
+                                                    </Text>
+                                                </View>
+                                            )}
+                                        </View>
+                                        {memberData.introduction && (
+                                            <Text
+                                                style={
+                                                    styles.memberIntroduction
+                                                }
+                                                numberOfLines={2}
+                                            >
+                                                {memberData.introduction}
+                                            </Text>
                                         )}
                                     </View>
-                                    {memberData.introduction && (
-                                        <Text
-                                            style={styles.memberIntroduction}
-                                            numberOfLines={2}
-                                        >
-                                            {memberData.introduction}
-                                        </Text>
-                                    )}
                                 </View>
-                            </View>
-                        );
-                    })}
+                            );
+                        })}
+                    </View>
                 </View>
-            </View>
-        </ScrollView>
+            </ScrollView>
 
-        {/* 삭제 확인 모달 */}
-        <ConfirmModal
-            visible={showDeleteModal}
-            onClose={onCloseDeleteModal}
-            onConfirm={onConfirmDelete}
-            content={
-                <>
-                    <Text style={[Typography.subtitleLarge]}>
-                        모든 게시판 글이 삭제되요.{"\n"}가입한 멤버들과 다시
-                        모일 수 없어요.
-                    </Text>
-                </>
-            }
-            confirmText="쪼인 삭제"
-            cancelText="유지하기"
-            confirmVariant="line"
-            cancelVariant="fill"
-        />
+            {/* 삭제 확인 모달 */}
+            <ConfirmModal
+                visible={showDeleteModal}
+                onClose={onCloseDeleteModal}
+                onConfirm={onConfirmDelete}
+                content={
+                    <>
+                        <Text style={[Typography.subtitleLarge]}>
+                            모든 게시판 글이 삭제되요.{"\n"}가입한 멤버들과 다시
+                            모일 수 없어요.
+                        </Text>
+                    </>
+                }
+                confirmText="쪼인 삭제"
+                cancelText="유지하기"
+                confirmVariant="line"
+                cancelVariant="fill"
+            />
         </>
     );
 }
