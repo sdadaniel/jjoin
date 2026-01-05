@@ -64,6 +64,11 @@ export function ImageUploader({
         getIndex,
     }: RenderItemParams<string>) => {
         const isFirstImage = getIndex() === 0;
+        // 로컬 파일 경로는 그대로 사용, Supabase Storage 경로는 URL로 변환
+        const imageUri = resolveSupabaseImageUrl(
+            item,
+            STORAGE_BUCKET_POST_IMAGE
+        );
 
         return (
             <View style={styles.imageContainer}>
@@ -77,10 +82,7 @@ export function ImageUploader({
                 >
                     <Image
                         source={{
-                            uri: resolveSupabaseImageUrl(
-                                item,
-                                STORAGE_BUCKET_POST_IMAGE
-                            ),
+                            uri: imageUri,
                         }}
                         style={styles.image}
                     />
