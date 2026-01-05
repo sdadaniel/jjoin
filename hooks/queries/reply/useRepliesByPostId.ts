@@ -2,10 +2,8 @@
  * 게시글 ID로 댓글 목록을 조회하는 React Query 훅
  */
 
-import { ContentService } from "@/service/content/contentService";
+import { contentService } from "@/service/content/contentService";
 import { useQuery } from "@tanstack/react-query";
-
-const contentService = new ContentService();
 
 export interface Reply {
     id: number;
@@ -21,11 +19,7 @@ export interface Reply {
         nickname: string;
         file_url: string;
     };
-    reply_likey?: {
-        id: number;
-        member_id: number;
-        reply_id: number;
-    }[];
+    reply_likey?: Array<{ count: number }>;
     my_count?: {
         id: number;
         member_id: number;

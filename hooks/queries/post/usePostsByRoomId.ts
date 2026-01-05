@@ -2,12 +2,10 @@
  * 방 ID로 게시글 목록을 조회하는 React Query 훅 (무한 스크롤)
  */
 
-import { ContentService } from "@/service/content/contentService";
+import { contentService } from "@/service/content/contentService";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
 const POSTS_PER_PAGE = 10;
-
-const contentService = new ContentService();
 
 export interface Post {
     id: number;

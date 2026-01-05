@@ -246,4 +246,140 @@ export class ContentService {
                 return null;
         }
     }
+
+    async toggleLike(
+        type: string,
+        rid: number,
+        member_id: number
+    ): Promise<{ action: "inserted" | "deleted"; data: any }> {
+        switch (type) {
+            case "POST": {
+                // 기존 좋아요 확인
+                const { data: existingLike, error: checkError } = await supabase
+                    .from("post_likey")
+                    .select("id")
+                    .eq("post_id", rid)
+                    .eq("member_id", member_id)
+                    .maybeSingle();
+
+                if (checkError) {
+                    throw checkError;
+                }
+
+                // 좋아요가 있으면 삭제, 없으면 추가
+                if (existingLike) {
+                    const { data: deletedLike, error: deleteError } =
+                        await supabase
+                            .from("post_likey")
+                            .delete()
+                            .eq("id", existingLike.id)
+                            .select();
+
+                    if (deleteError) {
+                        throw deleteError;
+                    }
+
+                    return {
+                        action: "deleted",
+                        data: deletedLike,
+                    };
+                } else {
+                    const { data: insertedLike, error: insertError } =
+                        await supabase
+                            .from("post_likey")
+                            .insert([
+                                {
+                                    member_id: member_id,
+                                    post_id: rid,
+                                },
+                            ])
+                            .select();
+
+                    if (insertError) {
+                        throw insertError;
+                    }
+
+                    return {
+                        action: "inserted",
+                        data: insertedLike,
+                    };
+                }
+            }
+            case "REPLY": {
+                // 기존 좋아요 확인
+                const { data: existingLike, error: checkError } = await supabase
+                    .from("reply_likey")
+                    .select("id")
+                    .eq("reply_id", rid)
+                    .eq("member_id", member_id)
+                    .maybeSingle();
+
+                if (checkError) {
+                    throw checkError;
+                }
+
+                // 좋아요가 있으면 삭제, 없으면 추가
+                if (existingLike) {
+                    const { data: deletedLike, error: deleteError } =
+                        await supabase
+                            .from("reply_likey")
+                            .delete()
+                            .eq("id", existingLike.id)
+                            .select();
+
+                    if (deleteError) {
+                        throw deleteError;
+                    }
+
+                    return {
+                        action: "deleted",
+                        data: deletedLike,
+                    };
+                } else {
+                    const { data: insertedLike, error: insertError } =
+                        await supabase
+                            .from("reply_likey")
+                            .insert([
+                                {
+                                    member_id: member_id,
+                                    reply_id: rid,
+                                },
+                            ])
+                            .select();
+
+                    if (insertError) {
+                        throw insertError;
+                    }
+
+                    return {
+                        action: "inserted",
+                        data: insertedLike,
+                    };
+                }
+            }
+            default:
+                throw new Error(`Invalid type: ${type}`);
+        }
+    }
 }
+
+// 싱글톤 인스턴스
+let contentServiceInstance: ContentService | null = null;
+
+/**
+ * ContentService 싱글톤 인스턴스 가져오기
+ * 첫 호출 시 인스턴스를 생성하고, 이후 호출에서는 동일한 인스턴스를 반환합니다.
+ * @deprecated contentService 인스턴스를 직접 import하여 사용하세요.
+ */
+export function getContentService(): ContentService {
+    if (!contentServiceInstance) {
+        contentServiceInstance = new ContentService();
+    }
+    return contentServiceInstance;
+}
+
+// 싱글톤 인스턴스 직접 export
+if (!contentServiceInstance) {
+    contentServiceInstance = new ContentService();
+}
+export const contentService = contentServiceInstance;

@@ -2,10 +2,8 @@
  * 게시글 작성 뮤테이션 훅
  */
 
-import { ContentService } from "@/service/content/contentService";
+import { contentService } from "@/service/content/contentService";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
-const contentService = new ContentService();
 
 export interface InsertPostParams {
     room_id: number;

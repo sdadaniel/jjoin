@@ -2,10 +2,8 @@
  * 게시글 삭제 뮤테이션 훅
  */
 
-import { ContentService } from "@/service/content/contentService";
+import { contentService } from "@/service/content/contentService";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
-const contentService = new ContentService();
 
 export function useDeletePost() {
     const queryClient = useQueryClient();
@@ -19,8 +17,8 @@ export function useDeletePost() {
             queryClient.invalidateQueries({
                 queryKey: ["post", postId],
             });
-            // 게시글 목록 쿼리도 무효화 (roomId는 쿼리 키에서 추출 불가하므로 모든 posts 쿼리 무효화)
-            queryClient.invalidateQueries({
+            // 게시글 목록 쿼리 다시 가져오기
+            queryClient.refetchQueries({
                 queryKey: ["posts"],
             });
         },
