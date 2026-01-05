@@ -93,38 +93,37 @@ export type RoomDetailResponse = RoomDetail;
 
 export class RoomService {
     async findRoomByCategoryId(
-        category_id: number | null,
+        category_id: number | number[] | null,
         limit: number = 3
     ): Promise<any> {
+        let query = supabase
+            .from("room")
+            .select(`*,member_count`)
+            .is("deleted_at", null);
+
         if (category_id) {
-            let { data: rooms, error } = await supabase
-                .from("room")
-                .select(`*,member_count`)
-                .eq("category_id", category_id)
-                .is("deleted_at", null)
-                .order("member_count", { ascending: false })
-                .limit(limit);
-
-            if (error) {
-                throw error;
+            if (Array.isArray(category_id)) {
+                // 배열인 경우 IN 쿼리 사용
+                if (category_id.length > 0) {
+                    query = query.in("category_id", category_id);
+                } else {
+                    // 빈 배열인 경우 모든 결과 반환
+                }
+            } else {
+                // 단일 값인 경우 기존 로직 유지
+                query = query.eq("category_id", category_id);
             }
-
-            return rooms;
-        } else {
-            let { data: rooms, error } = await supabase
-                .from("room")
-                .select(`*,member_count`)
-                .is("deleted_at", null)
-                .order("member_count", { ascending: false })
-                .limit(limit);
-
-            if (error) {
-                throw error;
-            }
-            console.log({ rooms });
-
-            return rooms;
         }
+
+        let { data: rooms, error } = await query
+            .order("member_count", { ascending: false })
+            .limit(limit);
+
+        if (error) {
+            throw error;
+        }
+
+        return rooms || [];
     }
 
     async getRoomByRoomId(id: number): Promise<RoomDetail> {
