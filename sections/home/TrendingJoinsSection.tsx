@@ -5,7 +5,7 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
-import { JoinItemCard } from "@/feature/join/components";
+import { JoinItemList } from "@/feature/join/components";
 import { JoinItem } from "@/feature/join/types";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
@@ -130,15 +130,11 @@ export function TrendingJoinsSection({
                 </View>
             </YStack>
             <Spacer size={32} />
-            <View style={styles.cardStack}>
-                {trendingJoins.map((item) => (
-                    <JoinItemCard
-                        key={item.id}
-                        item={item}
-                        onPress={() => onJoinPress(item)}
-                    />
-                ))}
-            </View>
+            <JoinItemList
+                items={trendingJoins}
+                onItemPress={onJoinPress}
+                style={styles.cardStack}
+            />
         </>
     );
 }

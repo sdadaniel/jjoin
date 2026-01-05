@@ -5,6 +5,7 @@ export { ImageUploader } from "./ImageUploader";
 export { JoinCard } from "./JoinCard";
 export { JoinedJoinsPanel } from "./JoinedJoinsPanel";
 export { JoinItemCard, type JoinItemCardProps } from "./JoinItemCard";
+export { JoinItemList, type JoinItemListProps } from "./JoinItemList";
 export {
     MainCategoryTabs,
     type MainCategory,
