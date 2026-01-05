@@ -133,28 +133,28 @@ export default function MakeJoinScreen() {
                 STORAGE_BUCKET_POST_IMAGE
             );
 
-            // file_url의 첫 번째 요소를 main_file_url로 설정
-            const main_file_url =
+        // file_url의 첫 번째 요소를 main_file_url로 설정
+        const main_file_url =
                 uploadedFileUrls.length > 0 ? uploadedFileUrls[0] : "";
 
-            insertRoomMutation.mutate(
-                {
-                    member_id: user.id,
-                    name: data.name,
-                    category_id: data.category_id!,
-                    description: data.description,
-                    region_code: data.region_code!,
-                    max_members: data.max_members,
+        insertRoomMutation.mutate(
+            {
+                member_id: user.id,
+                name: data.name,
+                category_id: data.category_id!,
+                description: data.description,
+                region_code: data.region_code!,
+                max_members: data.max_members,
                     file_url: uploadedFileUrls,
-                    main_file_url: main_file_url,
+                main_file_url: main_file_url,
+            },
+            {
+                onSuccess: () => {
+                    // 성공 모달 표시
+                    setShowSuccessModal(true);
                 },
-                {
-                    onSuccess: () => {
-                        // 성공 모달 표시
-                        setShowSuccessModal(true);
-                    },
-                }
-            );
+            }
+        );
         } catch (error: any) {
             console.error("이미지 업로드 에러:", error);
             Alert.alert(
