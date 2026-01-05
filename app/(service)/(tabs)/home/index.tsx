@@ -12,6 +12,7 @@ import { formatRegionCodes } from "@/util/regions";
 import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { YStack } from "tamagui";
 
 type Category = {
     id: string;
@@ -177,31 +178,33 @@ export default function HomeScreen() {
                 />
             </View>
 
-            {/* 지금 뜨는 쪼인 */}
-            <TrendingJoinsSection
-                categories={categories}
-                trendingJoins={trendingJoins}
-                onJoinPress={handleJoinPress}
-                loading={isLoadingTrending}
-            />
-            <Spacer size={Spacing.xl} />
+            <YStack>
+                {/* 지금 뜨는 쪼인 */}
+                <TrendingJoinsSection
+                    categories={categories}
+                    trendingJoins={trendingJoins}
+                    onJoinPress={handleJoinPress}
+                    loading={isLoadingTrending}
+                />
+                <Spacer size={Spacing.xl} />
 
-            {/* 관심사별 쪼인 찾기 */}
-            <InterestJoinsSection
-                categories={categories}
-                interestJoins={filteredInterestJoins}
-                selectedInterest={selectedInterest}
-                onInterestChange={setSelectedInterest}
-                onJoinPress={handleJoinPress}
-                loading={isLoadingInterest}
-            />
-            <Spacer size={Spacing.xxxl} />
-            <Toast
-                message={toastMessage}
-                visible={toastVisible}
-                onHide={() => setToastVisible(false)}
-                duration={2000}
-            />
+                {/* 관심사별 쪼인 찾기 */}
+                <InterestJoinsSection
+                    categories={categories}
+                    interestJoins={filteredInterestJoins}
+                    selectedInterest={selectedInterest}
+                    onInterestChange={setSelectedInterest}
+                    onJoinPress={handleJoinPress}
+                    loading={isLoadingInterest}
+                />
+                <Spacer size={Spacing.xxxl} />
+                <Toast
+                    message={toastMessage}
+                    visible={toastVisible}
+                    onHide={() => setToastVisible(false)}
+                    duration={2000}
+                />
+            </YStack>
         </ScrollView>
     );
 }
