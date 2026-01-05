@@ -161,6 +161,7 @@ export default function HomeScreen() {
             {/* <Pressable onPress={() => router.push("/story")}>
                     <Text>스토리북으로가기</Text>
                 </Pressable> */}
+
             <View style={styles.banner}>
                 <View style={styles.bannerText}>
                     <Text style={styles.bannerTitle}>찾는 쪼인이 없나요?</Text>
@@ -175,6 +176,7 @@ export default function HomeScreen() {
                     round
                 />
             </View>
+
             {/* 지금 뜨는 쪼인 */}
             <TrendingJoinsSection
                 categories={categories}
