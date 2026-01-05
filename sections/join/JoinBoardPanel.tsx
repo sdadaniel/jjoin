@@ -3,8 +3,16 @@ import { useAuth } from "@/context";
 import type { Post } from "@/hooks/queries/post";
 import { usePostsByRoomId } from "@/hooks/queries/post";
 import { useLoadingStore } from "@/store";
+import { useRouter } from "expo-router";
 import { useEffect, useMemo } from "react";
-import { FlatList, ListRenderItem, StyleSheet, Text, View } from "react-native";
+import {
+    FlatList,
+    ListRenderItem,
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
+} from "react-native";
 import { PostItem } from "./PostItem";
 
 interface JoinBoardPanelProps {
@@ -26,6 +34,7 @@ export default function JoinBoardPanel({ roomId }: JoinBoardPanelProps) {
     const { user } = useAuth();
     const memberId = user?.id || null;
     const setLoading = useLoadingStore((state) => state.setLoading);
+    const router = useRouter();
 
     const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
         usePostsByRoomId(roomId, memberId);
@@ -43,6 +52,13 @@ export default function JoinBoardPanel({ roomId }: JoinBoardPanelProps) {
         return data?.pages.flat() || [];
     }, [data]);
 
+    // 공지 게시글만 필터링 (헤더 표시용)
+    const noticePosts = useMemo(() => {
+        return posts.filter(
+            (post) => post.notice_yn === true || post.notice_yn === "Y"
+        );
+    }, [posts]);
+
     const renderItem: ListRenderItem<Post> = ({ item }) => (
         <PostItem post={item} />
     );
@@ -51,6 +67,33 @@ export default function JoinBoardPanel({ roomId }: JoinBoardPanelProps) {
         if (hasNextPage && !isFetchingNextPage) {
             fetchNextPage();
         }
+    };
+
+    const handleNoticePress = (post: Post) => {
+        router.push(`/(tabs)/join/${post.room_id}/post/${post.id}` as any);
+    };
+
+    // 공지 게시글 섹션 컴포넌트
+    const NoticeSection = () => {
+        if (noticePosts.length === 0) {
+            return null;
+        }
+
+        return (
+            <View style={styles.noticeSection}>
+                {noticePosts.map((post) => (
+                    <Pressable
+                        key={post.id}
+                        style={styles.noticeChip}
+                        onPress={() => handleNoticePress(post)}
+                    >
+                        <Text style={styles.noticeChipText} numberOfLines={1}>
+                            {post.title}
+                        </Text>
+                    </Pressable>
+                ))}
+            </View>
+        );
     };
 
     if (isLoading) {
@@ -66,6 +109,7 @@ export default function JoinBoardPanel({ roomId }: JoinBoardPanelProps) {
                 contentContainerStyle={styles.listContainer}
                 onEndReached={handleEndReached}
                 onEndReachedThreshold={0.5}
+                ListHeaderComponent={<NoticeSection />}
                 ListEmptyComponent={<EmptyState />}
                 ListFooterComponent={
                     isFetchingNextPage ? (
@@ -89,6 +133,25 @@ const styles = StyleSheet.create({
     },
     listContainer: {
         paddingBottom: 100,
+    },
+    noticeSection: {
+        paddingHorizontal: 20,
+        paddingTop: 16,
+        paddingBottom: 12,
+        gap: 8,
+        backgroundColor: Colors.white,
+    },
+    noticeChip: {
+        backgroundColor: Colors.extra[100],
+        borderRadius: 8,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        borderWidth: 1,
+        borderColor: Colors.extra[200],
+    },
+    noticeChipText: {
+        ...Typography.bodyMedium,
+        color: Colors.extra[700],
     },
     emptyContainer: {
         flex: 1,
