@@ -1,23 +1,17 @@
-import { Button, CategoryIcon, Chip, Spacer, Toast } from "@/components/ui";
+import { Button, Spacer, Toast } from "@/components/ui";
 import {
     BorderRadius,
     Colors,
     Spacing,
     Typography,
 } from "@/constants/designTokens";
-import { useAuthGuard } from "@/hooks/common";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { useAuthGuard, useCategories } from "@/hooks/common";
+import { useRoomsSearch } from "@/hooks/queries/room";
+import { InterestJoinsSection, TrendingJoinsSection } from "@/sections/home";
+import { formatRegionCodes } from "@/util/regions";
 import { router } from "expo-router";
-import { useMemo, useState } from "react";
-import {
-    Alert,
-    Image,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
-} from "react-native";
+import { useCallback, useMemo, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 type Category = {
     id: string;
@@ -32,96 +26,19 @@ type JoinItem = {
     description: string;
     location: string;
     status: string;
-    image: any;
+    image: string | null;
 };
 
-const categories: Category[] = [
-    { id: "sport", name: "운동", icon: "sport" },
-    { id: "outdoor", name: "아웃도어", icon: "outdoor" },
-    { id: "social", name: "사교", icon: "social" },
-    { id: "hobby", name: "취미", icon: "hobby" },
-    { id: "culture", name: "문화예술", icon: "culture" },
-    { id: "self", name: "자기계발", icon: "self" },
-    { id: "etc", name: "기타", icon: "etc" },
-];
-
-const trendingJoins: JoinItem[] = [
-    {
-        id: "1",
-        category: "사교•맛집탐방",
-        title: "분위기 맛집 브런치 탐방 쪼인",
-        description: "맛따라 길따라 분위기 맛집을 찾는 모임입니다.",
-        location: "서울•종로구",
-        status: "1/100 모집중",
-        image: require("@/assets/login/03e05f8f5eaf6a4cace5a8e0285ff04a01883891.png"),
-    },
-    {
-        id: "2",
-        category: "운동•러닝",
-        title: "저녁 한강러닝 쪼인",
-        description: "퇴근 후 러닝 하실 분 모집합니다. 지역은 서울 어쩌구",
-        location: "서울•영등포구",
-        status: "300/300 모집완료",
-        image: require("@/assets/login/0f93eb6ac39fd6f4e2b0c2885a2f813c2beadccd.png"),
-    },
-    {
-        id: "3",
-        category: "자기계발•독서",
-        title: "[밀리의서재 구독] 독서 쪼인",
-        description: "밀리의 서재 구독하시는 분들중, 독서 함께 하실",
-        location: "서울•강남구",
-        status: "1/100 모집중",
-        image: require("@/assets/login/273627943f5a339aa0e90994246572e9e18fc6fd.png"),
-    },
-    {
-        id: "4",
-        category: "운동•요가",
-        title: "[서울] 요가 명상 쪼인",
-        description: "힘든 현생 벗어나서 요가 명상에 하실 분들 모집합",
-        location: "서울•서대문구",
-        status: "1/100 모집중",
-        image: require("@/assets/login/77bed3abe3253a3841cdcb6c154b0be62281303d.png"),
-    },
-    {
-        id: "5",
-        category: "사교•카페탐방",
-        title: "카페 브런치 탐방 하실분 쪼인",
-        description: "맛따라 길따라 분위기 맛집을 찾는 모임입니다.",
-        location: "서울•종로구",
-        status: "1/100 모집중",
-        image: require("@/assets/login/81d056558f79b8e1ab9dc6511c25855b5a85452d.png"),
-    },
-];
-
-const interestJoins: JoinItem[] = [
-    {
-        id: "6",
-        category: "운동•러닝",
-        title: "[한강] 저녁 러닝",
-        description: "일단 뛰고 보는 사람 환영",
-        location: "서울•영등포구",
-        status: "10/100 모집중",
-        image: require("@/assets/login/da67a2d9d8458e60c859dc2c9435f5ffc0f94354.png"),
-    },
-    {
-        id: "7",
-        category: "사교•맛집탐방",
-        title: "[용산] 분위기 맛집 탐방",
-        description: "분위기 좋은 맛집을 찾아요",
-        location: "서울•용산구",
-        status: "50/100 모집중",
-        image: require("@/assets/login/107185e60d24ce2c078af42697c809fb2aa0f737.png"),
-    },
-    {
-        id: "8",
-        category: "취미•사진",
-        title: "[취미] 잡지 촬영 체험",
-        description: "촬영을 좋아하는 사람들의 모임",
-        location: "서울•마포구",
-        status: "5/50 모집중",
-        image: require("@/assets/login/2f235c60c56696e41fa5f2d4e8f1ec1643815e5e.png"),
-    },
-];
+// 카테고리 이름과 아이콘 매핑
+const categoryIconMap: Record<string, Category["icon"]> = {
+    운동: "sport",
+    아웃도어: "outdoor",
+    사교: "social",
+    취미: "hobby",
+    문화예술: "culture",
+    자기계발: "self",
+    기타: "etc",
+};
 
 export default function HomeScreen() {
     const [selectedInterest, setSelectedInterest] = useState<string>("전체");
@@ -129,20 +46,111 @@ export default function HomeScreen() {
     const [toastMessage] = useState("새로운 쪼인 만들기 기능은 곧 연결됩니다.");
 
     useAuthGuard({ requireAuth: true });
+    const { categories: apiCategories } = useCategories();
 
-    const filteredInterestJoins = useMemo(() => {
-        if (selectedInterest === "전체") return interestJoins;
-        return interestJoins.filter((join) =>
-            join.category.includes(selectedInterest)
+    // 대분류 기준 카테고리 목록 생성
+    const categories = useMemo(() => {
+        if (!apiCategories || apiCategories.length === 0) {
+            return [];
+        }
+
+        // first_depth 값들을 추출하고 중복 제거
+        const firstDepths = Array.from(
+            new Set(
+                apiCategories
+                    .map((cat) => cat.first_depth || cat.name)
+                    .filter((depth): depth is string => !!depth)
+            )
         );
-    }, [selectedInterest]);
+
+        return firstDepths.map((depth) => ({
+            id: depth,
+            name: depth,
+            icon: categoryIconMap[depth] || "etc",
+        })) as Category[];
+    }, [apiCategories]);
+
+    // 지금 뜨는 쪼인 조회 (멤버수 순, 최대 5개)
+    const { data: trendingRooms, isLoading: isLoadingTrending } =
+        useRoomsSearch({
+            selectedMainCategory: "all",
+            selectedSubCategory: "all",
+            limit: 5,
+        });
+
+    // 관심사별 쪼인 조회 (멤버수 순, 최대 10개)
+    const { data: interestRooms, isLoading: isLoadingInterest } =
+        useRoomsSearch({
+            selectedMainCategory:
+                selectedInterest === "전체" ? "all" : selectedInterest,
+            selectedSubCategory: "all",
+            limit: 10,
+        });
+
+    // Room → JoinItem 변환 헬퍼 함수
+    const transformRoomToJoinItem = useCallback(
+        (room: any): JoinItem => {
+            // category 정보 찾기
+            const category = apiCategories?.find(
+                (cat) => cat.id === room.category_id
+            );
+            const categoryName = category
+                ? `${category.first_depth || ""}•${category.second_depth || ""}`
+                : "기타";
+
+            // location 변환
+            const location = formatRegionCodes([room.region_code]);
+
+            // status 변환
+            const memberCount = room.member_count || 0;
+            const maxMembers = room.max_members || 0;
+            const status =
+                memberCount >= maxMembers
+                    ? `${maxMembers}/${maxMembers} 모집완료`
+                    : `${memberCount}/${maxMembers} 모집중`;
+
+            // image 변환
+            const image =
+                room.main_file_url ||
+                (room.file_url && room.file_url.length > 0
+                    ? room.file_url[0]
+                    : null);
+
+            return {
+                id: room.id.toString(),
+                category: categoryName,
+                title: room.name,
+                description: room.description || "",
+                location: location,
+                status: status,
+                image: image,
+            } as JoinItem;
+        },
+        [apiCategories]
+    );
+
+    // Room → JoinItem 변환 (지금 뜨는 쪼인)
+    const trendingJoins = useMemo(() => {
+        if (!trendingRooms || !apiCategories || apiCategories.length === 0)
+            return [];
+
+        return trendingRooms.map(transformRoomToJoinItem);
+    }, [trendingRooms, apiCategories, transformRoomToJoinItem]);
+
+    // Room → JoinItem 변환 (관심사별 쪼인)
+    const filteredInterestJoins = useMemo(() => {
+        if (!interestRooms || !apiCategories || apiCategories.length === 0)
+            return [];
+
+        return interestRooms.map(transformRoomToJoinItem);
+    }, [interestRooms, apiCategories, transformRoomToJoinItem]);
 
     const handlePrimaryCTA = () => {
         router.push("/join/create");
     };
 
     const handleJoinPress = (item: JoinItem) => {
-        Alert.alert("쪼인 보기", `${item.title} 상세는 곧 연결됩니다.`);
+        router.push(`/join/${item.id}`);
     };
 
     return (
@@ -170,80 +178,24 @@ export default function HomeScreen() {
                         round
                     />
                 </View>
-                <View style={styles.sectionHeader}>
-                    <Text style={styles.sectionTitle}>지금 뜨는 쪼인</Text>
-                    <Pressable
-                        onPress={() => router.push("/join/search")}
-                        style={styles.sectionMore}
-                    >
-                        <Text style={styles.sectionMoreText}>더보기</Text>
-                        <Ionicons
-                            name="chevron-forward-outline"
-                            size={18}
-                            color={Colors.extra[600]}
-                        />
-                    </Pressable>
-                </View>
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.categoryRow}
-                >
-                    {categories.map((category) => (
-                        <View key={category.id} style={styles.categoryItem}>
-                            <View style={styles.categoryIconBox}>
-                                <CategoryIcon
-                                    name={category.icon}
-                                    size={60}
-                                    disabled={
-                                        category.id === "etc" ||
-                                        category.id === "self"
-                                    }
-                                />
-                            </View>
-                            <Text style={styles.categoryLabel}>
-                                {category.name}
-                            </Text>
-                        </View>
-                    ))}
-                </ScrollView>
-                <View style={styles.cardStack}>
-                    {trendingJoins.map((item) => (
-                        <PressableCard
-                            key={item.id}
-                            item={item}
-                            onPress={() => handleJoinPress(item)}
-                        />
-                    ))}
-                </View>
+                {/* 지금 뜨는 쪼인 */}
+                <TrendingJoinsSection
+                    categories={categories}
+                    trendingJoins={trendingJoins}
+                    onJoinPress={handleJoinPress}
+                    loading={isLoadingTrending}
+                />
                 <Spacer size={Spacing.xl} />
-                <View style={styles.sectionHeader}>
-                    <Text style={styles.sectionTitle}>관심사별 쪼인 찾기</Text>
-                </View>
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.chipRow}
-                >
-                    {["전체", ...categories.map((c) => c.name)].map((chip) => (
-                        <Chip
-                            key={chip}
-                            label={chip}
-                            selected={selectedInterest === chip}
-                            variant="single"
-                            onPress={() => setSelectedInterest(chip)}
-                        />
-                    ))}
-                </ScrollView>
-                <View style={styles.cardStack}>
-                    {filteredInterestJoins.map((item) => (
-                        <PressableCard
-                            key={item.id}
-                            item={item}
-                            onPress={() => handleJoinPress(item)}
-                        />
-                    ))}
-                </View>
+
+                {/* 관심사별 쪼인 찾기 */}
+                <InterestJoinsSection
+                    categories={categories}
+                    interestJoins={filteredInterestJoins}
+                    selectedInterest={selectedInterest}
+                    onInterestChange={setSelectedInterest}
+                    onJoinPress={handleJoinPress}
+                    loading={isLoadingInterest}
+                />
                 <Spacer size={Spacing.xxxl} />
             </ScrollView>
 
@@ -254,46 +206,6 @@ export default function HomeScreen() {
                 duration={2000}
             />
         </View>
-    );
-}
-function PressableCard({
-    item,
-    onPress,
-}: {
-    item: JoinItem;
-    onPress: () => void;
-}) {
-    return (
-        <Pressable style={styles.card} onPress={onPress}>
-            <View style={styles.cardText}>
-                <Text style={styles.cardCategory}>{item.category}</Text>
-                <Text style={styles.cardTitle} numberOfLines={1}>
-                    {item.title}
-                </Text>
-                <Text style={styles.cardDescription} numberOfLines={1}>
-                    {item.description}
-                </Text>
-                <View style={styles.cardMeta}>
-                    <View style={styles.metaItem}>
-                        <Ionicons
-                            name="location-outline"
-                            size={14}
-                            color={Colors.extra[500]}
-                        />
-                        <Text style={styles.metaText}>{item.location}</Text>
-                    </View>
-                    <View style={styles.metaItem}>
-                        <Ionicons
-                            name="people-outline"
-                            size={14}
-                            color={Colors.extra[500]}
-                        />
-                        <Text style={styles.metaText}>{item.status}</Text>
-                    </View>
-                </View>
-            </View>
-            <Image source={item.image} style={styles.cardImage} />
-        </Pressable>
     );
 }
 
@@ -361,88 +273,5 @@ const styles = StyleSheet.create({
     sectionTitle: {
         ...Typography.h3,
         color: Colors.extra[700],
-    },
-    sectionMore: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-    },
-    sectionMoreText: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[500],
-    },
-    categoryRow: {
-        paddingVertical: Spacing.sm,
-        gap: Spacing.md,
-    },
-    categoryItem: {
-        alignItems: "center",
-        gap: Spacing.xs,
-    },
-    categoryIconBox: {
-        width: 60,
-        height: 60,
-        borderRadius: BorderRadius.md,
-        alignItems: "center",
-        justifyContent: "center",
-        overflow: "hidden",
-    },
-    categoryLabel: {
-        ...Typography.caption,
-        color: Colors.extra[600],
-    },
-    cardStack: {
-        gap: Spacing.md,
-    },
-    card: {
-        flexDirection: "row",
-        backgroundColor: Colors.white,
-        borderRadius: BorderRadius.md,
-        padding: Spacing.md,
-        alignItems: "center",
-        gap: Spacing.md,
-        shadowColor: "#000",
-        shadowOpacity: 0.05,
-        shadowRadius: 6,
-    },
-    cardText: {
-        flex: 1,
-        gap: 4,
-    },
-    cardCategory: {
-        ...Typography.caption,
-        color: Colors.extra[500],
-    },
-    cardTitle: {
-        ...Typography.subtitleLarge,
-        color: Colors.extra[700],
-    },
-    cardDescription: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[500],
-    },
-    cardMeta: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: Spacing.sm,
-        marginTop: Spacing.xs,
-    },
-    metaItem: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-    },
-    metaText: {
-        ...Typography.caption,
-        color: Colors.extra[500],
-    },
-    cardImage: {
-        width: 80,
-        height: 80,
-        borderRadius: BorderRadius.md,
-        backgroundColor: Colors.extra[200],
-    },
-    chipRow: {
-        gap: Spacing.sm,
     },
 });
