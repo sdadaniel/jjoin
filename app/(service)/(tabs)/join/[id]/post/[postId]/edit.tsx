@@ -10,12 +10,11 @@ import {
 import { useUpdatePost } from "@/hooks/mutations/post";
 import { usePostByPostId } from "@/hooks/queries/post";
 import { useUserStore } from "@/store";
-import { inferMimeType } from "@/util/file";
 import {
     STORAGE_BUCKET_POST_IMAGE,
     resolveSupabaseImageUrl,
+    uploadImages,
 } from "@/util/storage";
-import { supabase } from "@/util/supabase";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -56,6 +55,7 @@ export default function EditPostScreen() {
         postId,
         memberId
     );
+    console.log({ post });
 
     const [showExitModal, setShowExitModal] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -157,72 +157,13 @@ export default function EditPostScreen() {
 
         try {
             // 이미지 파일들을 Supabase Storage에 업로드
-            const uploadedFileUrls: string[] = [];
-
-            if (data.file_url && data.file_url.length > 0) {
-                for (const fileUrl of data.file_url) {
-                    // 이미 Supabase Storage 경로이거나 HTTP URL이면 그대로 사용
-                    if (
-                        fileUrl.startsWith("http://") ||
-                        fileUrl.startsWith("https://")
-                    ) {
-                        // HTTP URL에서 경로 추출 (기존 업로드된 이미지)
-                        // Supabase Storage URL인 경우 path 추출
-                        if (fileUrl.includes("/storage/v1/object/public/")) {
-                            const urlParts = fileUrl.split(
-                                "/storage/v1/object/public/"
-                            );
-                            if (urlParts.length > 1) {
-                                const pathParts = urlParts[1].split("/");
-                                const bucket = pathParts[0];
-                                const path = pathParts.slice(1).join("/");
-                                if (bucket === STORAGE_BUCKET_POST_IMAGE) {
-                                    uploadedFileUrls.push(path);
-                                    continue;
-                                }
-                            }
-                        }
-                        // URL에서 경로를 추출할 수 없는 경우 스킵
-                        continue;
-                    }
-
-                    // file://로 시작하는 새로 추가된 이미지인 경우 업로드
-                    if (fileUrl.startsWith("file://")) {
-                        // 파일 경로에서 파일명 추출
-                        const originalFileName =
-                            fileUrl.split("/").pop() || "image.jpg";
-                        const [nameWithoutExt, ext] =
-                            originalFileName.split(".");
-                        const timestamp = Date.now();
-                        const randomNum = Math.floor(Math.random() * 10000);
-                        const fileName = `${nameWithoutExt}_${timestamp}_${randomNum}.${
-                            ext || "jpg"
-                        }`;
-
-                        // file_url을 파일로 읽어 Supabase Storage에 업로드
-                        const fetchRes = await fetch(fileUrl);
-                        const contentType =
-                            fetchRes.headers.get("content-type") ||
-                            inferMimeType(fileUrl);
-                        const arrayBuffer = await fetchRes.arrayBuffer();
-
-                        const { data: uploadData, error: uploadError } =
-                            await supabase.storage
-                                .from(STORAGE_BUCKET_POST_IMAGE)
-                                .upload(fileName, arrayBuffer, {
-                                    contentType,
-                                });
-                        if (uploadError) {
-                            throw uploadError;
-                        }
-
-                        uploadedFileUrls.push(uploadData.path);
-                    } else {
-                        // 기존 경로 그대로 사용 (이미 path 형태인 경우)
-                        uploadedFileUrls.push(fileUrl);
-                    }
-                }
-            }
+            // extractPathFromUrl: true로 설정하여 HTTP URL에서 Storage 경로 추출
+            const uploadedFileUrls = await uploadImages(
+                data.file_url || [],
+                STORAGE_BUCKET_POST_IMAGE,
+                true
+            );
+            console.log({ YN: data.notice_yn });
 
             updatePostMutation.mutate(
                 {
