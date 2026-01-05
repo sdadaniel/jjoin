@@ -4,6 +4,7 @@ export { EmptyJoinState, type EmptyJoinStateProps } from "./EmptyJoinState";
 export { ImageUploader } from "./ImageUploader";
 export { JoinCard } from "./JoinCard";
 export { JoinedJoinsPanel } from "./JoinedJoinsPanel";
+export { JoinItemCard, type JoinItemCardProps } from "./JoinItemCard";
 export {
     MainCategoryTabs,
     type MainCategory,

@@ -5,38 +5,25 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
-import {
-    resolveSupabaseImageUrl,
-    STORAGE_BUCKET_POST_IMAGE,
-} from "@/util/storage";
+import { JoinItemCard } from "@/feature/join/components";
+import { JoinItem } from "@/feature/join/types";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useEffect, useRef } from "react";
 import {
     Animated,
-    Image,
     Pressable,
     StyleSheet,
     Text,
     useWindowDimensions,
     View,
 } from "react-native";
-import { YStack } from "tamagui";
+import { Spacer, YStack } from "tamagui";
 
 type Category = {
     id: string;
     name: string;
     icon: "sport" | "outdoor" | "social" | "hobby" | "culture" | "self" | "etc";
-};
-
-type JoinItem = {
-    id: string;
-    category: string;
-    title: string;
-    description: string;
-    location: string;
-    status: string;
-    image: string | null;
 };
 
 export interface TrendingJoinsSectionProps {
@@ -45,6 +32,8 @@ export interface TrendingJoinsSectionProps {
     onJoinPress: (item: JoinItem) => void;
     loading?: boolean;
 }
+
+const gap = Spacing.md;
 
 export function TrendingJoinsSection({
     categories,
@@ -57,8 +46,9 @@ export function TrendingJoinsSection({
     // 한 줄에 5개가 들어가도록 계산
     const itemsPerRow = 5;
     const horizontalPadding = Spacing.lg * 2; // 좌우 패딩
-    const gap = Spacing.md;
+
     const totalGap = gap * (itemsPerRow - 1);
+
     const categoryItemWidth =
         (screenWidth - horizontalPadding - totalGap) / itemsPerRow;
     const iconSize = Math.min(categoryItemWidth * 0.85, 60); // 아이템 너비의 85% 또는 최대 60
@@ -92,121 +82,64 @@ export function TrendingJoinsSection({
     }
 
     return (
-        <YStack gap="$4">
-            <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>지금 뜨는 쪼인</Text>
-                <Pressable
-                    onPress={() => router.push("/join/search")}
-                    style={styles.sectionMore}
-                >
-                    <Text style={styles.sectionMoreText}>더보기</Text>
-                    <Ionicons
-                        name="chevron-forward-outline"
-                        size={18}
-                        color={Colors.extra[600]}
-                    />
-                </Pressable>
-            </View>
-            <View style={styles.categoryGrid}>
-                {categories.map((category) => (
-                    <View
-                        key={category.id}
-                        style={[
-                            styles.categoryItem,
-                            { width: categoryItemWidth },
-                        ]}
+        <>
+            <YStack gap="$4">
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>지금 뜨는 쪼인</Text>
+                    <Pressable
+                        onPress={() => router.push("/join/search")}
+                        style={styles.sectionMore}
                     >
+                        <Text style={styles.sectionMoreText}>더보기</Text>
+                        <Ionicons
+                            name="chevron-forward-outline"
+                            size={18}
+                            color={Colors.extra[600]}
+                        />
+                    </Pressable>
+                </View>
+                <View style={styles.categoryGrid}>
+                    {categories.map((category) => (
                         <View
+                            key={category.id}
                             style={[
-                                styles.categoryIconBox,
-                                { width: iconSize, height: iconSize },
+                                styles.categoryItem,
+                                { width: categoryItemWidth },
                             ]}
                         >
-                            <CategoryIcon
-                                name={category.icon}
-                                size={iconSize}
-                                disabled={
-                                    category.id === "etc" ||
-                                    category.id === "self"
-                                }
-                            />
+                            <View
+                                style={[
+                                    styles.categoryIconBox,
+                                    { width: iconSize, height: iconSize },
+                                ]}
+                            >
+                                <CategoryIcon
+                                    name={category.icon}
+                                    size={iconSize}
+                                    disabled={
+                                        category.id === "etc" ||
+                                        category.id === "self"
+                                    }
+                                />
+                            </View>
+                            <Text style={styles.categoryLabel}>
+                                {category.name}
+                            </Text>
                         </View>
-                        <Text style={styles.categoryLabel}>
-                            {category.name}
-                        </Text>
-                    </View>
-                ))}
-            </View>
+                    ))}
+                </View>
+            </YStack>
+            <Spacer size={32} />
             <View style={styles.cardStack}>
                 {trendingJoins.map((item) => (
-                    <PressableCard
+                    <JoinItemCard
                         key={item.id}
                         item={item}
                         onPress={() => onJoinPress(item)}
                     />
                 ))}
             </View>
-        </YStack>
-    );
-}
-
-function PressableCard({
-    item,
-    onPress,
-}: {
-    item: JoinItem;
-    onPress: () => void;
-}) {
-    return (
-        <Pressable style={styles.card} onPress={onPress}>
-            <View style={styles.cardText}>
-                <Text style={styles.cardCategory}>{item.category}</Text>
-                <Text style={styles.cardTitle} numberOfLines={1}>
-                    {item.title}
-                </Text>
-                <Text style={styles.cardDescription} numberOfLines={1}>
-                    {item.description}
-                </Text>
-                <View style={styles.cardMeta}>
-                    <View style={styles.metaItem}>
-                        <Ionicons
-                            name="location-outline"
-                            size={14}
-                            color={Colors.extra[500]}
-                        />
-                        <Text style={styles.metaText}>{item.location}</Text>
-                    </View>
-                    <View style={styles.metaItem}>
-                        <Ionicons
-                            name="people-outline"
-                            size={14}
-                            color={Colors.extra[500]}
-                        />
-                        <Text style={styles.metaText}>{item.status}</Text>
-                    </View>
-                </View>
-            </View>
-            {item.image && typeof item.image === "string" ? (
-                <Image
-                    source={{
-                        uri:
-                            resolveSupabaseImageUrl(
-                                item.image,
-                                STORAGE_BUCKET_POST_IMAGE
-                            ) || "",
-                    }}
-                    style={styles.cardImage}
-                />
-            ) : (
-                <View style={styles.cardImagePlaceholder}>
-                    <Ionicons
-                        name="image-outline"
-                        size={24}
-                        color={Colors.extra[400]}
-                    />
-                </View>
-            )}
-        </Pressable>
+        </>
     );
 }
 
@@ -232,9 +165,7 @@ const styles = StyleSheet.create({
     categoryGrid: {
         flexDirection: "row",
         flexWrap: "wrap",
-        paddingVertical: Spacing.sm,
-        paddingHorizontal: Spacing.lg,
-        gap: Spacing.md,
+        gap,
     },
     categoryItem: {
         alignItems: "center",
@@ -268,46 +199,11 @@ const styles = StyleSheet.create({
         flex: 1,
         gap: 4,
     },
-    cardCategory: {
-        ...Typography.caption,
-        color: Colors.extra[500],
-    },
-    cardTitle: {
-        ...Typography.subtitleLarge,
-        color: Colors.extra[700],
-    },
-    cardDescription: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[500],
-    },
     cardMeta: {
         flexDirection: "row",
         alignItems: "center",
         gap: Spacing.sm,
         marginTop: Spacing.xs,
-    },
-    metaItem: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-    },
-    metaText: {
-        ...Typography.caption,
-        color: Colors.extra[500],
-    },
-    cardImage: {
-        width: 80,
-        height: 80,
-        borderRadius: BorderRadius.md,
-        backgroundColor: Colors.extra[200],
-    },
-    cardImagePlaceholder: {
-        width: 80,
-        height: 80,
-        borderRadius: BorderRadius.md,
-        backgroundColor: Colors.extra[200],
-        alignItems: "center",
-        justifyContent: "center",
     },
 });
 
