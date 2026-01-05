@@ -11,7 +11,7 @@ import { InterestJoinsSection, TrendingJoinsSection } from "@/sections/home";
 import { formatRegionCodes } from "@/util/regions";
 import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 type Category = {
     id: string;
@@ -154,68 +154,58 @@ export default function HomeScreen() {
     };
 
     return (
-        <View style={styles.screen}>
-            <ScrollView
-                contentContainerStyle={styles.container}
-                showsVerticalScrollIndicator={false}
-            >
-                <Pressable onPress={() => router.push("/story")}>
+        <ScrollView
+            contentContainerStyle={styles.container}
+            showsVerticalScrollIndicator={false}
+        >
+            {/* <Pressable onPress={() => router.push("/story")}>
                     <Text>스토리북으로가기</Text>
-                </Pressable>
-                <View style={styles.banner}>
-                    <View style={styles.bannerText}>
-                        <Text style={styles.bannerTitle}>
-                            찾는 쪼인이 없나요?
-                        </Text>
-                        <Text style={styles.bannerSubtitle}>
-                            지금 바로 만들어봐요
-                        </Text>
-                    </View>
-                    <Button
-                        title="쪼인 만들기"
-                        size="medium"
-                        onPress={handlePrimaryCTA}
-                        round
-                    />
+                </Pressable> */}
+            <View style={styles.banner}>
+                <View style={styles.bannerText}>
+                    <Text style={styles.bannerTitle}>찾는 쪼인이 없나요?</Text>
+                    <Text style={styles.bannerSubtitle}>
+                        지금 바로 만들어봐요
+                    </Text>
                 </View>
-                {/* 지금 뜨는 쪼인 */}
-                <TrendingJoinsSection
-                    categories={categories}
-                    trendingJoins={trendingJoins}
-                    onJoinPress={handleJoinPress}
-                    loading={isLoadingTrending}
+                <Button
+                    title="쪼인 만들기"
+                    size="medium"
+                    onPress={handlePrimaryCTA}
+                    round
                 />
-                <Spacer size={Spacing.xl} />
+            </View>
+            {/* 지금 뜨는 쪼인 */}
+            <TrendingJoinsSection
+                categories={categories}
+                trendingJoins={trendingJoins}
+                onJoinPress={handleJoinPress}
+                loading={isLoadingTrending}
+            />
+            <Spacer size={Spacing.xl} />
 
-                {/* 관심사별 쪼인 찾기 */}
-                <InterestJoinsSection
-                    categories={categories}
-                    interestJoins={filteredInterestJoins}
-                    selectedInterest={selectedInterest}
-                    onInterestChange={setSelectedInterest}
-                    onJoinPress={handleJoinPress}
-                    loading={isLoadingInterest}
-                />
-                <Spacer size={Spacing.xxxl} />
-            </ScrollView>
-
+            {/* 관심사별 쪼인 찾기 */}
+            <InterestJoinsSection
+                categories={categories}
+                interestJoins={filteredInterestJoins}
+                selectedInterest={selectedInterest}
+                onInterestChange={setSelectedInterest}
+                onJoinPress={handleJoinPress}
+                loading={isLoadingInterest}
+            />
+            <Spacer size={Spacing.xxxl} />
             <Toast
                 message={toastMessage}
                 visible={toastVisible}
                 onHide={() => setToastVisible(false)}
                 duration={2000}
             />
-        </View>
+        </ScrollView>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: {
-        flex: 1,
-    },
     container: {
-        padding: Spacing.lg,
-        paddingBottom: Spacing.xxxl * 2,
         gap: Spacing.lg,
     },
     banner: {
@@ -223,7 +213,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "space-between",
         backgroundColor: Colors.primary[100],
-        borderRadius: BorderRadius.md,
+
         paddingHorizontal: Spacing.lg,
         paddingVertical: Spacing.md,
         gap: Spacing.md,
