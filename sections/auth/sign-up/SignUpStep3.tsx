@@ -126,7 +126,6 @@ export function SignUpStep3() {
                                                 label={tag.second_depth}
                                                 selected={isSelected}
                                                 variant="multi"
-                                                style="line"
                                                 onPress={() =>
                                                     handleTagPress(
                                                         tag as InterestTag & {

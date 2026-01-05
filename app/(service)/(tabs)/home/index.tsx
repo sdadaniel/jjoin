@@ -151,6 +151,9 @@ export default function HomeScreen() {
                 contentContainerStyle={styles.container}
                 showsVerticalScrollIndicator={false}
             >
+                <Pressable onPress={() => router.push("/story")}>
+                    <Text>스토리북으로가기</Text>
+                </Pressable>
                 <View style={styles.banner}>
                     <View style={styles.bannerText}>
                         <Text style={styles.bannerTitle}>
@@ -225,7 +228,6 @@ export default function HomeScreen() {
                             label={chip}
                             selected={selectedInterest === chip}
                             variant="single"
-                            style="fill"
                             onPress={() => setSelectedInterest(chip)}
                         />
                     ))}

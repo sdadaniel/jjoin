@@ -148,7 +148,6 @@ export function InterestSelectModal({
                                                         label={label}
                                                         selected={isSelected}
                                                         variant="multi"
-                                                        style="line"
                                                         onPress={() =>
                                                             toggleInterest(
                                                                 category

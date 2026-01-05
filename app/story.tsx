@@ -12,7 +12,14 @@ import { useUserStore } from "@/store";
 import { supabase } from "@/util/supabase";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+    Alert,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from "react-native";
 
 const StoryScreen = () => {
     const router = useRouter();
@@ -24,8 +31,10 @@ const StoryScreen = () => {
     const [toastMessage, setToastMessage] = useState("");
 
     // Chip 예시용 상태
-    const [selectedChips, setSelectedChips] = useState<string[]>([]);
-    const chips = ["운동", "독서", "여행", "음악", "요리"];
+    const [selectedMultiChips, setSelectedMultiChips] = useState<string[]>([]);
+    const [selectedSingleChip, setSelectedSingleChip] = useState<string>("");
+    const multiChips = ["운동", "독서", "여행", "음악", "요리"];
+    const singleChips = ["남성", "여성"];
 
     // Radio 예시용 상태
     const [selectedRadio, setSelectedRadio] = useState<string>("option1");
@@ -97,6 +106,9 @@ const StoryScreen = () => {
 
     return (
         <View style={styles.container}>
+            <Pressable onPress={() => router.back()}>
+                <Text>뒤로가기</Text>
+            </Pressable>
             <ScrollView
                 contentContainerStyle={styles.scrollContent}
                 keyboardShouldPersistTaps="handled"
@@ -294,29 +306,34 @@ const StoryScreen = () => {
                             }
                         />
 
-                        {/* Chip 컴포넌트 예시 - 다중선택 */}
+                        {/* Chip 컴포넌트 예시 - Multi Variant */}
                         <View style={styles.section}>
                             <Text style={styles.sectionTitle}>
-                                관심사 선택 (다중선택)
+                                Chip - Multi Variant
                             </Text>
                             <View style={styles.chipContainer}>
-                                {chips.map((chip) => (
+                                {multiChips.map((chip) => (
                                     <Chip
                                         key={chip}
                                         label={chip}
-                                        selected={selectedChips.includes(chip)}
+                                        selected={selectedMultiChips.includes(
+                                            chip
+                                        )}
                                         variant="multi"
-                                        style="line"
                                         onPress={() => {
-                                            if (selectedChips.includes(chip)) {
-                                                setSelectedChips(
-                                                    selectedChips.filter(
+                                            if (
+                                                selectedMultiChips.includes(
+                                                    chip
+                                                )
+                                            ) {
+                                                setSelectedMultiChips(
+                                                    selectedMultiChips.filter(
                                                         (c) => c !== chip
                                                     )
                                                 );
                                             } else {
-                                                setSelectedChips([
-                                                    ...selectedChips,
+                                                setSelectedMultiChips([
+                                                    ...selectedMultiChips,
                                                     chip,
                                                 ]);
                                             }
@@ -326,26 +343,23 @@ const StoryScreen = () => {
                             </View>
                         </View>
 
-                        {/* Chip 컴포넌트 예시 - 단일선택 */}
+                        {/* Chip 컴포넌트 예시 - Single Variant */}
                         <View style={styles.section}>
                             <Text style={styles.sectionTitle}>
-                                성별 선택 (단일선택)
+                                Chip - Single Variant
                             </Text>
                             <View style={styles.chipContainer}>
-                                <Chip
-                                    label="남성"
-                                    selected={selectedRadio === "male"}
-                                    variant="single"
-                                    style="fill"
-                                    onPress={() => setSelectedRadio("male")}
-                                />
-                                <Chip
-                                    label="여성"
-                                    selected={selectedRadio === "female"}
-                                    variant="single"
-                                    style="fill"
-                                    onPress={() => setSelectedRadio("female")}
-                                />
+                                {singleChips.map((chip) => (
+                                    <Chip
+                                        key={chip}
+                                        label={chip}
+                                        selected={selectedSingleChip === chip}
+                                        variant="single"
+                                        onPress={() =>
+                                            setSelectedSingleChip(chip)
+                                        }
+                                    />
+                                ))}
                             </View>
                         </View>
 
