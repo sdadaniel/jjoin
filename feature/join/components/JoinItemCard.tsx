@@ -26,10 +26,13 @@ export function JoinItemCard({ item, onPress }: JoinItemCardProps) {
     return (
         <Pressable style={styles.card} onPress={onPress}>
             <View style={styles.cardText}>
+                {/* 카테고리 */}
                 <Text style={styles.cardCategory}>{item.category}</Text>
+                {/* 타티틀 */}
                 <Text style={styles.cardTitle} numberOfLines={1}>
                     {item.title}
                 </Text>
+                {/* 설명 */}
                 <Text style={styles.cardDescription} numberOfLines={1}>
                     {item.description}
                 </Text>
@@ -89,7 +92,7 @@ const styles = StyleSheet.create({
     },
     cardCategory: {
         ...Typography.caption,
-        color: Colors.extra[500],
+        color: Colors.primary[200],
     },
     cardTitle: {
         ...Typography.subtitleLarge,
