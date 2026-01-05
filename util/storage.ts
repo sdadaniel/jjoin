@@ -29,10 +29,8 @@ export async function checkBucketIsPublic(): Promise<boolean> {
             return false;
         }
 
-        console.log("[checkBucketIsPublic] Bucket appears to be PUBLIC");
         return true;
-    } catch (error) {
-        console.error("[checkBucketIsPublic] Exception:", error);
+    } catch (error: any) {
         return false;
     }
 }
