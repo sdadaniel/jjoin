@@ -111,7 +111,7 @@ function PostDetailContent({
     const deleteReplyMutation = useDeleteReply();
 
     const handleBackPress = () => {
-        router.push(`/(tabs)/join/${roomId}?tab=board` as any);
+        router.back();
     };
 
     const renderBody = () => {
@@ -446,10 +446,12 @@ function PostDetailContent({
                         댓글을 삭제하시겠습니까?
                     </Text>
                 }
-                confirmText="삭제"
+                confirmText="삭제하기"
                 cancelText="취소"
                 confirmVariant="fill"
                 cancelVariant="fill"
+                confirmButtonFlex={2}
+                cancelButtonFlex={1}
                 confirmColor="primary"
                 cancelColor="extra"
             />
@@ -592,9 +594,6 @@ const styles = StyleSheet.create({
         color: Colors.extra[400],
     },
     deleteModalText: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[600],
-        textAlign: "center",
-        lineHeight: 22,
+        ...Typography.subtitleLarge,
     },
 });
