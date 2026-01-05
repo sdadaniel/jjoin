@@ -178,7 +178,7 @@ export default function HomeScreen() {
                 />
             </View>
 
-            <YStack>
+            <YStack gap="$5">
                 {/* 지금 뜨는 쪼인 */}
                 <TrendingJoinsSection
                     categories={categories}
