@@ -6,7 +6,11 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
-import { MainCategoryTabs, SubCategoryChips } from "@/feature/join/components";
+import {
+    EmptyJoinState,
+    MainCategoryTabs,
+    SubCategoryChips,
+} from "@/feature/join/components";
 import { useAuthGuard, useCategories } from "@/hooks/common";
 import { useRoomsSearch } from "@/hooks/queries/room";
 import { useLoadingStore } from "@/store";
@@ -214,18 +218,11 @@ export default function JoinSearchScreen() {
                         )}
                         contentContainerStyle={{ gap: 28, flexGrow: 1 }}
                         ListEmptyComponent={
-                            <View style={styles.emptyInner}>
-                                <Text style={styles.emptyMessage}>
-                                    찾는 쪼인이 없어요!
-                                </Text>
-                                <Button
-                                    title="쪼인 만들기"
-                                    onPress={handleCreateJoin}
-                                    variant="line"
-                                    color="extra"
-                                    size="medium"
-                                />
-                            </View>
+                            <EmptyJoinState
+                                message="찾는 쪼인이 없어요!"
+                                buttonTitle="쪼인 만들기"
+                                onPress={handleCreateJoin}
+                            />
                         }
                         showsVerticalScrollIndicator={false}
                     />
