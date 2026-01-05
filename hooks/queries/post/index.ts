@@ -4,4 +4,5 @@
 
 export { usePostsByRoomId } from "./usePostsByRoomId";
 export { usePostByPostId } from "./usePostByPostId";
+export { usePostsByMemberId } from "./usePostsByMemberId";
 export type { Post } from "./usePostsByRoomId";

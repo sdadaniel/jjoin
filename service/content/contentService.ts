@@ -24,6 +24,26 @@ export class ContentService {
 
         return post;
     }
+    async findPostsByMemberId(
+        member_id: number,
+        limit: number = 5
+    ): Promise<any> {
+        let { data: posts, error } = await supabase
+            .from("room_post")
+            .select(
+                "*,member(*),room(*),my_count:post_likey(*),post_likey(count)"
+            )
+            .eq("member_id", member_id)
+            .is("deleted_at", null)
+            .order("created_at", { ascending: false })
+            .limit(limit);
+
+        if (error) {
+            throw error;
+        }
+
+        return posts;
+    }
     async getPostById(id: number, member_id: number): Promise<any> {
         let { data: post, error } = await supabase
             .from("room_post")
