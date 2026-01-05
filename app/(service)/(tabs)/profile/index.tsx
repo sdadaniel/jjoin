@@ -14,7 +14,6 @@ import { resolveSupabaseImageUrl } from "@/util/storage";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { useEffect } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 type PostItem = {
@@ -65,21 +64,6 @@ export default function ProfileScreen() {
     const router = useRouter();
     const { user } = useUserStore();
     const { signOut } = useAuth();
-
-    useEffect(() => {
-        console.log({
-            user_file_url: user?.file_url,
-            user_photoURL: user?.photoURL,
-            resolvedUrl: resolveSupabaseImageUrl(
-                user?.file_url || user?.photoURL
-            ),
-        });
-
-        // 버킷이 public인지 확인
-        import("@/util/storage").then(({ checkBucketIsPublic }) => {
-            checkBucketIsPublic();
-        });
-    }, [user]);
 
     const handleEditProfile = () => {
         router.push("/profile/edit");

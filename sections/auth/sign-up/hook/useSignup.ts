@@ -67,7 +67,6 @@ const useSignup = (uuid: string) => {
                     meeting_form: data.meetingForm,
                     meeting_frequency: data.meetingFrequency,
                 };
-                console.log({ insertData });
 
                 // memberService를 사용하여 회원가입 처리
                 await memberService.insertMember(insertData);

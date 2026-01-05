@@ -158,19 +158,6 @@ export function Avatar({
                             },
                         ]}
                         resizeMode="cover"
-                        onError={(error) => {
-                            console.error("[Avatar] Image load error:", {
-                                imageUri,
-                                error: error.nativeEvent?.error,
-                                errorMessage: error.nativeEvent?.error?.message,
-                            });
-                        }}
-                        onLoad={() => {
-                            console.log(
-                                "[Avatar] Image loaded successfully:",
-                                imageUri
-                            );
-                        }}
                     />
                     {onEditPress && (
                         <View

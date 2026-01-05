@@ -40,7 +40,6 @@ export class AppleAuthService implements IAuthProvider {
                 provider: "apple",
                 token: credential.identityToken,
             });
-            console.log({ signInWithIdToken: data, error });
 
             if (error) throw error;
 
@@ -48,7 +47,6 @@ export class AppleAuthService implements IAuthProvider {
 
             // member 테이블 조회
             const member = await fetchMemberByUuid(uuid);
-            console.log({ member });
 
             if (!member) {
                 return {

@@ -14,7 +14,6 @@ export function EmptyJoinState({
     onPress,
 }: EmptyJoinStateProps) {
     const messageLines = message.split("\\n");
-    console.log({ messageLines });
 
     return (
         <View style={styles.emptyInner}>

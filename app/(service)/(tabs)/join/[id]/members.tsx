@@ -202,7 +202,6 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
 
                     <View style={styles.memberList}>
                         {members.map((member: RoomMember) => {
-                            console.log({ member999: member });
                             const memberData = member.member || {};
                             const isAdmin = member.type === "ADMIN";
                             const isTerminated = !!member.terminated_at;

@@ -165,7 +165,6 @@ export default function EditPostScreen() {
                 STORAGE_BUCKET_POST_IMAGE,
                 true
             );
-            console.log({ YN: data.notice_yn });
 
             updatePostMutation.mutate(
                 {
