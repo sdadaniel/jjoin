@@ -70,7 +70,7 @@ export async function checkFileExists(path: string): Promise<boolean> {
 
 /**
  * Supabase 스토리지 내 public/profile-image 경로를 절대 URL로 변환.
- * 이미 절대 URL이면 그대로 반환합니다.
+ * 이미 절대 URL이거나 로컬 파일 경로면 그대로 반환합니다.
  */
 export function resolveSupabaseImageUrl(
     path?: string | null,
@@ -79,7 +79,12 @@ export function resolveSupabaseImageUrl(
     if (!path) {
         return undefined;
     }
+    // 이미 절대 URL이면 그대로 반환
     if (path.startsWith("http://") || path.startsWith("https://")) {
+        return path;
+    }
+    // 로컬 파일 경로면 그대로 반환 (ImagePicker로 선택한 이미지 등)
+    if (path.startsWith("file://")) {
         return path;
     }
 
