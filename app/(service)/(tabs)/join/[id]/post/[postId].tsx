@@ -1,5 +1,5 @@
 import { Header } from "@/components/layout";
-import { Avatar } from "@/components/ui";
+import { Avatar, ConfirmModal } from "@/components/ui";
 import {
     BorderRadius,
     Colors,
@@ -9,7 +9,13 @@ import {
 import { useAuth } from "@/context";
 import { MenuModal } from "@/feature/join/components";
 import { CommentInput, CommentItem } from "@/feature/post/components";
-import { useDeletePost } from "@/hooks/mutations/post";
+import { CommentModal } from "@/feature/post/components/CommentModal";
+import { useDeletePost, useTogglePostLike } from "@/hooks/mutations/post";
+import {
+    useDeleteReply,
+    useInsertReply,
+    useToggleReplyLike,
+} from "@/hooks/mutations/reply";
 import { usePostByPostId } from "@/hooks/queries/post";
 import { useRepliesByPostId } from "@/hooks/queries/reply";
 import {
@@ -95,9 +101,14 @@ function PostDetailContent({
     const { data: post, isLoading, error } = usePostByPostId(postId, memberId);
     const { data: replies = [] } = useRepliesByPostId(postId, memberId);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
-    const [commentText, setCommentText] = useState("");
     const [showMenu, setShowMenu] = useState(false);
+    const [showCommentModal, setShowCommentModal] = useState(false);
+    const [deleteReplyId, setDeleteReplyId] = useState<number | null>(null);
     const deletePostMutation = useDeletePost();
+    const togglePostLikeMutation = useTogglePostLike();
+    const insertReplyMutation = useInsertReply();
+    const toggleReplyLikeMutation = useToggleReplyLike();
+    const deleteReplyMutation = useDeleteReply();
 
     const handleBackPress = () => {
         router.push(`/(tabs)/join/${roomId}?tab=board` as any);
@@ -150,6 +161,14 @@ function PostDetailContent({
                 contentOffsetX / event.nativeEvent.layoutMeasurement.width
             );
             setCurrentImageIndex(currentIndex);
+        };
+
+        const onPressLike = () => {
+            if (!memberId) {
+                Alert.alert("알림", "로그인이 필요한 기능입니다.");
+                return;
+            }
+            togglePostLikeMutation.mutate({ postId, memberId });
         };
 
         return (
@@ -221,6 +240,7 @@ function PostDetailContent({
                                 styles.likeButton,
                                 isLiked && styles.likeButtonActive,
                             ]}
+                            onPress={onPressLike}
                         >
                             <MaterialIcons
                                 name={isLiked ? "favorite" : "favorite-border"}
@@ -259,24 +279,38 @@ function PostDetailContent({
                             reply={reply}
                             memberId={memberId}
                             onDelete={(replyId: number) => {
-                                // TODO: 댓글 삭제 기능 구현
-                                console.log("Delete reply:", replyId);
+                                setDeleteReplyId(replyId);
                             }}
                             onLike={(replyId: number) => {
-                                // TODO: 댓글 좋아요 기능 구현
-                                console.log("Like reply:", replyId);
+                                if (!memberId) {
+                                    Alert.alert(
+                                        "알림",
+                                        "로그인이 필요한 기능입니다."
+                                    );
+                                    return;
+                                }
+                                toggleReplyLikeMutation.mutate({
+                                    replyId,
+                                    memberId,
+                                    postId,
+                                });
                             }}
                         />
                     ))}
 
                     {/* 댓글 입력 필드 */}
                     <CommentInput
-                        value={commentText}
-                        onChangeText={setCommentText}
-                        onSubmit={() => {
-                            // TODO: 댓글 작성 기능 구현
-                            console.log("Submit comment:", commentText);
+                        onPress={() => {
+                            if (memberId) {
+                                setShowCommentModal(true);
+                            } else {
+                                Alert.alert(
+                                    "알림",
+                                    "로그인이 필요한 기능입니다."
+                                );
+                            }
                         }}
+                        placeholder="댓글을 작성해보세요"
                     />
                 </View>
             </ScrollView>
@@ -351,6 +385,73 @@ function PostDetailContent({
                         onPress: handleDeletePost,
                     },
                 ]}
+            />
+            <CommentModal
+                visible={showCommentModal}
+                onClose={() => setShowCommentModal(false)}
+                onSubmit={(content: string) => {
+                    if (!memberId) {
+                        Alert.alert("알림", "로그인이 필요한 기능입니다.");
+                        return;
+                    }
+                    insertReplyMutation.mutate(
+                        {
+                            post_id: postId,
+                            member_id: memberId,
+                            content,
+                        },
+                        {
+                            onSuccess: () => {
+                                setShowCommentModal(false);
+                            },
+                            onError: (err: Error) => {
+                                Alert.alert(
+                                    "오류",
+                                    err.message ||
+                                        "댓글 작성 중 오류가 발생했습니다."
+                                );
+                            },
+                        }
+                    );
+                }}
+                loading={insertReplyMutation.isPending}
+            />
+            <ConfirmModal
+                visible={deleteReplyId !== null}
+                onClose={() => setDeleteReplyId(null)}
+                onConfirm={() => {
+                    if (deleteReplyId !== null) {
+                        deleteReplyMutation.mutate(
+                            {
+                                replyId: deleteReplyId,
+                                postId,
+                            },
+                            {
+                                onSuccess: () => {
+                                    setDeleteReplyId(null);
+                                },
+                                onError: (err: Error) => {
+                                    Alert.alert(
+                                        "오류",
+                                        err.message ||
+                                            "댓글 삭제 중 오류가 발생했습니다."
+                                    );
+                                },
+                            }
+                        );
+                    }
+                }}
+                content={
+                    <Text style={styles.deleteModalText}>
+                        댓글을 삭제하시겠습니까?
+                    </Text>
+                }
+                confirmText="삭제"
+                cancelText="취소"
+                confirmVariant="fill"
+                cancelVariant="fill"
+                confirmColor="primary"
+                cancelColor="extra"
             />
         </>
     );
@@ -489,5 +590,11 @@ const styles = StyleSheet.create({
     commentHeader: {
         ...Typography.caption,
         color: Colors.extra[400],
+    },
+    deleteModalText: {
+        ...Typography.bodyMedium,
+        color: Colors.extra[600],
+        textAlign: "center",
+        lineHeight: 22,
     },
 });
