@@ -1,7 +1,22 @@
 import { Avatar, ConfirmModal } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
+import {
+    resolveSupabaseImageUrl,
+    STORAGE_BUCKET_POST_IMAGE,
+} from "@/util/storage";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import {
+    Dimensions,
+    FlatList,
+    Image,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from "react-native";
+
+const SCREEN_WIDTH = Dimensions.get("window").width;
 
 export interface JoinHomePanelProps {
     room: any;
@@ -26,7 +41,19 @@ export default function JoinHomePanel({
     onCloseDeleteModal,
     onConfirmDelete,
 }: JoinHomePanelProps) {
-    console.log({ room211: room });
+    // 이미지 URL 배열
+    const images = room.file_url || [];
+    const hasImages = images.length > 0;
+    const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+    const handleImageScroll = (event: any) => {
+        const contentOffsetX = event.nativeEvent.contentOffset.x;
+        const currentIndex = Math.round(
+            contentOffsetX / event.nativeEvent.layoutMeasurement.width
+        );
+        setCurrentImageIndex(currentIndex);
+    };
+
     return (
         <>
             <ScrollView
@@ -34,6 +61,42 @@ export default function JoinHomePanel({
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
             >
+                {/* 이미지 슬라이드 */}
+                {hasImages && (
+                    <View style={styles.imageCarouselContainer}>
+                        <FlatList
+                            data={images}
+                            horizontal
+                            pagingEnabled
+                            showsHorizontalScrollIndicator={false}
+                            onScroll={handleImageScroll}
+                            scrollEventThrottle={16}
+                            keyExtractor={(item, index) => `${item}-${index}`}
+                            renderItem={({ item }) => (
+                                <View style={styles.imageItem}>
+                                    <Image
+                                        source={{
+                                            uri: resolveSupabaseImageUrl(
+                                                item,
+                                                STORAGE_BUCKET_POST_IMAGE
+                                            ),
+                                        }}
+                                        style={styles.carouselImage}
+                                        resizeMode="cover"
+                                    />
+                                </View>
+                            )}
+                        />
+                        {images.length > 1 && (
+                            <View style={styles.imageIndicator}>
+                                <Text style={styles.imageIndicatorText}>
+                                    {currentImageIndex + 1}/{images.length}
+                                </Text>
+                            </View>
+                        )}
+                    </View>
+                )}
+
                 {/* 쪼인 정보 섹션 */}
                 <View style={styles.infoSection}>
                     {/* 카테고리 */}
@@ -159,6 +222,31 @@ const styles = StyleSheet.create({
     },
     scrollContent: {
         paddingBottom: 40,
+    },
+    imageCarouselContainer: {
+        height: 215,
+        position: "relative",
+    },
+    imageItem: {
+        width: SCREEN_WIDTH,
+        height: 215,
+    },
+    carouselImage: {
+        width: "100%",
+        height: "100%",
+    },
+    imageIndicator: {
+        position: "absolute",
+        bottom: 20,
+        right: 20,
+        backgroundColor: Colors.extra[700],
+        paddingHorizontal: 12,
+        paddingVertical: 4,
+        borderRadius: 100,
+    },
+    imageIndicatorText: {
+        ...Typography.bodyMedium,
+        color: Colors.extra[200],
     },
     infoSection: {
         paddingTop: 24,
