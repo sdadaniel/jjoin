@@ -72,12 +72,18 @@ export function TrendingJoinsSection({
                 </View>
                 <View style={styles.categoryGrid}>
                     {categories.map((category) => (
-                        <View
+                        <Pressable
                             key={category.id}
                             style={[
                                 styles.categoryItem,
                                 { width: categoryItemWidth },
                             ]}
+                            onPress={() =>
+                                router.push({
+                                    pathname: "/join/search",
+                                    params: { categoryId: category.id },
+                                })
+                            }
                         >
                             <View
                                 style={[
@@ -97,7 +103,7 @@ export function TrendingJoinsSection({
                             <Text style={styles.categoryLabel}>
                                 {category.name}
                             </Text>
-                        </View>
+                        </Pressable>
                     ))}
                 </View>
             </YStack>
