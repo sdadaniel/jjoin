@@ -1,4 +1,4 @@
-import { Button, Spacer, Toast } from "@/components/ui";
+import { Button, Toast } from "@/components/ui";
 import {
     BorderRadius,
     Colors,
@@ -16,7 +16,7 @@ import { formatRegionCodes } from "@/util/regions";
 import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { YStack } from "tamagui";
+import { Spacer } from "tamagui";
 
 type Category = {
     id: string;
@@ -182,43 +182,41 @@ export default function HomeScreen() {
                 />
             </View>
 
-            <YStack gap="$5">
-                {/* 지금 뜨는 쪼인 */}
-                <InnerPadding>
-                    <TrendingJoinsSection
-                        categories={categories}
-                        trendingJoins={trendingJoins}
-                        onJoinPress={handleJoinPress}
-                        loading={isLoadingTrending}
-                    />
-                </InnerPadding>
-                <Spacer size={Spacing.xl} />
+            <Spacer size={28} />
 
-                {/* 관심사별 쪼인 찾기 */}
-                <InterestJoinsSection
+            {/* 지금 뜨는 쪼인 */}
+            <InnerPadding>
+                <TrendingJoinsSection
                     categories={categories}
-                    interestJoins={filteredInterestJoins}
-                    selectedInterest={selectedInterest}
-                    onInterestChange={setSelectedInterest}
+                    trendingJoins={trendingJoins}
                     onJoinPress={handleJoinPress}
-                    loading={isLoadingInterest}
+                    loading={isLoadingTrending}
                 />
-                <Spacer size={Spacing.xxxl} />
-                <Toast
-                    message={toastMessage}
-                    visible={toastVisible}
-                    onHide={() => setToastVisible(false)}
-                    duration={2000}
-                />
-            </YStack>
+            </InnerPadding>
+            <Spacer size={40} />
+
+            {/* 관심사별 쪼인 찾기 */}
+            <InterestJoinsSection
+                categories={categories}
+                interestJoins={filteredInterestJoins}
+                selectedInterest={selectedInterest}
+                onInterestChange={setSelectedInterest}
+                onJoinPress={handleJoinPress}
+                loading={isLoadingInterest}
+            />
+
+            <Toast
+                message={toastMessage}
+                visible={toastVisible}
+                onHide={() => setToastVisible(false)}
+                duration={2000}
+            />
         </ScrollView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        gap: Spacing.lg,
-    },
+    container: {},
     banner: {
         flexDirection: "row",
         alignItems: "center",
