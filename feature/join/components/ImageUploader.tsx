@@ -50,6 +50,7 @@ export function ImageUploader({
 
     const removeImage = (uri: string) => {
         const updatedImages = images.filter((img) => img !== uri);
+
         onImagesChange(updatedImages);
     };
 

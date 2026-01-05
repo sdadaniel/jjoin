@@ -172,6 +172,27 @@ function JoinDetailContent({
         router.push(`/(tabs)/join/${roomId}/post/create` as any);
     };
 
+    const menuItems = [
+        {
+            label: "쪼인 수정",
+            onPress: () => {
+                router.push(`/(tabs)/join/${roomId}/edit`);
+            },
+        },
+        {
+            label: "멤버 관리",
+            onPress: () => {
+                router.push(`/(tabs)/join/${roomId}/members`);
+            },
+        },
+        {
+            label: "쪼인 삭제",
+            onPress: () => {
+                setShowDeleteModal(true);
+            },
+        },
+    ];
+
     return (
         <>
             {/* 탭 */}
@@ -190,26 +211,7 @@ function JoinDetailContent({
             <MenuModal
                 visible={showMenu}
                 onClose={() => setShowMenu(false)}
-                menuItems={[
-                    {
-                        label: "쪼인 수정",
-                        onPress: () => {
-                            router.push(`/(tabs)/join/${roomId}/edit`);
-                        },
-                    },
-                    {
-                        label: "멤버 관리",
-                        onPress: () => {
-                            router.push(`/(tabs)/join/${roomId}/members`);
-                        },
-                    },
-                    {
-                        label: "쪼인 삭제",
-                        onPress: () => {
-                            setShowDeleteModal(true);
-                        },
-                    },
-                ]}
+                menuItems={menuItems}
             />
 
             {/* 쪼인 홈 */}
