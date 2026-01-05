@@ -5,6 +5,7 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
+import { transformRoomToJoinItem } from "@/feature/join/util";
 import { useAuthGuard, useCategories } from "@/hooks/common";
 import { useRoomsSearch } from "@/hooks/queries/room";
 import {
@@ -12,9 +13,8 @@ import {
     InterestJoinsSection,
     TrendingJoinsSection,
 } from "@/sections/home";
-import { formatRegionCodes } from "@/util/regions";
 import { router } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Spacer } from "tamagui";
 
@@ -92,63 +92,25 @@ export default function HomeScreen() {
             limit: 10,
         });
 
-    // Room → JoinItem 변환 헬퍼 함수
-    const transformRoomToJoinItem = useCallback(
-        (room: any): JoinItem => {
-            // category 정보 찾기
-            const category = apiCategories?.find(
-                (cat) => cat.id === room.category_id
-            );
-            const categoryName = category
-                ? `${category.first_depth || ""}•${category.second_depth || ""}`
-                : "기타";
-
-            // location 변환
-            const location = formatRegionCodes([room.region_code]);
-
-            // status 변환
-            const memberCount = room.member_count || 0;
-            const maxMembers = room.max_members || 0;
-            const status =
-                memberCount >= maxMembers
-                    ? `${maxMembers}/${maxMembers} 모집완료`
-                    : `${memberCount}/${maxMembers} 모집중`;
-
-            // image 변환
-            const image =
-                room.main_file_url ||
-                (room.file_url && room.file_url.length > 0
-                    ? room.file_url[0]
-                    : null);
-
-            return {
-                id: room.id.toString(),
-                category: categoryName,
-                title: room.name,
-                description: room.description || "",
-                location: location,
-                status: status,
-                image: image,
-            } as JoinItem;
-        },
-        [apiCategories]
-    );
-
     // Room → JoinItem 변환 (지금 뜨는 쪼인)
     const trendingJoins = useMemo(() => {
         if (!trendingRooms || !apiCategories || apiCategories.length === 0)
             return [];
 
-        return trendingRooms.map(transformRoomToJoinItem);
-    }, [trendingRooms, apiCategories, transformRoomToJoinItem]);
+        return trendingRooms.map((room) =>
+            transformRoomToJoinItem(room, apiCategories)
+        );
+    }, [trendingRooms, apiCategories]);
 
     // Room → JoinItem 변환 (관심사별 쪼인)
     const filteredInterestJoins = useMemo(() => {
         if (!interestRooms || !apiCategories || apiCategories.length === 0)
             return [];
 
-        return interestRooms.map(transformRoomToJoinItem);
-    }, [interestRooms, apiCategories, transformRoomToJoinItem]);
+        return interestRooms.map((room) =>
+            transformRoomToJoinItem(room, apiCategories)
+        );
+    }, [interestRooms, apiCategories]);
 
     const handlePrimaryCTA = () => {
         router.push("/join/create");

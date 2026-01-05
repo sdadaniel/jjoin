@@ -11,16 +11,16 @@ import {
     MainCategoryTabs,
     SubCategoryChips,
 } from "@/feature/join/components";
+import { transformRoomToJoinItem } from "@/feature/join/util";
 import { useAuthGuard, useCategories } from "@/hooks/common";
 import { useRoomsSearch } from "@/hooks/queries/room";
 import { useLoadingStore } from "@/store";
-import { formatRegionCodes } from "@/util/regions";
 import {
     resolveSupabaseImageUrl,
     STORAGE_BUCKET_POST_IMAGE,
 } from "@/util/storage";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
     FlatList,
@@ -45,11 +45,22 @@ export default function JoinSearchScreen() {
     useAuthGuard({ requireAuth: true });
     const { categories } = useCategories();
     const setLoading = useLoadingStore((state) => state.setLoading);
+    const params = useLocalSearchParams<{ categoryId?: string }>();
 
-    const [selectedMainCategory, setSelectedMainCategory] =
-        useState<string>("all");
+    // URL params에서 카테고리 ID를 받아서 초기값 설정
+    const [selectedMainCategory, setSelectedMainCategory] = useState<string>(
+        params.categoryId || "all"
+    );
     const [selectedSubCategory, setSelectedSubCategory] =
         useState<string>("all");
+
+    // params가 변경되면 카테고리 선택 상태 업데이트
+    useEffect(() => {
+        if (params.categoryId) {
+            setSelectedMainCategory(params.categoryId);
+            setSelectedSubCategory("all");
+        }
+    }, [params.categoryId]);
 
     // API에서 받아온 카테고리를 메인 카테고리(first_depth)로 그룹화
     const mainCategories = useMemo(() => {
@@ -111,45 +122,9 @@ export default function JoinSearchScreen() {
 
     // Room → JoinItem 변환
     const filteredJoins = useMemo(() => {
-        if (!rooms || !categories) return [];
+        if (!rooms || !categories || categories.length === 0) return [];
 
-        return rooms.map((room: any) => {
-            // category 정보 찾기
-            const category = categories.find(
-                (cat) => cat.id === room.category_id
-            );
-            const categoryName = category
-                ? `${category.first_depth || ""}•${category.second_depth || ""}`
-                : "기타";
-
-            // location 변환
-            const location = formatRegionCodes([room.region_code]);
-
-            // status 변환
-            const memberCount = room.member_count || 0;
-            const maxMembers = room.max_members || 0;
-            const status =
-                memberCount >= maxMembers
-                    ? `${maxMembers}/${maxMembers} 모집완료`
-                    : `${memberCount}/${maxMembers} 모집중`;
-
-            // image 변환
-            const image =
-                room.main_file_url ||
-                (room.file_url && room.file_url.length > 0
-                    ? room.file_url[0]
-                    : null);
-
-            return {
-                id: room.id.toString(),
-                category: categoryName,
-                title: room.name,
-                description: room.description || "",
-                location: location,
-                status: status,
-                image: image,
-            } as JoinItem;
-        });
+        return rooms.map((room) => transformRoomToJoinItem(room, categories));
     }, [rooms, categories]);
 
     const handleJoinPress = (item: JoinItem) => {
