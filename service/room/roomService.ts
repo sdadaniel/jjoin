@@ -18,6 +18,7 @@ export interface Room {
     region_code: string;
     approval_type: string;
     main_file_url: string;
+    member_count: number;
 }
 
 /**
@@ -120,6 +121,7 @@ export class RoomService {
             if (error) {
                 throw error;
             }
+            console.log({ rooms });
 
             return rooms;
         }
@@ -144,7 +146,7 @@ export class RoomService {
     async getRoomByMemberId(id: number): Promise<RoomByMemberIdResponse> {
         let { data: room, error } = await supabase
             .from("room_member")
-            .select(`room(*)`)
+            .select(`room(*,member_count)`)
             .eq("member_id", id)
             .is("room.deleted_at", null)
             .is("terminated_at", null)
