@@ -53,34 +53,6 @@ export function TrendingJoinsSection({
         (screenWidth - horizontalPadding - totalGap) / itemsPerRow;
     const iconSize = Math.min(categoryItemWidth * 0.85, 60); // 아이템 너비의 85% 또는 최대 60
 
-    if (loading) {
-        return (
-            <>
-                <View style={styles.sectionHeader}>
-                    <SkeletonBox width={120} height={24} />
-                    <SkeletonBox width={60} height={20} />
-                </View>
-                <View style={styles.categoryGrid}>
-                    {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-                        <View key={i} style={styles.categoryItem}>
-                            <SkeletonBox
-                                width={60}
-                                height={60}
-                                borderRadius={BorderRadius.md}
-                            />
-                            <SkeletonBox width={40} height={14} />
-                        </View>
-                    ))}
-                </View>
-                <View style={styles.cardStack}>
-                    {[1, 2, 3].map((i) => (
-                        <SkeletonCard key={i} />
-                    ))}
-                </View>
-            </>
-        );
-    }
-
     return (
         <>
             <YStack gap="$4">
@@ -130,11 +102,19 @@ export function TrendingJoinsSection({
                 </View>
             </YStack>
             <Spacer size={32} />
-            <JoinItemList
-                items={trendingJoins}
-                onItemPress={onJoinPress}
-                style={styles.cardStack}
-            />
+            {loading ? (
+                <View style={styles.cardStack}>
+                    {[1, 2, 3].map((i) => (
+                        <SkeletonCard key={i} />
+                    ))}
+                </View>
+            ) : (
+                <JoinItemList
+                    items={trendingJoins}
+                    onItemPress={onJoinPress}
+                    style={styles.cardStack}
+                />
+            )}
         </>
     );
 }
@@ -180,16 +160,11 @@ const styles = StyleSheet.create({
     cardStack: {
         gap: Spacing.md,
     },
-    card: {
+    skeletonCard: {
         flexDirection: "row",
-        backgroundColor: Colors.white,
-        borderRadius: BorderRadius.md,
         padding: Spacing.md,
         alignItems: "center",
         gap: Spacing.md,
-        shadowColor: "#000",
-        shadowOpacity: 0.05,
-        shadowRadius: 6,
     },
     cardText: {
         flex: 1,
@@ -255,7 +230,7 @@ function SkeletonBox({
 
 function SkeletonCard() {
     return (
-        <View style={styles.card}>
+        <View style={styles.skeletonCard}>
             <View style={styles.cardText}>
                 <SkeletonBox width={60} height={14} />
                 <SkeletonBox width={200} height={20} />

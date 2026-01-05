@@ -5,12 +5,8 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
-import {
-    EmptyJoinState,
-    JoinItemCard,
-} from "@/feature/join/components";
+import { EmptyJoinState, JoinItemCard } from "@/feature/join/components";
 import { JoinItem } from "@/feature/join/types";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef } from "react";
 import {
@@ -21,6 +17,7 @@ import {
     Text,
     View,
 } from "react-native";
+import { Spacer, YStack } from "tamagui";
 import { InnerPadding } from "./InnerPadding";
 
 type Category = {
@@ -55,79 +52,66 @@ export function InterestJoinsSection({
         router.push("/join/create");
     };
 
-    if (loading) {
-        return (
-            <InnerPadding>
-                <View style={styles.sectionHeader}>
-                    <SkeletonBox width={140} height={24} />
-                </View>
+    return (
+        <>
+            <YStack gap="$4">
+                <InnerPadding>
+                    <View style={styles.sectionHeader}>
+                        <Text style={styles.sectionTitle}>
+                            관심사별 쪼인 찾기
+                        </Text>
+                    </View>
+                </InnerPadding>
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.chipRow}
                 >
-                    {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-                        <SkeletonBox
-                            key={i}
-                            width={60}
-                            height={32}
-                            borderRadius={BorderRadius.md}
+                    {chipLabels.map((chip) => (
+                        <Chip
+                            key={chip}
+                            label={chip}
+                            selected={selectedInterest === chip}
+                            variant="single"
+                            onPress={() => onInterestChange(chip)}
                         />
                     ))}
                 </ScrollView>
-                <View style={styles.cardStack}>
-                    {[1, 2, 3].map((i) => (
-                        <SkeletonCard key={i} />
-                    ))}
-                </View>
-            </InnerPadding>
-        );
-    }
-
-    return (
-        <>
+            </YStack>
+            <Spacer size={32} />
             <InnerPadding>
-                <View style={styles.sectionHeader}>
-                    <Text style={styles.sectionTitle}>관심사별 쪼인 찾기</Text>
-                </View>
-            </InnerPadding>
-            <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.chipRow}
-            >
-                {chipLabels.map((chip) => (
-                    <Chip
-                        key={chip}
-                        label={chip}
-                        selected={selectedInterest === chip}
-                        variant="single"
-                        onPress={() => onInterestChange(chip)}
+                {loading ? (
+                    <View style={styles.cardStack}>
+                        {[1, 2, 3].map((i) => (
+                            <SkeletonCard key={i} />
+                        ))}
+                    </View>
+                ) : (
+                    <FlatList
+                        data={interestJoins}
+                        keyExtractor={(item) => item.id}
+                        renderItem={({ item }) => (
+                            <JoinItemCard
+                                item={item}
+                                onPress={() => onJoinPress(item)}
+                            />
+                        )}
+                        scrollEnabled={false}
+                        contentContainerStyle={styles.cardStack}
+                        ListEmptyComponent={
+                            <EmptyJoinState
+                                message="아직 생성된 쪼인이 없어요! \n 직접 쪼인을 만들어볼까요?"
+                                buttonTitle="쪼인 만들기"
+                                onPress={handleCreateJoin}
+                                height={148}
+                            />
+                        }
+                        showsVerticalScrollIndicator={false}
                     />
-                ))}
-            </ScrollView>
-            <InnerPadding>
-                <FlatList
-                    data={interestJoins}
-                    keyExtractor={(item) => item.id}
-                    renderItem={({ item }) => (
-                        <JoinItemCard
-                            item={item}
-                            onPress={() => onJoinPress(item)}
-                        />
-                    )}
-                    scrollEnabled={false}
-                    contentContainerStyle={styles.cardStack}
-                    ListEmptyComponent={
-                        <EmptyJoinState
-                            message="아직 생성된 쪼인이 없어요! \n 직접 쪼인을 만들어볼까요?"
-                            buttonTitle="쪼인 만들기"
-                            onPress={handleCreateJoin}
-                        />
-                    }
-                    showsVerticalScrollIndicator={false}
-                />
+                )}
             </InnerPadding>
+
+            <Spacer size={100} />
         </>
     );
 }
@@ -149,16 +133,11 @@ const styles = StyleSheet.create({
     cardStack: {
         gap: Spacing.md,
     },
-    card: {
+    skeletonCard: {
         flexDirection: "row",
-        backgroundColor: Colors.white,
-        borderRadius: BorderRadius.md,
         padding: Spacing.md,
         alignItems: "center",
         gap: Spacing.md,
-        shadowColor: "#000",
-        shadowOpacity: 0.05,
-        shadowRadius: 6,
     },
     cardText: {
         flex: 1,
@@ -224,7 +203,7 @@ function SkeletonBox({
 
 function SkeletonCard() {
     return (
-        <View style={styles.card}>
+        <View style={styles.skeletonCard}>
             <View style={styles.cardText}>
                 <SkeletonBox width={60} height={14} />
                 <SkeletonBox width={200} height={20} />
