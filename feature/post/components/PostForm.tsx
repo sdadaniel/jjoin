@@ -18,11 +18,11 @@ import {
     View,
 } from "react-native";
 
-interface CreatePostFormProps {
+interface PostFormProps {
     roomId: number;
 }
 
-export function CreatePostForm({ roomId }: CreatePostFormProps) {
+export function PostForm({ roomId }: PostFormProps) {
     const {
         control,
         formState: { errors },

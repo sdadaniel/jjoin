@@ -2,7 +2,7 @@ import { Header } from "@/components/layout";
 import { Button, ConfirmModal } from "@/components/ui";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
 import { ConfirmExitModal } from "@/feature/join/components";
-import { CreatePostForm } from "@/feature/post/components";
+import { PostForm } from "@/feature/post/components";
 import {
     CreatePostFormValues,
     createPostSchema,
@@ -275,7 +275,7 @@ export default function EditPostScreen() {
                     behavior={Platform.OS === "ios" ? "padding" : "height"}
                     keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
                 >
-                    <CreatePostForm roomId={roomId} />
+                    <PostForm roomId={roomId} />
                 </KeyboardAvoidingView>
 
                 {/* 하단 버튼 */}
