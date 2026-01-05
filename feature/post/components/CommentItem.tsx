@@ -39,9 +39,11 @@ export function CommentItem({
     const replyAvatarUrl = replyMember?.file_url
         ? resolveSupabaseImageUrl(replyMember.file_url)
         : undefined;
-    const replyLikeCount = Array.isArray(reply.reply_likey)
-        ? reply.reply_likey.length
-        : 0;
+    // 좋아요 수 계산 (reply_likey는 [{ count: number }] 형태)
+    const replyLikeCount =
+        Array.isArray(reply.reply_likey) && reply.reply_likey.length > 0
+            ? reply.reply_likey[0].count
+            : 0;
     const isReplyLiked = reply.my_count && reply.my_count.length > 0;
     const isReplyAuthor = memberId === reply.member_id;
 
@@ -110,6 +112,7 @@ const styles = StyleSheet.create({
     commentHeaderRow: {
         flexDirection: "row",
         alignItems: "center",
+        justifyContent: "space-between",
         gap: Spacing.sm,
     },
     commentNickname: {
@@ -130,6 +133,7 @@ const styles = StyleSheet.create({
     commentFooter: {
         flexDirection: "row",
         alignItems: "center",
+        justifyContent: "space-between",
         gap: Spacing.lg,
     },
     commentLikeButton: {
