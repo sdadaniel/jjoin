@@ -76,7 +76,7 @@ export function resolveSupabaseImageUrl(
     path?: string | null,
     bucket: StorageBucket = STORAGE_BUCKET_PROFILE_IMAGE
 ) {
-    if (!path) {
+    if (!path || typeof path !== "string") {
         return undefined;
     }
     // 이미 절대 URL이면 그대로 반환
