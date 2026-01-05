@@ -26,7 +26,6 @@ export const createPostSchema = yup.object().shape({
     file_url: yup
         .array()
         .of(yup.string().required())
-        .min(1, "이미지를 1장 이상 선택해주세요")
         .max(5, "이미지는 최대 5장까지 선택할 수 있어요"),
     notice_yn: yup.boolean().default(false),
 });
