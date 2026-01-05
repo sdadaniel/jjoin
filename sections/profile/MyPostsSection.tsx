@@ -22,10 +22,7 @@ export interface MyPostsSectionProps {
     onPostPress: (post: PostItem) => void;
 }
 
-export function MyPostsSection({
-    posts,
-    onPostPress,
-}: MyPostsSectionProps) {
+export function MyPostsSection({ posts, onPostPress }: MyPostsSectionProps) {
     return (
         <View style={styles.postsSection}>
             <Text style={styles.sectionTitle}>내가 쓴 글</Text>
@@ -43,10 +40,7 @@ export function MyPostsSection({
                                 <Text style={styles.postTitle}>
                                     {post.title}
                                 </Text>
-                                <Text
-                                    style={styles.postText}
-                                    numberOfLines={1}
-                                >
+                                <Text style={styles.postText} numberOfLines={1}>
                                     {post.content}
                                 </Text>
                                 <View style={styles.postFooter}>
