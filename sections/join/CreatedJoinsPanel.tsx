@@ -22,6 +22,7 @@ export default function CreatedJoinsPanel() {
         if (!data || !Array.isArray(data)) {
             return [];
         }
+        console.log({ data });
 
         return data
             .map((item) => {
@@ -41,8 +42,8 @@ export default function CreatedJoinsPanel() {
                 // 지역 이름 변환
                 const location = formatRegionCodes([room.region_code]);
 
-                // 모집 상태 (현재는 member_count 정보가 없으므로 임시로 0으로 표시)
-                const currentMembers = 0; // TODO: member_count 정보 추가 필요
+                // 모집 상태
+                const currentMembers = room.member_count || 0;
                 const recruitmentStatus = `${currentMembers}/${room.max_members}명`;
                 const isRecruiting = currentMembers < room.max_members;
 
