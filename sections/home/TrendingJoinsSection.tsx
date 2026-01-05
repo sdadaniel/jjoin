@@ -18,10 +18,10 @@ import {
     Pressable,
     StyleSheet,
     Text,
+    useWindowDimensions,
     View,
 } from "react-native";
 import { YStack } from "tamagui";
-import { InnerPadding } from "./InnerPadding";
 
 type Category = {
     id: string;
@@ -52,9 +52,20 @@ export function TrendingJoinsSection({
     onJoinPress,
     loading = false,
 }: TrendingJoinsSectionProps) {
+    const { width: screenWidth } = useWindowDimensions();
+
+    // 한 줄에 5개가 들어가도록 계산
+    const itemsPerRow = 5;
+    const horizontalPadding = Spacing.lg * 2; // 좌우 패딩
+    const gap = Spacing.md;
+    const totalGap = gap * (itemsPerRow - 1);
+    const categoryItemWidth =
+        (screenWidth - horizontalPadding - totalGap) / itemsPerRow;
+    const iconSize = Math.min(categoryItemWidth * 0.85, 60); // 아이템 너비의 85% 또는 최대 60
+
     if (loading) {
         return (
-            <InnerPadding>
+            <>
                 <View style={styles.sectionHeader}>
                     <SkeletonBox width={120} height={24} />
                     <SkeletonBox width={60} height={20} />
@@ -76,35 +87,44 @@ export function TrendingJoinsSection({
                         <SkeletonCard key={i} />
                     ))}
                 </View>
-            </InnerPadding>
+            </>
         );
     }
 
     return (
         <YStack gap="$4">
-            <InnerPadding>
-                <View style={styles.sectionHeader}>
-                    <Text style={styles.sectionTitle}>지금 뜨는 쪼인</Text>
-                    <Pressable
-                        onPress={() => router.push("/join/search")}
-                        style={styles.sectionMore}
-                    >
-                        <Text style={styles.sectionMoreText}>더보기</Text>
-                        <Ionicons
-                            name="chevron-forward-outline"
-                            size={18}
-                            color={Colors.extra[600]}
-                        />
-                    </Pressable>
-                </View>
-            </InnerPadding>
+            <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>지금 뜨는 쪼인</Text>
+                <Pressable
+                    onPress={() => router.push("/join/search")}
+                    style={styles.sectionMore}
+                >
+                    <Text style={styles.sectionMoreText}>더보기</Text>
+                    <Ionicons
+                        name="chevron-forward-outline"
+                        size={18}
+                        color={Colors.extra[600]}
+                    />
+                </Pressable>
+            </View>
             <View style={styles.categoryGrid}>
                 {categories.map((category) => (
-                    <View key={category.id} style={styles.categoryItem}>
-                        <View style={styles.categoryIconBox}>
+                    <View
+                        key={category.id}
+                        style={[
+                            styles.categoryItem,
+                            { width: categoryItemWidth },
+                        ]}
+                    >
+                        <View
+                            style={[
+                                styles.categoryIconBox,
+                                { width: iconSize, height: iconSize },
+                            ]}
+                        >
                             <CategoryIcon
                                 name={category.icon}
-                                size={60}
+                                size={iconSize}
                                 disabled={
                                     category.id === "etc" ||
                                     category.id === "self"
@@ -117,17 +137,15 @@ export function TrendingJoinsSection({
                     </View>
                 ))}
             </View>
-            <InnerPadding>
-                <View style={styles.cardStack}>
-                    {trendingJoins.map((item) => (
-                        <PressableCard
-                            key={item.id}
-                            item={item}
-                            onPress={() => onJoinPress(item)}
-                        />
-                    ))}
-                </View>
-            </InnerPadding>
+            <View style={styles.cardStack}>
+                {trendingJoins.map((item) => (
+                    <PressableCard
+                        key={item.id}
+                        item={item}
+                        onPress={() => onJoinPress(item)}
+                    />
+                ))}
+            </View>
         </YStack>
     );
 }
@@ -221,11 +239,8 @@ const styles = StyleSheet.create({
     categoryItem: {
         alignItems: "center",
         gap: Spacing.xs,
-        width: "20%",
     },
     categoryIconBox: {
-        width: 60,
-        height: 60,
         borderRadius: BorderRadius.md,
         alignItems: "center",
         justifyContent: "center",
