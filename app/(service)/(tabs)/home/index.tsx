@@ -172,14 +172,17 @@ export default function HomeScreen() {
                 </View>
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>지금 뜨는 쪼인</Text>
-                    <View style={styles.sectionMore}>
+                    <Pressable
+                        onPress={() => router.push("/join/search")}
+                        style={styles.sectionMore}
+                    >
                         <Text style={styles.sectionMoreText}>더보기</Text>
                         <Ionicons
                             name="chevron-forward-outline"
                             size={18}
                             color={Colors.extra[600]}
                         />
-                    </View>
+                    </Pressable>
                 </View>
                 <ScrollView
                     horizontal
