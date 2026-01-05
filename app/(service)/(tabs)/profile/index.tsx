@@ -5,7 +5,8 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
-import { MyPostsSection, type PostItem } from "@/sections/profile";
+import { useAuth } from "@/context";
+import { MyPostsSection } from "@/sections/profile";
 import { useUserStore } from "@/store";
 import { formatBirthDate } from "@/util/date";
 import { formatInterests } from "@/util/interests";
@@ -16,51 +17,22 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
-// Mock data - will be replaced with actual data from API/database
-const mockPosts: PostItem[] = [
-    {
-        id: "1",
-        groupName: "브런치 탐방 쪼인",
-        title: "가입인사",
-        content:
-            "안녕하세요 맛따라 길따라 모임에 합류하게된 잘생긴 타마마입니다. 잘 부탁드립니다!",
-        likes: 3,
-        comments: 3,
-        date: "2025. 11. 24",
-    },
-    {
-        id: "2",
-        groupName: "브런치 탐방 쪼인",
-        title: "가입인사",
-        content:
-            "안녕하세요 맛따라 길따라 모임에 합류하게된 잘생긴 타마마입니다. 잘 부탁드립니다!",
-        likes: 3,
-        comments: 3,
-        date: "2025. 11. 24",
-    },
-    {
-        id: "3",
-        groupName: "브런치 탐방 쪼인",
-        title: "가입인사",
-        content:
-            "안녕하세요 맛따라 길따라 모임에 합류하게된 잘생긴 타마마입니다. 잘 부탁드립니다!",
-        likes: 3,
-        comments: 3,
-        date: "2025. 11. 24",
-    },
-];
-
 export default function ProfileScreen() {
     const router = useRouter();
     const { user } = useUserStore();
-
+    const { signOut } = useAuth();
     const handleEditProfile = () => {
         router.push("/profile/edit");
     };
 
-    const handlePostPress = (post: PostItem) => {
-        // Navigate to post detail
-        console.log("Post pressed", post.id);
+    const handleLogout = async () => {
+        try {
+            await signOut();
+            // 로그아웃 후 로그인 페이지로 리다이렉트
+            router.replace("/home");
+        } catch (error) {
+            console.error("로그아웃 실패:", error);
+        }
     };
 
     return (
@@ -95,6 +67,7 @@ export default function ProfileScreen() {
                                 </Text>
                                 <View style={styles.basicInfoSection}>
                                     <View style={styles.basicInfoRow}>
+                                        {/* 생년월일 */}
                                         <View style={styles.infoItem}>
                                             <Ionicons
                                                 name="calendar-outline"
@@ -107,6 +80,7 @@ export default function ProfileScreen() {
                                                 )}
                                             </Text>
                                         </View>
+                                        {/* 활동지역 */}
                                         <View style={styles.infoItem}>
                                             <Ionicons
                                                 name="location-outline"
@@ -126,6 +100,7 @@ export default function ProfileScreen() {
                                             </Text>
                                         </View>
                                     </View>
+                                    {/* 자기소개 */}
                                     <Text style={styles.bio}>
                                         {user?.introduction
                                             ? user.introduction
@@ -159,13 +134,17 @@ export default function ProfileScreen() {
                             size="large"
                             onPress={handleEditProfile}
                         />
+                        <Button
+                            title="로그아웃"
+                            variant="line"
+                            color="extra"
+                            size="large"
+                            onPress={handleLogout}
+                        />
                     </View>
                 </View>
                 {/* My Posts Section */}
-                <MyPostsSection
-                    posts={mockPosts}
-                    onPostPress={handlePostPress}
-                />
+                <MyPostsSection />
 
                 <Spacer size={Spacing.xxxl} />
             </ScrollView>
