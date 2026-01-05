@@ -7,7 +7,11 @@ import {
 } from "@/constants/designTokens";
 import { useAuthGuard, useCategories } from "@/hooks/common";
 import { useRoomsSearch } from "@/hooks/queries/room";
-import { InterestJoinsSection, TrendingJoinsSection } from "@/sections/home";
+import {
+    InnerPadding,
+    InterestJoinsSection,
+    TrendingJoinsSection,
+} from "@/sections/home";
 import { formatRegionCodes } from "@/util/regions";
 import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
@@ -180,12 +184,14 @@ export default function HomeScreen() {
 
             <YStack gap="$5">
                 {/* 지금 뜨는 쪼인 */}
-                <TrendingJoinsSection
-                    categories={categories}
-                    trendingJoins={trendingJoins}
-                    onJoinPress={handleJoinPress}
-                    loading={isLoadingTrending}
-                />
+                <InnerPadding>
+                    <TrendingJoinsSection
+                        categories={categories}
+                        trendingJoins={trendingJoins}
+                        onJoinPress={handleJoinPress}
+                        loading={isLoadingTrending}
+                    />
+                </InnerPadding>
                 <Spacer size={Spacing.xl} />
 
                 {/* 관심사별 쪼인 찾기 */}
