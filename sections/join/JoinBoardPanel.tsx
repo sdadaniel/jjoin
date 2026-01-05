@@ -5,14 +5,8 @@ import { usePostsByRoomId } from "@/hooks/queries/post";
 import { useLoadingStore } from "@/store";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo } from "react";
-import {
-    FlatList,
-    ListRenderItem,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
-} from "react-native";
+import { FlatList, ListRenderItem, StyleSheet, Text, View } from "react-native";
+import { NoticeChip } from "./NoticeChip";
 import { PostItem } from "./PostItem";
 
 interface JoinBoardPanelProps {
@@ -82,15 +76,11 @@ export default function JoinBoardPanel({ roomId }: JoinBoardPanelProps) {
         return (
             <View style={styles.noticeSection}>
                 {noticePosts.map((post) => (
-                    <Pressable
+                    <NoticeChip
                         key={post.id}
-                        style={styles.noticeChip}
+                        label={`[공지] ${post.title}`}
                         onPress={() => handleNoticePress(post)}
-                    >
-                        <Text style={styles.noticeChipText} numberOfLines={1}>
-                            {post.title}
-                        </Text>
-                    </Pressable>
+                    />
                 ))}
             </View>
         );
@@ -140,18 +130,6 @@ const styles = StyleSheet.create({
         paddingBottom: 12,
         gap: 8,
         backgroundColor: Colors.white,
-    },
-    noticeChip: {
-        backgroundColor: Colors.extra[100],
-        borderRadius: 8,
-        paddingHorizontal: 16,
-        paddingVertical: 12,
-        borderWidth: 1,
-        borderColor: Colors.extra[200],
-    },
-    noticeChipText: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[700],
     },
     emptyContainer: {
         flex: 1,
