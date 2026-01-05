@@ -10,9 +10,7 @@ import {
 import { useUpdateRoom } from "@/hooks/mutations/room";
 import { useRoomByRoomId } from "@/hooks/queries/room";
 import { useUserStore } from "@/store";
-import { inferMimeType } from "@/util/file";
-import { STORAGE_BUCKET_POST_IMAGE } from "@/util/storage";
-import { supabase } from "@/util/supabase";
+import { STORAGE_BUCKET_POST_IMAGE, uploadImages } from "@/util/storage";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
@@ -141,51 +139,10 @@ export default function EditJoinScreen() {
 
         try {
             // 이미지 파일들을 Supabase Storage에 업로드
-            const uploadedFileUrls: string[] = [];
-
-            if (data.file_url && data.file_url.length > 0) {
-                for (const fileUrl of data.file_url) {
-                    // 이미 Supabase Storage 경로이거나 HTTP URL이면 그대로 사용
-                    if (
-                        fileUrl.startsWith("http://") ||
-                        fileUrl.startsWith("https://") ||
-                        (!fileUrl.startsWith("file://") &&
-                            !fileUrl.startsWith("http://localhost"))
-                    ) {
-                        uploadedFileUrls.push(fileUrl);
-                        continue;
-                    }
-
-                    // 파일 경로에서 파일명 추출
-                    const originalFileName =
-                        fileUrl.split("/").pop() || "image.jpg";
-                    const [nameWithoutExt, ext] = originalFileName.split(".");
-                    const timestamp = Date.now();
-                    const randomNum = Math.floor(Math.random() * 10000);
-                    const fileName = `${nameWithoutExt}_${timestamp}_${randomNum}.${
-                        ext || "jpg"
-                    }`;
-
-                    // file_url을 파일로 읽어 Supabase Storage에 업로드
-                    const fetchRes = await fetch(fileUrl);
-                    const contentType =
-                        fetchRes.headers.get("content-type") ||
-                        inferMimeType(fileUrl);
-                    const arrayBuffer = await fetchRes.arrayBuffer();
-
-                    const { data: uploadData, error: uploadError } =
-                        await supabase.storage
-                            .from(STORAGE_BUCKET_POST_IMAGE)
-                            .upload(fileName, arrayBuffer, {
-                                contentType,
-                            });
-                    if (uploadError) {
-                        throw uploadError;
-                    }
-
-                    uploadedFileUrls.push(uploadData.path);
-                }
-            }
+            const uploadedFileUrls = await uploadImages(
+                data.file_url || [],
+                STORAGE_BUCKET_POST_IMAGE
+            );
 
             // file_url의 첫 번째 요소를 main_file_url로 설정
             const main_file_url =

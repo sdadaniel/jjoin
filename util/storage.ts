@@ -200,3 +200,99 @@ export async function uploadProfileImage(
 
     return uploadData.path;
 }
+
+/**
+ * Supabase Storage URL에서 경로 추출
+ * @param url - Supabase Storage URL
+ * @param bucket - Storage 버킷 이름
+ * @returns Storage 경로 (추출 실패 시 null)
+ */
+function extractStoragePathFromUrl(
+    url: string,
+    bucket: StorageBucket
+): string | null {
+    if (url.includes("/storage/v1/object/public/")) {
+        const urlParts = url.split("/storage/v1/object/public/");
+        if (urlParts.length > 1) {
+            const pathParts = urlParts[1].split("/");
+            const urlBucket = pathParts[0];
+            const path = pathParts.slice(1).join("/");
+            if (urlBucket === bucket) {
+                return path;
+            }
+        }
+    }
+    return null;
+}
+
+/**
+ * 여러 이미지를 Supabase Storage에 업로드
+ * @param fileUrls - 업로드할 이미지 URI 배열
+ * @param bucket - Storage 버킷 이름 (기본값: post-image)
+ * @param extractPathFromUrl - HTTP URL에서 Storage 경로를 추출할지 여부 (기본값: false)
+ * @returns 업로드된 파일 경로 배열
+ */
+export async function uploadImages(
+    fileUrls: string[],
+    bucket: StorageBucket = STORAGE_BUCKET_POST_IMAGE,
+    extractPathFromUrl: boolean = false
+): Promise<string[]> {
+    const uploadedFileUrls: string[] = [];
+
+    if (!fileUrls || fileUrls.length === 0) {
+        return uploadedFileUrls;
+    }
+
+    for (const fileUrl of fileUrls) {
+        // HTTP/HTTPS URL인 경우
+        if (fileUrl.startsWith("http://") || fileUrl.startsWith("https://")) {
+            if (extractPathFromUrl) {
+                // Storage URL에서 경로 추출
+                const path = extractStoragePathFromUrl(fileUrl, bucket);
+                if (path) {
+                    uploadedFileUrls.push(path);
+                    continue;
+                }
+                // 경로를 추출할 수 없는 경우 스킵
+                continue;
+            } else {
+                // URL 그대로 사용
+                uploadedFileUrls.push(fileUrl);
+                continue;
+            }
+        }
+
+        // 로컬 파일인지 확인 (file://로 시작하는 경우만 업로드)
+        const isLocalFile = fileUrl.startsWith("file://");
+
+        if (isLocalFile) {
+            // 파일 경로에서 파일명 추출
+            const originalFileName = fileUrl.split("/").pop() || "image.jpg";
+            const fileName = generateUniqueFileName(originalFileName);
+
+            // file_url을 파일로 읽어 Supabase Storage에 업로드
+            const fetchRes = await fetch(fileUrl);
+            const contentType =
+                fetchRes.headers.get("content-type") || inferMimeType(fileUrl);
+            const arrayBuffer = await fetchRes.arrayBuffer();
+
+            const { data: uploadData, error: uploadError } =
+                await supabase.storage
+                    .from(bucket)
+                    .upload(fileName, arrayBuffer, {
+                        contentType,
+                    });
+
+            if (uploadError) {
+                throw uploadError;
+            }
+
+            uploadedFileUrls.push(uploadData.path);
+        } else {
+            // 기존 경로 그대로 사용 (이미 path 형태인 경우)
+            uploadedFileUrls.push(fileUrl);
+        }
+    }
+
+    return uploadedFileUrls;
+}
