@@ -95,88 +95,93 @@ export default function ProfileScreen() {
             />
             <Title text="내 프로필" />
 
-            <View style={styles.topContainer}>
-                {/* Profile Section */}
-                <View style={styles.profileSection}>
-                    <View style={styles.profileHeader}>
-                        <Avatar
-                            imageUri={resolveSupabaseImageUrl(
-                                user?.file_url || user?.photoURL
-                            )}
-                            size="medium"
-                        />
-                        <View style={styles.profileInfo}>
-                            <Text style={styles.userName}>
-                                {user?.nickname}
-                            </Text>
-                            <View style={styles.infoRow}>
-                                <Ionicons
-                                    name="calendar-outline"
-                                    size={12}
-                                    color={Colors.extra[400]}
-                                />
-                                <Text style={styles.infoText}>
-                                    {formatBirthDate(user?.birth_date)}
-                                </Text>
-                            </View>
-                            <View style={styles.infoRow}>
-                                <Ionicons
-                                    name="location-outline"
-                                    size={12}
-                                    color={Colors.extra[400]}
-                                />
-                                <Text
-                                    style={[
-                                        styles.infoText,
-                                        styles.infoTextDim,
-                                    ]}
-                                    numberOfLines={1}
-                                >
-                                    {formatRegionCodes(
-                                        user?.member_region_codes?.map(
-                                            (region) => region.region_code
-                                        )
-                                    )}
-                                </Text>
-                            </View>
-                        </View>
-                    </View>
-
-                    <Text style={styles.bio} numberOfLines={3}>
-                        {user?.introduction}
-                    </Text>
-
-                    <View style={styles.interestsContainer}>
-                        {formatInterests(user?.interests).map((interest) => (
-                            <View key={interest} style={styles.interestTag}>
-                                <Text style={styles.interestTagText}>
-                                    {interest}
-                                </Text>
-                            </View>
-                        ))}
-                    </View>
-
-                    <Button
-                        title="프로필 편집"
-                        variant="line"
-                        color="extra"
-                        size="large"
-                        onPress={handleEditProfile}
-                    />
-                    <Button
-                        title="로그아웃"
-                        variant="line"
-                        color="extra"
-                        size="large"
-                        onPress={handleLogout}
-                    />
-                </View>
-            </View>
             <ScrollView
-                style={styles.postsScroll}
-                contentContainerStyle={styles.postsContainer}
+                style={styles.scrollView}
+                contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
             >
+                <View style={styles.topContainer}>
+                    {/* Profile Section */}
+                    <View style={styles.profileSection}>
+                        <View style={styles.profileHeader}>
+                            <Avatar
+                                imageUri={resolveSupabaseImageUrl(
+                                    user?.file_url || user?.photoURL
+                                )}
+                                size="medium"
+                            />
+                            <View style={styles.profileInfo}>
+                                <Text style={styles.userName}>
+                                    {user?.nickname}
+                                </Text>
+                                <View style={styles.infoRow}>
+                                    <Ionicons
+                                        name="calendar-outline"
+                                        size={12}
+                                        color={Colors.extra[400]}
+                                    />
+                                    <Text style={styles.infoText}>
+                                        {formatBirthDate(user?.birth_date)}
+                                    </Text>
+                                </View>
+                                <View style={styles.infoRow}>
+                                    <Ionicons
+                                        name="location-outline"
+                                        size={12}
+                                        color={Colors.extra[400]}
+                                    />
+                                    <Text
+                                        style={[
+                                            styles.infoText,
+                                            styles.infoTextDim,
+                                        ]}
+                                        numberOfLines={1}
+                                    >
+                                        {formatRegionCodes(
+                                            user?.member_region_codes?.map(
+                                                (region) => region.region_code
+                                            )
+                                        )}
+                                    </Text>
+                                </View>
+                            </View>
+                        </View>
+
+                        <Text style={styles.bio} numberOfLines={3}>
+                            {user?.introduction}
+                        </Text>
+
+                        <View style={styles.interestsContainer}>
+                            {formatInterests(user?.interests).map(
+                                (interest) => (
+                                    <View
+                                        key={interest}
+                                        style={styles.interestTag}
+                                    >
+                                        <Text style={styles.interestTagText}>
+                                            {interest}
+                                        </Text>
+                                    </View>
+                                )
+                            )}
+                        </View>
+
+                        <Button
+                            title="프로필 편집"
+                            variant="line"
+                            color="extra"
+                            size="large"
+                            onPress={handleEditProfile}
+                        />
+                        <Button
+                            title="로그아웃"
+                            variant="line"
+                            color="extra"
+                            size="large"
+                            onPress={handleLogout}
+                        />
+                    </View>
+                </View>
                 {/* My Posts Section */}
                 <View style={styles.postsSection}>
                     <Text style={styles.sectionTitle}>내가 쓴 글</Text>
@@ -334,10 +339,10 @@ const styles = StyleSheet.create({
     postsSection: {
         gap: Spacing.md,
     },
-    postsScroll: {
+    scrollView: {
         flex: 1,
     },
-    postsContainer: {
+    scrollContent: {
         paddingHorizontal: Spacing.lg,
         paddingBottom: Spacing.xxxl * 2,
     },
