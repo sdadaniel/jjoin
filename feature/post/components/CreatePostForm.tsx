@@ -127,6 +127,7 @@ export function CreatePostForm({ roomId }: CreatePostFormProps) {
                             activeOpacity={0.7}
                         >
                             <Text style={styles.noticeLabel}>공지등록</Text>
+
                             <Radio
                                 selected={value || false}
                                 onPress={() => onChange(!value)}
