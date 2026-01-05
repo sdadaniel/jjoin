@@ -16,11 +16,11 @@ import {
     Animated,
     Image,
     Pressable,
-    ScrollView,
     StyleSheet,
     Text,
     View,
 } from "react-native";
+import { YStack } from "tamagui";
 import { InnerPadding } from "./InnerPadding";
 
 type Category = {
@@ -59,11 +59,7 @@ export function TrendingJoinsSection({
                     <SkeletonBox width={120} height={24} />
                     <SkeletonBox width={60} height={20} />
                 </View>
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.categoryRow}
-                >
+                <View style={styles.categoryGrid}>
                     {[1, 2, 3, 4, 5, 6, 7].map((i) => (
                         <View key={i} style={styles.categoryItem}>
                             <SkeletonBox
@@ -74,7 +70,7 @@ export function TrendingJoinsSection({
                             <SkeletonBox width={40} height={14} />
                         </View>
                     ))}
-                </ScrollView>
+                </View>
                 <View style={styles.cardStack}>
                     {[1, 2, 3].map((i) => (
                         <SkeletonCard key={i} />
@@ -85,7 +81,7 @@ export function TrendingJoinsSection({
     }
 
     return (
-        <>
+        <YStack gap="$4">
             <InnerPadding>
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>지금 뜨는 쪼인</Text>
@@ -102,11 +98,7 @@ export function TrendingJoinsSection({
                     </Pressable>
                 </View>
             </InnerPadding>
-            <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.categoryRow}
-            >
+            <View style={styles.categoryGrid}>
                 {categories.map((category) => (
                     <View key={category.id} style={styles.categoryItem}>
                         <View style={styles.categoryIconBox}>
@@ -124,7 +116,7 @@ export function TrendingJoinsSection({
                         </Text>
                     </View>
                 ))}
-            </ScrollView>
+            </View>
             <InnerPadding>
                 <View style={styles.cardStack}>
                     {trendingJoins.map((item) => (
@@ -136,7 +128,7 @@ export function TrendingJoinsSection({
                     ))}
                 </View>
             </InnerPadding>
-        </>
+        </YStack>
     );
 }
 
@@ -219,14 +211,17 @@ const styles = StyleSheet.create({
         ...Typography.bodyMedium,
         color: Colors.extra[500],
     },
-    categoryRow: {
+    categoryGrid: {
+        flexDirection: "row",
+        flexWrap: "wrap",
         paddingVertical: Spacing.sm,
-        gap: Spacing.md,
         paddingHorizontal: Spacing.lg,
+        gap: Spacing.md,
     },
     categoryItem: {
         alignItems: "center",
         gap: Spacing.xs,
+        width: "20%",
     },
     categoryIconBox: {
         width: 60,
