@@ -5,7 +5,6 @@ import {
     Spacing,
     Typography,
 } from "@/constants/designTokens";
-import { useAuth } from "@/context";
 import { MyPostsSection, type PostItem } from "@/sections/profile";
 import { useUserStore } from "@/store";
 import { formatBirthDate } from "@/util/date";
@@ -54,7 +53,6 @@ const mockPosts: PostItem[] = [
 export default function ProfileScreen() {
     const router = useRouter();
     const { user } = useUserStore();
-    const { signOut } = useAuth();
 
     const handleEditProfile = () => {
         router.push("/profile/edit");
@@ -63,16 +61,6 @@ export default function ProfileScreen() {
     const handlePostPress = (post: PostItem) => {
         // Navigate to post detail
         console.log("Post pressed", post.id);
-    };
-
-    const handleLogout = async () => {
-        try {
-            await signOut();
-            // 로그아웃 후 로그인 페이지로 리다이렉트
-            router.replace("/home");
-        } catch (error) {
-            console.error("로그아웃 실패:", error);
-        }
     };
 
     return (
@@ -94,82 +82,82 @@ export default function ProfileScreen() {
                 <View style={styles.topContainer}>
                     {/* Profile Section */}
                     <View style={styles.profileSection}>
-                        <View style={styles.profileHeader}>
-                            <Avatar
-                                imageUri={resolveSupabaseImageUrl(
-                                    user?.file_url || user?.photoURL
-                                )}
-                                size="medium"
-                            />
-                            <View style={styles.profileInfo}>
+                        <Avatar
+                            imageUri={resolveSupabaseImageUrl(
+                                user?.file_url || user?.photoURL
+                            )}
+                            size="medium"
+                        />
+                        <View style={styles.profileInfo}>
+                            <View style={styles.nameAndIntroSection}>
                                 <Text style={styles.userName}>
                                     {user?.nickname}
                                 </Text>
-                                <View style={styles.infoRow}>
-                                    <Ionicons
-                                        name="calendar-outline"
-                                        size={12}
-                                        color={Colors.extra[400]}
-                                    />
-                                    <Text style={styles.infoText}>
-                                        {formatBirthDate(user?.birth_date)}
-                                    </Text>
-                                </View>
-                                <View style={styles.infoRow}>
-                                    <Ionicons
-                                        name="location-outline"
-                                        size={12}
-                                        color={Colors.extra[400]}
-                                    />
-                                    <Text
-                                        style={[
-                                            styles.infoText,
-                                            styles.infoTextDim,
-                                        ]}
-                                        numberOfLines={1}
-                                    >
-                                        {formatRegionCodes(
-                                            user?.member_region_codes?.map(
-                                                (region) => region.region_code
-                                            )
-                                        )}
+                                <View style={styles.basicInfoSection}>
+                                    <View style={styles.basicInfoRow}>
+                                        <View style={styles.infoItem}>
+                                            <Ionicons
+                                                name="calendar-outline"
+                                                size={12}
+                                                color={Colors.extra[400]}
+                                            />
+                                            <Text style={styles.infoText}>
+                                                {formatBirthDate(
+                                                    user?.birth_date
+                                                )}
+                                            </Text>
+                                        </View>
+                                        <View style={styles.infoItem}>
+                                            <Ionicons
+                                                name="location-outline"
+                                                size={12}
+                                                color={Colors.extra[400]}
+                                            />
+                                            <Text
+                                                style={styles.infoText}
+                                                numberOfLines={1}
+                                            >
+                                                {formatRegionCodes(
+                                                    user?.member_region_codes?.map(
+                                                        (region) =>
+                                                            region.region_code
+                                                    )
+                                                )}
+                                            </Text>
+                                        </View>
+                                    </View>
+                                    <Text style={styles.bio}>
+                                        {user?.introduction
+                                            ? user.introduction
+                                            : `${
+                                                  user?.nickname || "사용자"
+                                              }님 자기소개를 작성해주세요.`}
                                     </Text>
                                 </View>
                             </View>
+                            <View style={styles.interestsContainer}>
+                                {formatInterests(user?.interests).map(
+                                    (interest) => (
+                                        <View
+                                            key={interest}
+                                            style={styles.interestTag}
+                                        >
+                                            <Text
+                                                style={styles.interestTagText}
+                                            >
+                                                {interest}
+                                            </Text>
+                                        </View>
+                                    )
+                                )}
+                            </View>
                         </View>
-
-                        <Text style={styles.bio} numberOfLines={3}>
-                            {user?.introduction}
-                        </Text>
-
-                        <View style={styles.interestsContainer}>
-                            {formatInterests(user?.interests).map(
-                                (interest) => (
-                                    <View
-                                        key={interest}
-                                        style={styles.interestTag}
-                                    >
-                                        <Text style={styles.interestTagText}>
-                                            {interest}
-                                        </Text>
-                                    </View>
-                                )
-                            )}
-                        </View>
-
                         <Button
                             title="프로필 편집"
                             variant="line"
                             color="extra"
                             size="large"
                             onPress={handleEditProfile}
-                        />
-                        <Button
-                            title="로그아웃"
-                            variant="line"
-                            color="extra"
-                            size="large"
-                            onPress={handleLogout}
                         />
                     </View>
                 </View>
@@ -215,53 +203,44 @@ const styles = StyleSheet.create({
         gap: Spacing.lg,
     },
     profileSection: {
-        gap: Spacing.md,
-    },
-    profileHeader: {
-        flexDirection: "row",
-        gap: Spacing.md,
-        alignItems: "flex-start",
-    },
-    avatarWrapper: {
-        width: 68,
-        height: 68,
-        borderRadius: 34,
-        borderWidth: 1.3,
-        borderColor: Colors.primary[300],
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: Colors.white,
+        gap: Spacing.xxl,
     },
     profileInfo: {
-        flex: 1,
-        gap: Spacing.xs,
+        gap: Spacing.xxl,
+        width: "100%",
+    },
+    nameAndIntroSection: {
+        gap: Spacing.sm + 2, // 10px
     },
     userName: {
         ...Typography.h2,
         color: Colors.extra[700],
     },
-    infoRow: {
+    basicInfoSection: {
+        gap: Spacing.sm,
+    },
+    basicInfoRow: {
         flexDirection: "row",
         alignItems: "center",
-        gap: 4,
+        gap: Spacing.sm,
+    },
+    infoItem: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: Spacing.xs,
     },
     infoText: {
         ...Typography.caption,
         color: Colors.extra[400],
     },
-    infoTextDim: {
-        color: Colors.extra[400],
-    },
     bio: {
         ...Typography.bodyMedium,
         color: Colors.extra[600],
-        marginTop: Spacing.xs,
     },
     interestsContainer: {
         flexDirection: "row",
         flexWrap: "wrap",
         gap: Spacing.sm,
-        marginTop: Spacing.xs,
     },
     interestTag: {
         backgroundColor: Colors.primary[100],
