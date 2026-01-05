@@ -55,7 +55,6 @@ export default function EditPostScreen() {
         postId,
         memberId
     );
-    console.log({ post });
 
     const [showExitModal, setShowExitModal] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -83,11 +82,14 @@ export default function EditPostScreen() {
                 resolveSupabaseImageUrl(path, STORAGE_BUCKET_POST_IMAGE)
             );
 
+            // notice_yn 값 처리 (string | boolean)
+            const noticeYn = post.notice_yn === true || post.notice_yn === "Y";
+
             reset({
                 title: post.title || "",
                 content: post.content || "",
                 file_url: imageUrls,
-                notice_yn: post.notice_yn === "Y",
+                notice_yn: noticeYn,
             });
         }
     }, [post, reset]);
