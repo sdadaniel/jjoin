@@ -77,7 +77,7 @@ export default function JoinDetailScreen() {
     return (
         <View style={styles.container}>
             <CustomHeader
-                onBackPress={() => router.push("/join")}
+                onBackPress={() => router.back()}
                 menuButton={
                     activeTab === "home" ? (
                         <Suspense fallback={null}>
