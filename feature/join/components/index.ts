@@ -4,6 +4,8 @@ export { MenuModal, type MenuItem, type MenuModalProps } from "./MenuModal";
 export { ImageUploader } from "./ImageUploader";
 export { JoinCard } from "./JoinCard";
 export { JoinedJoinsPanel } from "./JoinedJoinsPanel";
+export { MainCategoryTabs, type MainCategory, type MainCategoryTabsProps } from "./MainCategoryTabs";
 export { MakeJoinForm } from "./MakeJoinForm";
 export { RegionSelectModalSingle } from "./RegionSelectModalSingle";
+export { SubCategoryChips, type SubCategory, type SubCategoryChipsProps } from "./SubCategoryChips";
 export { SuccessModal } from "./SuccessModal";
