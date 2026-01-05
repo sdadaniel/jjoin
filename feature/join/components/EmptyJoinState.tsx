@@ -1,22 +1,28 @@
 import { Button } from "@/components/ui";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, ViewStyle } from "react-native";
 
 export interface EmptyJoinStateProps {
     message: string;
     buttonTitle: string;
     onPress: () => void;
+    height?: number;
 }
 
 export function EmptyJoinState({
     message,
     buttonTitle,
     onPress,
+    height,
 }: EmptyJoinStateProps) {
     const messageLines = message.split("\\n");
 
+    const containerStyle: ViewStyle = height
+        ? { ...styles.emptyInner, height, flex: undefined }
+        : styles.emptyInner;
+
     return (
-        <View style={styles.emptyInner}>
+        <View style={containerStyle}>
             <View style={styles.messageContainer}>
                 {messageLines.map((line, index) => (
                     <Text key={index} style={styles.emptyMessage}>
