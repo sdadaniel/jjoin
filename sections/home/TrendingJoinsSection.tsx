@@ -21,6 +21,7 @@ import {
     Text,
     View,
 } from "react-native";
+import { InnerPadding } from "./InnerPadding";
 
 type Category = {
     id: string;
@@ -53,7 +54,7 @@ export function TrendingJoinsSection({
 }: TrendingJoinsSectionProps) {
     if (loading) {
         return (
-            <>
+            <InnerPadding>
                 <View style={styles.sectionHeader}>
                     <SkeletonBox width={120} height={24} />
                     <SkeletonBox width={60} height={20} />
@@ -79,26 +80,28 @@ export function TrendingJoinsSection({
                         <SkeletonCard key={i} />
                     ))}
                 </View>
-            </>
+            </InnerPadding>
         );
     }
 
     return (
         <>
-            <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>지금 뜨는 쪼인</Text>
-                <Pressable
-                    onPress={() => router.push("/join/search")}
-                    style={styles.sectionMore}
-                >
-                    <Text style={styles.sectionMoreText}>더보기</Text>
-                    <Ionicons
-                        name="chevron-forward-outline"
-                        size={18}
-                        color={Colors.extra[600]}
-                    />
-                </Pressable>
-            </View>
+            <InnerPadding>
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>지금 뜨는 쪼인</Text>
+                    <Pressable
+                        onPress={() => router.push("/join/search")}
+                        style={styles.sectionMore}
+                    >
+                        <Text style={styles.sectionMoreText}>더보기</Text>
+                        <Ionicons
+                            name="chevron-forward-outline"
+                            size={18}
+                            color={Colors.extra[600]}
+                        />
+                    </Pressable>
+                </View>
+            </InnerPadding>
             <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -122,15 +125,17 @@ export function TrendingJoinsSection({
                     </View>
                 ))}
             </ScrollView>
-            <View style={styles.cardStack}>
-                {trendingJoins.map((item) => (
-                    <PressableCard
-                        key={item.id}
-                        item={item}
-                        onPress={() => onJoinPress(item)}
-                    />
-                ))}
-            </View>
+            <InnerPadding>
+                <View style={styles.cardStack}>
+                    {trendingJoins.map((item) => (
+                        <PressableCard
+                            key={item.id}
+                            item={item}
+                            onPress={() => onJoinPress(item)}
+                        />
+                    ))}
+                </View>
+            </InnerPadding>
         </>
     );
 }
@@ -217,6 +222,7 @@ const styles = StyleSheet.create({
     categoryRow: {
         paddingVertical: Spacing.sm,
         gap: Spacing.md,
+        paddingHorizontal: Spacing.lg,
     },
     categoryItem: {
         alignItems: "center",

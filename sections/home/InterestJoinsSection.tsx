@@ -23,6 +23,7 @@ import {
     Text,
     View,
 } from "react-native";
+import { InnerPadding } from "./InnerPadding";
 
 type Category = {
     id: string;
@@ -68,7 +69,7 @@ export function InterestJoinsSection({
 
     if (loading) {
         return (
-            <>
+            <InnerPadding>
                 <View style={styles.sectionHeader}>
                     <SkeletonBox width={140} height={24} />
                 </View>
@@ -91,15 +92,17 @@ export function InterestJoinsSection({
                         <SkeletonCard key={i} />
                     ))}
                 </View>
-            </>
+            </InnerPadding>
         );
     }
 
     return (
         <>
-            <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>관심사별 쪼인 찾기</Text>
-            </View>
+            <InnerPadding>
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>관심사별 쪼인 찾기</Text>
+                </View>
+            </InnerPadding>
             <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -115,26 +118,28 @@ export function InterestJoinsSection({
                     />
                 ))}
             </ScrollView>
-            <FlatList
-                data={interestJoins}
-                keyExtractor={(item) => item.id}
-                renderItem={({ item }) => (
-                    <PressableCard
-                        item={item}
-                        onPress={() => onJoinPress(item)}
-                    />
-                )}
-                scrollEnabled={false}
-                contentContainerStyle={styles.cardStack}
-                ListEmptyComponent={
-                    <EmptyJoinState
-                        message="아직 생성된 쪼인이 없어요! \n 직접 쪼인을 만들어볼까요?"
-                        buttonTitle="쪼인 만들기"
-                        onPress={handleCreateJoin}
-                    />
-                }
-                showsVerticalScrollIndicator={false}
-            />
+            <InnerPadding>
+                <FlatList
+                    data={interestJoins}
+                    keyExtractor={(item) => item.id}
+                    renderItem={({ item }) => (
+                        <PressableCard
+                            item={item}
+                            onPress={() => onJoinPress(item)}
+                        />
+                    )}
+                    scrollEnabled={false}
+                    contentContainerStyle={styles.cardStack}
+                    ListEmptyComponent={
+                        <EmptyJoinState
+                            message="아직 생성된 쪼인이 없어요! \n 직접 쪼인을 만들어볼까요?"
+                            buttonTitle="쪼인 만들기"
+                            onPress={handleCreateJoin}
+                        />
+                    }
+                    showsVerticalScrollIndicator={false}
+                />
+            </InnerPadding>
         </>
     );
 }
@@ -211,6 +216,7 @@ const styles = StyleSheet.create({
     },
     chipRow: {
         gap: Spacing.sm,
+        paddingHorizontal: Spacing.lg,
     },
     cardStack: {
         gap: Spacing.md,
