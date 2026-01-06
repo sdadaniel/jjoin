@@ -1,9 +1,9 @@
-import { FAB, SegmentedPanel, SegmentedTabBar } from "@/components/ui";
-import { Colors, Typography } from "@/constants/designTokens";
+import { Button, FAB, SegmentedPanel, SegmentedTabBar } from "@/components/ui";
+import { Colors, Spacing, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
 import { MenuModal } from "@/feature/join/components";
 import { useCategories } from "@/hooks/common";
-import { useDeleteRoom } from "@/hooks/mutations/room";
+import { useDeleteRoom, useJoinRoom } from "@/hooks/mutations/room";
 import { useRoomByRoomId } from "@/hooks/queries/room";
 import { JoinBoardPanel, JoinHomePanel } from "@/sections/join";
 import { formatRegionCodes } from "@/util/regions";
@@ -168,8 +168,46 @@ function JoinDetailContent({
     // 멤버 목록
     const members = room.room_member || [];
 
+    // 현재 사용자가 멤버인지 확인
+    const isMember = members.some(
+        (member: any) =>
+            member.member?.id === user?.id && !member.terminated_at
+    );
+
+    const joinRoomMutation = useJoinRoom();
+
     const handleCreatePost = () => {
         router.push(`/(tabs)/join/${roomId}/post/create` as any);
+    };
+
+    const handleJoinRoom = () => {
+        if (!user?.id) {
+            Alert.alert("오류", "로그인이 필요합니다.");
+            return;
+        }
+
+        if (!isRecruiting) {
+            Alert.alert("알림", "모집이 마감되었습니다.");
+            return;
+        }
+
+        joinRoomMutation.mutate(
+            {
+                room_id: roomId,
+                member_id: user.id,
+            },
+            {
+                onSuccess: () => {
+                    Alert.alert("성공", "쪼인에 가입되었습니다.");
+                },
+                onError: (error: Error) => {
+                    Alert.alert(
+                        "오류",
+                        error.message || "쪼인 가입 중 문제가 발생했습니다."
+                    );
+                },
+            }
+        );
     };
 
     const menuItems = [
@@ -237,8 +275,23 @@ function JoinDetailContent({
             <FAB
                 label="게시글 작성"
                 onPress={handleCreatePost}
-                visible={activeTab === "board"}
+                visible={activeTab === "board" && isMember}
             />
+
+            {/* 쪼인 가입하기 버튼 - 멤버가 아니고 홈 탭일 때만 표시 */}
+            {!isMember && activeTab === "home" && (
+                <View style={styles.joinButtonContainer}>
+                    <Button
+                        title="쪼인 가입하기"
+                        onPress={handleJoinRoom}
+                        variant="fill"
+                        color="primary"
+                        size="large"
+                        disabled={!isRecruiting || joinRoomMutation.isPending}
+                        loading={joinRoomMutation.isPending}
+                    />
+                </View>
+            )}
         </>
     );
 }
@@ -345,5 +398,15 @@ const styles = StyleSheet.create({
     },
     tabs: {
         backgroundColor: Colors.white,
+    },
+    joinButtonContainer: {
+        position: "absolute",
+        bottom: 0,
+        left: 0,
+        right: 0,
+        padding: Spacing.lg,
+        backgroundColor: Colors.white,
+        borderTopWidth: 1,
+        borderTopColor: Colors.extra[200],
     },
 });
