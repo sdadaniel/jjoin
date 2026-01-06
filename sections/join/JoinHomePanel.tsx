@@ -1,5 +1,5 @@
-import { Avatar } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
+import { MemberItem } from "@/feature/member/components";
 import {
     resolveSupabaseImageUrl,
     STORAGE_BUCKET_POST_IMAGE,
@@ -140,51 +140,13 @@ export default function JoinHomePanel({
                     <Text style={styles.memberSectionTitle}>
                         쪼인 멤버 ({members.length}명)
                     </Text>
-                    <View style={styles.memberList}>
-                        {members.map((member: any) => {
-                            const memberData = member.member || {};
-                            const isAdmin = member.type === "ADMIN";
-                            return (
-                                <View key={member.id} style={styles.memberItem}>
-                                    <Avatar
-                                        imageUri={memberData.file_url}
-                                        size="medium"
-                                    />
-                                    <View style={styles.memberInfo}>
-                                        <View style={styles.memberHeader}>
-                                            <Text style={styles.memberName}>
-                                                {memberData.nickname ||
-                                                    "이름 없음"}
-                                            </Text>
-                                            {isAdmin && (
-                                                <View
-                                                    style={styles.operatorBadge}
-                                                >
-                                                    <Text
-                                                        style={
-                                                            styles.operatorText
-                                                        }
-                                                    >
-                                                        운영자
-                                                    </Text>
-                                                </View>
-                                            )}
-                                        </View>
-                                        {memberData.introduction && (
-                                            <Text
-                                                style={
-                                                    styles.memberIntroduction
-                                                }
-                                                numberOfLines={2}
-                                            >
-                                                {memberData.introduction}
-                                            </Text>
-                                        )}
-                                    </View>
-                                </View>
-                            );
-                        })}
-                    </View>
+                    <FlatList
+                        data={members}
+                        keyExtractor={(item) => String(item.id)}
+                        renderItem={({ item }) => <MemberItem member={item} />}
+                        scrollEnabled={false}
+                        contentContainerStyle={styles.memberList}
+                    />
                 </View>
             </ScrollView>
         </>
@@ -273,38 +235,5 @@ const styles = StyleSheet.create({
     },
     memberList: {
         gap: 20,
-    },
-    memberItem: {
-        flexDirection: "row",
-        gap: 16,
-        alignItems: "flex-start",
-    },
-    memberInfo: {
-        flex: 1,
-        gap: 4,
-    },
-    memberHeader: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 8,
-    },
-    memberName: {
-        ...Typography.subtitleMedium,
-        color: Colors.extra[600],
-    },
-    operatorBadge: {
-        backgroundColor: Colors.extra[100],
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 8,
-    },
-    operatorText: {
-        ...Typography.caption,
-        color: Colors.extra[400],
-    },
-    memberIntroduction: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[400],
-        lineHeight: 22,
     },
 });
