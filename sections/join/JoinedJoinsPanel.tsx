@@ -16,6 +16,7 @@ export default function JoinedJoinsPanel() {
     const { categories } = useCategories();
 
     const { data, isLoading } = useRoomByMemberId(user?.id);
+    console.log({ data });
 
     // 데이터 변환: [{ room: {...} }] 형태를 JoinCard에 맞는 형태로 변환
     // 가입한 쪼인만 필터링 (room.member_id !== user?.id)
