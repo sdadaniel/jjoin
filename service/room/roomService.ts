@@ -139,6 +139,15 @@ export class RoomService {
             throw error;
         }
 
+        // room_member 배열에서 terminated_at가 null인 것만 필터링
+        if (room && room.room_member) {
+            room.room_member = room.room_member.filter(
+                (member: RoomMember) => member.terminated_at === null
+            );
+            // 필터링된 member 개수로 member_count 업데이트
+            room.member_count = room.room_member.length;
+        }
+
         return room;
     }
 
