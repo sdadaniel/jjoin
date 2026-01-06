@@ -281,14 +281,14 @@ export default function EditJoinScreen() {
                         </YStack>
                     </View>
                 }
-                confirmText="게시글 작성하기"
-                cancelText="닫기"
-                confirmVariant="fill"
-                cancelVariant="line"
-                confirmColor="primary"
-                cancelColor="extra"
-                cancelButtonFlex={1}
-                confirmButtonFlex={2}
+                leftText="게시글 작성하기"
+                rightText="닫기"
+                leftVariant="fill"
+                rightVariant="line"
+                leftColor="primary"
+                rightColor="extra"
+                rightButtonFlex={1}
+                leftButtonFlex={2}
             />
         </View>
     );

@@ -44,11 +44,11 @@ export default function JoinDetailScreen() {
                     없어요.
                 </Text>
             ),
-            confirmText: "쪼인 삭제",
-            cancelText: "유지하기",
-            confirmVariant: "line",
-            cancelVariant: "fill",
-            onConfirm: handleDeleteRoom,
+            leftText: "쪼인 삭제",
+            rightText: "유지하기",
+            leftVariant: "line",
+            rightVariant: "fill",
+            onLeftPress: handleDeleteRoom,
         });
     };
 

@@ -126,8 +126,8 @@ export default function HomeScreen() {
             showsVerticalScrollIndicator={false}
         >
             {/* <Pressable onPress={() => router.push("/story")}>
-                    <Text>스토리북으로가기</Text>
-                </Pressable> */}
+                <Text>스토리북으로가기</Text>
+            </Pressable> */}
 
             <View style={styles.banner}>
                 <View style={styles.bannerText}>
