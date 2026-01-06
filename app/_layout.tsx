@@ -67,6 +67,7 @@ export default function RootLayout() {
                         </ToastProvider>
                     </AuthProvider>
                     <PortalHost name="loading" />
+                    <PortalHost name="toast" />
                     <GlobalLoadingIndicator />
                     <GlobalConfirmModal />
                 </PortalProvider>
