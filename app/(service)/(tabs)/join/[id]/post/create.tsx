@@ -1,7 +1,7 @@
 import { Header } from "@/components/layout";
-import { Button, ConfirmModal } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
-import { ConfirmExitModal } from "@/feature/join/components";
+import { useToast } from "@/context";
 import { PostForm } from "@/feature/post/components";
 import {
     CreatePostFormValues,
@@ -16,8 +16,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import {
     Alert,
-    BackHandler,
-    Image,
     Keyboard,
     KeyboardAvoidingView,
     Platform,
@@ -25,8 +23,6 @@ import {
     Text,
     View,
 } from "react-native";
-import { SvgUri } from "react-native-svg";
-import { YStack } from "tamagui";
 
 const FORM_FIELDS: (keyof CreatePostFormValues)[] = [
     "title",
@@ -41,10 +37,9 @@ export default function CreatePostScreen() {
     const router = useRouter();
     const params = useLocalSearchParams<{ id: string }>();
     const { user } = useUserStore();
+    const { showToast } = useToast();
     const roomId = params.id ? parseInt(params.id, 10) : null;
 
-    const [showExitModal, setShowExitModal] = useState(false);
-    const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
 
     const form = useForm<CreatePostFormValues>({
@@ -58,28 +53,18 @@ export default function CreatePostScreen() {
         mode: "onChange",
     });
 
-    const { handleSubmit, formState } = form;
-    const isDirty = formState.isDirty;
+    const { handleSubmit, reset } = form;
 
-    // Android 뒤로가기 버튼 처리
+    // 화면이 포커스될 때마다 폼 초기화 (create 화면이므로 항상 비어있어야 함)
     useFocusEffect(
         useCallback(() => {
-            const onBackPress = () => {
-                if (isDirty) {
-                    setShowExitModal(true);
-                    return true;
-                }
-                router.back();
-                return true;
-            };
-
-            const subscription = BackHandler.addEventListener(
-                "hardwareBackPress",
-                onBackPress
-            );
-
-            return () => subscription.remove();
-        }, [isDirty, router])
+            reset({
+                title: "",
+                content: "",
+                file_url: [],
+                notice_yn: false,
+            });
+        }, [reset])
     );
 
     // 키보드 이벤트 리스너
@@ -142,7 +127,21 @@ export default function CreatePostScreen() {
                 },
                 {
                     onSuccess: () => {
-                        setShowSuccessModal(true);
+                        showToast("게시글 작성이 완료되었어요.");
+                        // 폼 초기화
+                        reset({
+                            title: "",
+                            content: "",
+                            file_url: [],
+                            notice_yn: false,
+                        });
+                        // 작성 페이지를 스택에서 제거하고 목적지로 이동
+                        router.back();
+                        setTimeout(() => {
+                            router.push(
+                                `/(tabs)/join/${roomId}?tab=board` as any
+                            );
+                        }, 100);
                     },
                     onError: (error: Error) => {
                         console.error("게시글 작성 에러:", error);
@@ -163,24 +162,6 @@ export default function CreatePostScreen() {
         }
     };
 
-    // 뒤로가기 확인
-    const handleConfirmExit = () => {
-        setShowExitModal(false);
-        router.back();
-    };
-
-    // 성공 모달 확인
-    const handleConfirmSuccess = () => {
-        setShowSuccessModal(false);
-        router.replace(`/join/${roomId}?tab=board`);
-    };
-
-    // 성공 모달 취소
-    const handleCancelSuccess = () => {
-        setShowSuccessModal(false);
-        router.back();
-    };
-
     if (!roomId) {
         return (
             <View style={styles.container}>
@@ -194,16 +175,7 @@ export default function CreatePostScreen() {
 
     return (
         <View style={styles.container}>
-            <Header
-                title="게시글 작성"
-                onBackPress={() => {
-                    if (isDirty) {
-                        setShowExitModal(true);
-                    } else {
-                        router.back();
-                    }
-                }}
-            />
+            <Header title="게시글 작성" onBackPress={() => router.back()} />
 
             <FormProvider {...form}>
                 <KeyboardAvoidingView
@@ -234,69 +206,9 @@ export default function CreatePostScreen() {
                     />
                 </View>
             </FormProvider>
-
-            {/* 뒤로가기 확인 모달 */}
-            <ConfirmExitModal
-                visible={showExitModal}
-                onClose={() => setShowExitModal(false)}
-                onConfirm={handleConfirmExit}
-            />
-
-            {/* 성공 모달 */}
-            <ConfirmModal
-                visible={showSuccessModal}
-                onClose={handleCancelSuccess}
-                onConfirm={handleConfirmSuccess}
-                content={
-                    <View style={{ padding: 20 }}>
-                        <YStack
-                            style={{
-                                alignItems: "center",
-                            }}
-                            gap="$5"
-                        >
-                            <CheckIcon />
-                            <Text
-                                style={[
-                                    successModalStyles.message,
-                                    Typography.subtitleLarge,
-                                ]}
-                            >
-                                게시글이 작성되었어요.
-                            </Text>
-                        </YStack>
-                    </View>
-                }
-                confirmText="확인"
-                cancelText="닫기"
-                confirmVariant="fill"
-                cancelVariant="line"
-                confirmColor="primary"
-                cancelColor="extra"
-                cancelButtonFlex={1}
-                confirmButtonFlex={2}
-            />
         </View>
     );
 }
-
-// 체크 아이콘 컴포넌트
-const checkIconAsset = require("@/assets/icons/check.svg");
-const checkIconUri = Image.resolveAssetSource(checkIconAsset)?.uri;
-
-function CheckIcon() {
-    if (!checkIconUri) {
-        return null;
-    }
-    return <SvgUri uri={checkIconUri} width={36} height={36} />;
-}
-
-const successModalStyles = StyleSheet.create({
-    message: {
-        color: Colors.extra[700],
-        textAlign: "center",
-    },
-});
 
 const styles = StyleSheet.create({
     container: {

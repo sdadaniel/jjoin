@@ -1,6 +1,7 @@
 import { Header } from "@/components/layout";
-import { Button, ConfirmModal } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
+import { useToast } from "@/context";
 import { ConfirmExitModal } from "@/feature/join/components";
 import { PostForm } from "@/feature/post/components";
 import {
@@ -23,7 +24,6 @@ import {
     ActivityIndicator,
     Alert,
     BackHandler,
-    Image,
     Keyboard,
     KeyboardAvoidingView,
     Platform,
@@ -31,8 +31,6 @@ import {
     Text,
     View,
 } from "react-native";
-import { SvgUri } from "react-native-svg";
-import { YStack } from "tamagui";
 
 const FORM_FIELDS: (keyof CreatePostFormValues)[] = [
     "title",
@@ -47,6 +45,7 @@ export default function EditPostScreen() {
     const router = useRouter();
     const params = useLocalSearchParams<{ id: string; postId: string }>();
     const { user } = useUserStore();
+    const { showToast } = useToast();
     const roomId = params.id ? parseInt(params.id, 10) : null;
     const postId = params.postId ? parseInt(params.postId, 10) : null;
     const memberId = user?.id || null;
@@ -57,7 +56,6 @@ export default function EditPostScreen() {
     );
 
     const [showExitModal, setShowExitModal] = useState(false);
-    const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
 
     const form = useForm<CreatePostFormValues>({
@@ -176,7 +174,12 @@ export default function EditPostScreen() {
                 },
                 {
                     onSuccess: () => {
-                        setShowSuccessModal(true);
+                        showToast("게시글 수정이 완료되었어요.");
+
+                        router.back();
+                        router.replace(
+                            `/(tabs)/join/${roomId}/post/${postId}` as any
+                        );
                     },
                     onError: (error: Error) => {
                         console.error("게시글 수정 에러:", error);
@@ -200,18 +203,6 @@ export default function EditPostScreen() {
     // 뒤로가기 확인
     const handleConfirmExit = () => {
         setShowExitModal(false);
-        router.back();
-    };
-
-    // 성공 모달 확인
-    const handleConfirmSuccess = () => {
-        setShowSuccessModal(false);
-        router.replace(`/(tabs)/join/${roomId}/post/${postId}` as any);
-    };
-
-    // 성공 모달 취소
-    const handleCancelSuccess = () => {
-        setShowSuccessModal(false);
         router.back();
     };
 
@@ -304,62 +295,9 @@ export default function EditPostScreen() {
                 onClose={() => setShowExitModal(false)}
                 onConfirm={handleConfirmExit}
             />
-
-            {/* 성공 모달 */}
-            <ConfirmModal
-                visible={showSuccessModal}
-                onClose={handleCancelSuccess}
-                onConfirm={handleConfirmSuccess}
-                content={
-                    <View style={{ padding: 20 }}>
-                        <YStack
-                            style={{
-                                alignItems: "center",
-                            }}
-                            gap="$5"
-                        >
-                            <CheckIcon />
-                            <Text
-                                style={[
-                                    successModalStyles.message,
-                                    Typography.subtitleLarge,
-                                ]}
-                            >
-                                게시글이 수정되었어요.
-                            </Text>
-                        </YStack>
-                    </View>
-                }
-                confirmText="확인"
-                cancelText="닫기"
-                confirmVariant="fill"
-                cancelVariant="line"
-                confirmColor="primary"
-                cancelColor="extra"
-                cancelButtonFlex={1}
-                confirmButtonFlex={2}
-            />
         </View>
     );
 }
-
-// 체크 아이콘 컴포넌트
-const checkIconAsset = require("@/assets/icons/check.svg");
-const checkIconUri = Image.resolveAssetSource(checkIconAsset)?.uri;
-
-function CheckIcon() {
-    if (!checkIconUri) {
-        return null;
-    }
-    return <SvgUri uri={checkIconUri} width={36} height={36} />;
-}
-
-const successModalStyles = StyleSheet.create({
-    message: {
-        color: Colors.extra[700],
-        textAlign: "center",
-    },
-});
 
 const styles = StyleSheet.create({
     container: {
