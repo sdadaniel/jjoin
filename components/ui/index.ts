@@ -65,5 +65,7 @@ export * from "./modals";
 
 export { GlobalLoadingIndicator } from "./GlobalLoadingIndicator";
 
+export { GlobalConfirmModal } from "./GlobalConfirmModal";
+
 export { FAB } from "./FAB";
 export type { FABProps } from "./FAB";

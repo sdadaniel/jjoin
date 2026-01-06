@@ -1,4 +1,7 @@
-import { GlobalLoadingIndicator } from "@/components/ui";
+import {
+    GlobalConfirmModal,
+    GlobalLoadingIndicator,
+} from "@/components/ui";
 import { ScreenStyles } from "@/constants/designTokens";
 import { AuthProvider, ToastProvider } from "@/context";
 import { PortalHost, PortalProvider } from "@gorhom/portal";
@@ -65,6 +68,7 @@ export default function RootLayout() {
                     </AuthProvider>
                     <PortalHost name="loading" />
                     <GlobalLoadingIndicator />
+                    <GlobalConfirmModal />
                 </PortalProvider>
             </TamaguiProvider>
         </GestureHandlerRootView>

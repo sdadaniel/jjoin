@@ -1,6 +1,5 @@
 import {
     Button,
-    ConfirmModal,
     FAB,
     SegmentedPanel,
     SegmentedTabBar,
@@ -16,6 +15,7 @@ import {
 } from "@/hooks/mutations/room";
 import { useRoomByRoomId } from "@/hooks/queries/room";
 import { JoinBoardPanel, JoinHomePanel } from "@/sections/join";
+import { useConfirmModalStore } from "@/store";
 import { formatRegionCodes } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -42,7 +42,6 @@ export default function JoinDetailScreen() {
     const { user } = useAuth();
     const [showMenu, setShowMenu] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [showLeaveModal, setShowLeaveModal] = useState(false);
 
     // 쿼리 파라미터에서 tab을 읽어서 초기 탭 설정
     const initialTab = (params.tab === "board" ? "board" : "home") as
@@ -127,8 +126,6 @@ export default function JoinDetailScreen() {
                     handleDeleteRoom={handleDeleteRoom}
                     router={router}
                     userRole={userRole}
-                    showLeaveModal={showLeaveModal}
-                    setShowLeaveModal={setShowLeaveModal}
                 />
             </Suspense>
         </View>
@@ -149,8 +146,6 @@ function JoinDetailContent({
     handleDeleteRoom,
     router,
     userRole,
-    showLeaveModal,
-    setShowLeaveModal,
 }: {
     roomId: number;
     user: any;
@@ -164,8 +159,6 @@ function JoinDetailContent({
     handleDeleteRoom: () => void;
     router: any;
     userRole: UserRole;
-    showLeaveModal: boolean;
-    setShowLeaveModal: (show: boolean) => void;
 }) {
     const { data: room } = useRoomByRoomId(roomId);
 
@@ -192,6 +185,7 @@ function JoinDetailContent({
 
     const joinRoomMutation = useJoinRoom();
     const leaveRoomMutation = useLeaveRoom();
+    const { show: showConfirmModal } = useConfirmModalStore();
 
     const handleCreatePost = () => {
         router.push(`/(tabs)/join/${roomId}/post/create` as any);
@@ -256,7 +250,54 @@ function JoinDetailContent({
                     {
                         label: "쪼인 나가기",
                         onPress: () => {
-                            setShowLeaveModal(true);
+                            // 현재 사용자의 room_member id 찾기
+                            const currentUserRoomMember = members.find(
+                                (member: any) => member.member?.id === user?.id
+                            );
+                            const currentUserRoomMemberId =
+                                currentUserRoomMember?.id;
+
+                            if (!currentUserRoomMemberId || !roomId) {
+                                Alert.alert(
+                                    "오류",
+                                    "쪼인 나가기 정보를 찾을 수 없습니다."
+                                );
+                                return;
+                            }
+
+                            showConfirmModal({
+                                content: (
+                                    <Text style={[Typography.subtitleLarge]}>
+                                        정말 쪼인을 나가시겠어요?{"\n"}
+                                        가입한 멤버들과 다시 모일 수 없어요.
+                                    </Text>
+                                ),
+                                confirmText: "유지하기",
+                                cancelText: "조인 탈퇴",
+                                confirmVariant: "fill",
+                                cancelVariant: "line",
+                                onConfirm: () => {
+                                    leaveRoomMutation.mutate(
+                                        {
+                                            room_member_id:
+                                                currentUserRoomMemberId,
+                                            room_id: roomId,
+                                        },
+                                        {
+                                            onSuccess: () => {
+                                                router.back();
+                                            },
+                                            onError: (error: Error) => {
+                                                Alert.alert(
+                                                    "오류",
+                                                    error.message ||
+                                                        "쪼인 나가기 중 오류가 발생했습니다."
+                                                );
+                                            },
+                                        }
+                                    );
+                                },
+                            });
                         },
                     },
                 ];
@@ -271,39 +312,6 @@ function JoinDetailContent({
     };
 
     const menuItems = getMenuItemsByRole(userRole);
-
-    // 현재 사용자의 room_member id 찾기
-    const currentUserRoomMember = members.find(
-        (member: any) => member.member?.id === user?.id
-    );
-    const currentUserRoomMemberId = currentUserRoomMember?.id;
-
-    // 쪼인 나가기 핸들러
-    const handleLeaveRoom = () => {
-        if (!currentUserRoomMemberId || !roomId) {
-            Alert.alert("오류", "쪼인 나가기 정보를 찾을 수 없습니다.");
-            return;
-        }
-
-        leaveRoomMutation.mutate(
-            {
-                room_member_id: currentUserRoomMemberId,
-                room_id: roomId,
-            },
-            {
-                onSuccess: () => {
-                    setShowLeaveModal(false);
-                    router.back();
-                },
-                onError: (error: Error) => {
-                    Alert.alert(
-                        "오류",
-                        error.message || "쪼인 나가기 중 오류가 발생했습니다."
-                    );
-                },
-            }
-        );
-    };
 
     return (
         <>
@@ -324,25 +332,6 @@ function JoinDetailContent({
                 visible={showMenu}
                 onClose={() => setShowMenu(false)}
                 menuItems={menuItems}
-            />
-
-            {/* 쪼인 나가기 확인 모달 */}
-            <ConfirmModal
-                visible={showLeaveModal}
-                onClose={() => setShowLeaveModal(false)}
-                onConfirm={handleLeaveRoom}
-                content={
-                    <>
-                        <Text style={[Typography.subtitleLarge]}>
-                            정말 쪼인을 나가시겠어요?{"\n"}
-                            가입한 멤버들과 다시 모일 수 없어요.
-                        </Text>
-                    </>
-                }
-                confirmText="유지하기"
-                cancelText="조인 탈퇴"
-                confirmVariant="fill"
-                cancelVariant="line"
             />
 
             {/* 쪼인 홈 */}
