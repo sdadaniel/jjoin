@@ -1,9 +1,4 @@
-import {
-    Button,
-    FAB,
-    SegmentedPanel,
-    SegmentedTabBar,
-} from "@/components/ui";
+import { Button, FAB, SegmentedPanel, SegmentedTabBar } from "@/components/ui";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
 import { MenuModal } from "@/feature/join/components";
