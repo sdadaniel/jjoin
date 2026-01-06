@@ -1,13 +1,6 @@
-import {
-    Avatar,
-    Button,
-    Checkbox,
-    Chip,
-    Input,
-    Radio,
-    Toast,
-} from "@/components/ui";
+import { Avatar, Button, Checkbox, Chip, Input, Radio } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
+import { useToast } from "@/context";
 import { useUserStore } from "@/store";
 import { supabase } from "@/util/supabase";
 import { useRouter } from "expo-router";
@@ -24,11 +17,10 @@ import {
 const StoryScreen = () => {
     const router = useRouter();
     const { user } = useUserStore();
+    const { showToast } = useToast();
     const [nickname, setNickname] = useState("");
     const [name, setName] = useState("");
     const [loading, setLoading] = useState(false);
-    const [showToast, setShowToast] = useState(false);
-    const [toastMessage, setToastMessage] = useState("");
 
     // Chip 예시용 상태
     const [selectedMultiChips, setSelectedMultiChips] = useState<string[]>([]);
@@ -82,9 +74,8 @@ const StoryScreen = () => {
             }
 
             console.log("회원가입 성공:", data);
-            // Toast 메시지 표시
-            setToastMessage("회원가입이 완료되었습니다!");
-            setShowToast(true);
+            // 글로벌 Toast 메시지 표시
+            showToast("회원가입이 완료되었습니다!");
             // 회원가입 완료 후 메인 페이지로 이동
             setTimeout(() => {
                 router.replace("/home");
@@ -258,6 +249,63 @@ const StoryScreen = () => {
                                 Caption - Size: 13 / Line Height: 16 / Weight:
                                 500
                             </Text>
+                        </View>
+                    </View>
+
+                    {/* 글로벌 Toast 예시 섹션 */}
+                    <View style={styles.section}>
+                        <Text style={styles.sectionTitle}>
+                            글로벌 Toast 예시
+                        </Text>
+                        <View style={styles.toastExampleContainer}>
+                            <Button
+                                title="기본 토스트 (2초)"
+                                onPress={() => {
+                                    showToast("기본 토스트 메시지입니다.");
+                                }}
+                                variant="fill"
+                                color="primary"
+                                size="medium"
+                            />
+                            <Button
+                                title="긴 토스트 (3초)"
+                                onPress={() => {
+                                    showToast(
+                                        "이것은 조금 더 긴 토스트 메시지입니다. 3초 동안 표시됩니다.",
+                                        3000
+                                    );
+                                }}
+                                variant="fill"
+                                color="primary"
+                                size="medium"
+                            />
+                            <Button
+                                title="짧은 토스트 (1초)"
+                                onPress={() => {
+                                    showToast("1초 토스트", 1000);
+                                }}
+                                variant="line"
+                                color="primary"
+                                size="medium"
+                            />
+                            <Button
+                                title="성공 메시지"
+                                onPress={() => {
+                                    showToast("작업이 완료되었어요!");
+                                }}
+                                variant="fill"
+                                color="primary"
+                                size="medium"
+                            />
+                            <Button
+                                title="에러 메시지"
+                                onPress={() => {
+                                    showToast("오류가 발생했습니다.");
+                                }}
+                                variant="line"
+                                color="extra"
+                                size="medium"
+                            />
                         </View>
                     </View>
 
@@ -463,14 +511,6 @@ const StoryScreen = () => {
                     </View>
                 </View>
             </ScrollView>
-
-            {/* Toast 컴포넌트 */}
-            <Toast
-                message={toastMessage}
-                visible={showToast}
-                onHide={() => setShowToast(false)}
-                duration={2000}
-            />
         </View>
     );
 };
@@ -568,6 +608,10 @@ const styles = StyleSheet.create({
         ...Typography.caption,
         color: Colors.extra[600],
         textAlign: "center",
+    },
+    toastExampleContainer: {
+        gap: 12,
+        paddingVertical: 16,
     },
 });
 
