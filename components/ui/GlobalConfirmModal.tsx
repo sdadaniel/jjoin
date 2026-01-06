@@ -9,16 +9,16 @@ import { useConfirmModalStore } from "@/store/confirmModalStore";
 export function GlobalConfirmModal() {
     const { config, hide } = useConfirmModalStore();
 
-    const handleClose = () => {
-        if (config.onClose) {
-            config.onClose();
+    const handleRightPress = () => {
+        if (config.onRightPress) {
+            config.onRightPress();
         }
         hide();
     };
 
-    const handleConfirm = () => {
-        if (config.onConfirm) {
-            config.onConfirm();
+    const handleLeftPress = () => {
+        if (config.onLeftPress) {
+            config.onLeftPress();
         }
         hide();
     };
@@ -26,17 +26,17 @@ export function GlobalConfirmModal() {
     return (
         <ConfirmModal
             visible={config.visible}
-            onClose={handleClose}
-            onConfirm={handleConfirm}
+            onClose={handleRightPress}
+            onConfirm={handleLeftPress}
             content={config.content}
-            confirmText={config.confirmText}
-            cancelText={config.cancelText}
-            confirmVariant={config.confirmVariant}
-            cancelVariant={config.cancelVariant}
-            confirmColor={config.confirmColor}
-            cancelColor={config.cancelColor}
-            confirmButtonFlex={config.confirmButtonFlex}
-            cancelButtonFlex={config.cancelButtonFlex}
+            leftText={config.leftText}
+            rightText={config.rightText}
+            leftVariant={config.leftVariant}
+            rightVariant={config.rightVariant}
+            leftColor={config.leftColor}
+            rightColor={config.rightColor}
+            leftButtonFlex={config.leftButtonFlex}
+            rightButtonFlex={config.rightButtonFlex}
         />
     );
 }

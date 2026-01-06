@@ -9,16 +9,16 @@ import { devtools } from "zustand/middleware";
 export interface ConfirmModalConfig {
     visible: boolean;
     content?: React.ReactNode;
-    confirmText?: string;
-    cancelText?: string;
-    confirmVariant?: "fill" | "line";
-    cancelVariant?: "fill" | "line";
-    confirmColor?: "primary" | "extra";
-    cancelColor?: "primary" | "extra";
-    confirmButtonFlex?: number;
-    cancelButtonFlex?: number;
-    onConfirm?: () => void;
-    onClose?: () => void;
+    leftText?: string;
+    rightText?: string;
+    leftVariant?: "fill" | "line";
+    rightVariant?: "fill" | "line";
+    leftColor?: "primary" | "extra";
+    rightColor?: "primary" | "extra";
+    leftButtonFlex?: number;
+    rightButtonFlex?: number;
+    onLeftPress?: () => void;
+    onRightPress?: () => void;
 }
 
 interface ConfirmModalState {
@@ -29,14 +29,14 @@ interface ConfirmModalState {
 
 const defaultConfig: ConfirmModalConfig = {
     visible: false,
-    confirmText: "확인",
-    cancelText: "취소",
-    confirmVariant: "fill",
-    cancelVariant: "line",
-    confirmColor: "primary",
-    cancelColor: "primary",
-    confirmButtonFlex: 1,
-    cancelButtonFlex: 1,
+    leftText: "확인",
+    rightText: "취소",
+    leftVariant: "fill",
+    rightVariant: "line",
+    leftColor: "primary",
+    rightColor: "primary",
+    leftButtonFlex: 1,
+    rightButtonFlex: 1,
 };
 
 export const useConfirmModalStore = create<ConfirmModalState>()(

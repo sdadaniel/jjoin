@@ -18,14 +18,14 @@ export interface ConfirmModalProps {
     onClose: () => void;
     onConfirm: () => void;
     content?: React.ReactNode;
-    confirmText?: string;
-    cancelText?: string;
-    confirmVariant?: "fill" | "line";
-    cancelVariant?: "fill" | "line";
-    confirmColor?: "primary" | "extra";
-    cancelColor?: "primary" | "extra";
-    confirmButtonFlex?: number;
-    cancelButtonFlex?: number;
+    leftText?: string;
+    rightText?: string;
+    leftVariant?: "fill" | "line";
+    rightVariant?: "fill" | "line";
+    leftColor?: "primary" | "extra";
+    rightColor?: "primary" | "extra";
+    leftButtonFlex?: number;
+    rightButtonFlex?: number;
 }
 
 export function ConfirmModal({
@@ -33,14 +33,14 @@ export function ConfirmModal({
     onClose,
     onConfirm,
     content,
-    confirmText = "확인",
-    cancelText = "취소",
-    confirmVariant = "fill",
-    cancelVariant = "line",
-    confirmColor = "primary",
-    cancelColor = "primary",
-    confirmButtonFlex = 1,
-    cancelButtonFlex = 1,
+    leftText = "확인",
+    rightText = "취소",
+    leftVariant = "fill",
+    rightVariant = "line",
+    leftColor = "primary",
+    rightColor = "primary",
+    leftButtonFlex = 1,
+    rightButtonFlex = 1,
 }: ConfirmModalProps) {
     if (!visible) return null;
 
@@ -58,23 +58,23 @@ export function ConfirmModal({
                 >
                     <View style={styles.content}>{content}</View>
                     <View style={styles.buttonContainer}>
-                        <View style={{ flex: cancelButtonFlex }}>
+                        <View style={{ flex: leftButtonFlex }}>
                             <Button
-                                title={cancelText}
-                                onPress={onClose}
-                                variant={cancelVariant}
-                                color={cancelColor}
-                                size="large"
-                            />
-                        </View>
-                        <View style={{ flex: confirmButtonFlex }}>
-                            <Button
-                                title={confirmText}
+                                title={leftText}
                                 onPress={onConfirm}
-                                variant={confirmVariant}
-                                color={confirmColor}
+                                variant={leftVariant}
+                                color={leftColor}
                                 size="large"
                                 style={{ width: "100%" }}
+                            />
+                        </View>
+                        <View style={{ flex: rightButtonFlex }}>
+                            <Button
+                                title={rightText}
+                                onPress={onClose}
+                                variant={rightVariant}
+                                color={rightColor}
+                                size="large"
                             />
                         </View>
                     </View>
