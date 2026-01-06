@@ -2,7 +2,7 @@ import { Button, FAB, SegmentedPanel, SegmentedTabBar } from "@/components/ui";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
 import { MenuModal } from "@/feature/join/components";
-import { useCategories } from "@/hooks/common";
+import { useCategories, useUserRole, type UserRole } from "@/hooks/common";
 import { useDeleteRoom, useJoinRoom } from "@/hooks/mutations/room";
 import { useRoomByRoomId } from "@/hooks/queries/room";
 import { JoinBoardPanel, JoinHomePanel } from "@/sections/join";
@@ -19,9 +19,6 @@ import {
 } from "react-native";
 import { Text } from "tamagui";
 
-// 사용자 역할 타입
-type UserRole = "OPERATOR" | "MEMBER" | "NON_MEMBER";
-
 // 메뉴 항목 타입
 interface MenuItem {
     label: string;
@@ -35,7 +32,6 @@ export default function JoinDetailScreen() {
     const { user } = useAuth();
     const [showMenu, setShowMenu] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [userRole, setUserRole] = useState<UserRole>("NON_MEMBER");
 
     // 쿼리 파라미터에서 tab을 읽어서 초기 탭 설정
     const initialTab = (params.tab === "board" ? "board" : "home") as
@@ -44,6 +40,7 @@ export default function JoinDetailScreen() {
     const [activeTab, setActiveTab] = useState<"home" | "board">(initialTab);
 
     const roomId = params.id ? parseInt(params.id, 10) : null;
+    const userRole = useUserRole(roomId);
 
     // 쿼리 파라미터의 tab이 변경되면 탭 업데이트
     useEffect(() => {
@@ -118,7 +115,7 @@ export default function JoinDetailScreen() {
                     setShowDeleteModal={setShowDeleteModal}
                     handleDeleteRoom={handleDeleteRoom}
                     router={router}
-                    onUserRoleChange={setUserRole}
+                    userRole={userRole}
                 />
             </Suspense>
         </View>
@@ -138,7 +135,7 @@ function JoinDetailContent({
     setShowDeleteModal,
     handleDeleteRoom,
     router,
-    onUserRoleChange,
+    userRole,
 }: {
     roomId: number;
     user: any;
@@ -151,28 +148,12 @@ function JoinDetailContent({
     setShowDeleteModal: (show: boolean) => void;
     handleDeleteRoom: () => void;
     router: any;
-    onUserRoleChange: (role: UserRole) => void;
+    userRole: UserRole;
 }) {
     const { data: room } = useRoomByRoomId(roomId);
 
-    // 사용자 역할 계산
-    const isOperator = room?.member_id === user?.id;
+    // 멤버 목록
     const members = room?.room_member || [];
-    const isMember = members.some(
-        (member: any) => member.member?.id === user?.id && !member.terminated_at
-    );
-
-    const userRole: UserRole = isOperator
-        ? "OPERATOR"
-        : isMember
-          ? "MEMBER"
-          : "NON_MEMBER";
-
-    // 역할 변경 시 상위로 전달
-    useEffect(() => {
-        onUserRoleChange(userRole);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [userRole]);
 
     // 카테고리 이름 찾기
     const category = categories?.find(
@@ -258,7 +239,10 @@ function JoinDetailContent({
                         label: "쪼인 나가기",
                         onPress: () => {
                             // TODO: 쪼인 나가기 기능 구현
-                            Alert.alert("알림", "쪼인 나가기 기능은 준비 중입니다.");
+                            Alert.alert(
+                                "알림",
+                                "쪼인 나가기 기능은 준비 중입니다."
+                            );
                         },
                     },
                 ];
