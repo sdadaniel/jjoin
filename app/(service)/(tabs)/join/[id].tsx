@@ -19,6 +19,15 @@ import {
 } from "react-native";
 import { Text } from "tamagui";
 
+// 사용자 역할 타입
+type UserRole = "OPERATOR" | "MEMBER" | "NON_MEMBER";
+
+// 메뉴 항목 타입
+interface MenuItem {
+    label: string;
+    onPress: () => void;
+}
+
 export default function JoinDetailScreen() {
     const router = useRouter();
     const params = useLocalSearchParams<{ id: string; tab?: string }>();
@@ -26,7 +35,7 @@ export default function JoinDetailScreen() {
     const { user } = useAuth();
     const [showMenu, setShowMenu] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [isOperator, setIsOperator] = useState(false);
+    const [userRole, setUserRole] = useState<UserRole>("NON_MEMBER");
 
     // 쿼리 파라미터에서 tab을 읽어서 초기 탭 설정
     const initialTab = (params.tab === "board" ? "board" : "home") as
@@ -80,7 +89,8 @@ export default function JoinDetailScreen() {
             <CustomHeader
                 onBackPress={() => router.back()}
                 menuButton={
-                    activeTab === "home" && isOperator ? (
+                    activeTab === "home" &&
+                    (userRole === "OPERATOR" || userRole === "MEMBER") ? (
                         <MenuButton setShowMenu={setShowMenu} />
                     ) : null
                 }
@@ -108,7 +118,7 @@ export default function JoinDetailScreen() {
                     setShowDeleteModal={setShowDeleteModal}
                     handleDeleteRoom={handleDeleteRoom}
                     router={router}
-                    onIsOperatorChange={setIsOperator}
+                    onUserRoleChange={setUserRole}
                 />
             </Suspense>
         </View>
@@ -128,7 +138,7 @@ function JoinDetailContent({
     setShowDeleteModal,
     handleDeleteRoom,
     router,
-    onIsOperatorChange,
+    onUserRoleChange,
 }: {
     roomId: number;
     user: any;
@@ -141,15 +151,28 @@ function JoinDetailContent({
     setShowDeleteModal: (show: boolean) => void;
     handleDeleteRoom: () => void;
     router: any;
-    onIsOperatorChange: (isOperator: boolean) => void;
+    onUserRoleChange: (role: UserRole) => void;
 }) {
     const { data: room } = useRoomByRoomId(roomId);
 
-    // 운영자 여부 확인 및 상위로 전달
+    // 사용자 역할 계산
     const isOperator = room?.member_id === user?.id;
+    const members = room?.room_member || [];
+    const isMember = members.some(
+        (member: any) => member.member?.id === user?.id && !member.terminated_at
+    );
+
+    const userRole: UserRole = isOperator
+        ? "OPERATOR"
+        : isMember
+          ? "MEMBER"
+          : "NON_MEMBER";
+
+    // 역할 변경 시 상위로 전달
     useEffect(() => {
-        onIsOperatorChange(isOperator);
-    }, [isOperator, onIsOperatorChange]);
+        onUserRoleChange(userRole);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [userRole]);
 
     // 카테고리 이름 찾기
     const category = categories?.find(
@@ -168,14 +191,6 @@ function JoinDetailContent({
     const currentMembers = room.member_count || 0;
     const recruitmentStatus = `${currentMembers}/${room.max_members}`;
     const isRecruiting = currentMembers < room.max_members;
-
-    // 멤버 목록
-    const members = room.room_member || [];
-
-    // 현재 사용자가 멤버인지 확인
-    const isMember = members.some(
-        (member: any) => member.member?.id === user?.id && !member.terminated_at
-    );
 
     const joinRoomMutation = useJoinRoom();
 
@@ -213,26 +228,46 @@ function JoinDetailContent({
         );
     };
 
-    const menuItems = [
-        {
-            label: "쪼인 수정",
-            onPress: () => {
-                router.push(`/(tabs)/join/${roomId}/edit`);
-            },
-        },
-        {
-            label: "멤버 관리",
-            onPress: () => {
-                router.push(`/(tabs)/join/${roomId}/members`);
-            },
-        },
-        {
-            label: "쪼인 삭제",
-            onPress: () => {
-                setShowDeleteModal(true);
-            },
-        },
-    ];
+    // 역할별 메뉴 항목 정의
+    const getMenuItemsByRole = (role: UserRole): MenuItem[] => {
+        switch (role) {
+            case "OPERATOR":
+                return [
+                    {
+                        label: "쪼인 수정",
+                        onPress: () => {
+                            router.push(`/(tabs)/join/${roomId}/edit`);
+                        },
+                    },
+                    {
+                        label: "멤버 관리",
+                        onPress: () => {
+                            router.push(`/(tabs)/join/${roomId}/members`);
+                        },
+                    },
+                    {
+                        label: "쪼인 삭제",
+                        onPress: () => {
+                            setShowDeleteModal(true);
+                        },
+                    },
+                ];
+            case "MEMBER":
+                return [
+                    {
+                        label: "쪼인 나가기",
+                        onPress: () => {
+                            // TODO: 쪼인 나가기 기능 구현
+                            Alert.alert("알림", "쪼인 나가기 기능은 준비 중입니다.");
+                        },
+                    },
+                ];
+            default:
+                return [];
+        }
+    };
+
+    const menuItems = getMenuItemsByRole(userRole);
 
     return (
         <>
@@ -278,11 +313,11 @@ function JoinDetailContent({
             <FAB
                 label="게시글 작성"
                 onPress={handleCreatePost}
-                visible={activeTab === "board" && isMember}
+                visible={activeTab === "board" && userRole !== "NON_MEMBER"}
             />
 
             {/* 쪼인 가입하기 버튼 - 멤버가 아니고 홈 탭일 때만 표시 */}
-            {!isMember && activeTab === "home" && (
+            {userRole === "NON_MEMBER" && activeTab === "home" && (
                 <View style={styles.joinButtonContainer}>
                     <Button
                         title="쪼인 가입하기"
