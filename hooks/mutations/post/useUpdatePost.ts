@@ -27,11 +27,11 @@ export function useUpdatePost() {
             });
         },
         onSuccess: (data, variables) => {
-            // 게시글 상세 쿼리 무효화
-            queryClient.invalidateQueries({
+            // 게시글 상세 쿼리 refetch
+            queryClient.refetchQueries({
                 queryKey: ["post", variables.id],
             });
-            // 게시글 목록 쿼리도 무효화
+            // 게시글 목록 쿼리도 refetch
             queryClient.invalidateQueries({
                 queryKey: ["posts"],
             });
