@@ -4,7 +4,6 @@ import {
     resolveSupabaseImageUrl,
     STORAGE_BUCKET_POST_IMAGE,
 } from "@/util/storage";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useState } from "react";
 import {
     Dimensions,
@@ -15,6 +14,7 @@ import {
     Text,
     View,
 } from "react-native";
+import JoinInfoSection from "./JoinInfoSection";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
 
@@ -92,45 +92,13 @@ export default function JoinHomePanel({
                 )}
 
                 {/* 쪼인 정보 섹션 */}
-                <View style={styles.infoSection}>
-                    {/* 카테고리 */}
-                    {categoryName && (
-                        <Text style={styles.category}>{categoryName}</Text>
-                    )}
-
-                    {/* 제목 */}
-                    <Text style={styles.title}>{room.name}</Text>
-
-                    {/* 위치 및 모집 정보 */}
-                    <View style={styles.metaInfo}>
-                        <View style={styles.metaItem}>
-                            <MaterialIcons
-                                name="location-on"
-                                size={12}
-                                color={Colors.extra[400]}
-                            />
-                            <Text style={styles.metaText}>{location}</Text>
-                        </View>
-                        <View style={styles.metaItem}>
-                            <MaterialIcons
-                                name="people"
-                                size={12}
-                                color={Colors.extra[400]}
-                            />
-                            <Text style={styles.metaText}>
-                                {recruitmentStatus}{" "}
-                                {isRecruiting ? "모집중" : ""}
-                            </Text>
-                        </View>
-                    </View>
-
-                    {/* 설명 */}
-                    {room.description && (
-                        <Text style={styles.description}>
-                            {room.description}
-                        </Text>
-                    )}
-                </View>
+                <JoinInfoSection
+                    room={room}
+                    categoryName={categoryName}
+                    location={location}
+                    recruitmentStatus={recruitmentStatus}
+                    isRecruiting={isRecruiting}
+                />
 
                 {/* 구분선 */}
                 <View style={styles.divider} />
@@ -168,6 +136,7 @@ const styles = StyleSheet.create({
         width: SCREEN_WIDTH,
         height: 215,
     },
+
     carouselImage: {
         width: "100%",
         height: "100%",
@@ -184,40 +153,6 @@ const styles = StyleSheet.create({
     imageIndicatorText: {
         ...Typography.bodyMedium,
         color: Colors.extra[200],
-    },
-    infoSection: {
-        paddingTop: 24,
-        paddingBottom: 24,
-        paddingHorizontal: 20,
-        gap: 9,
-    },
-    category: {
-        ...Typography.caption,
-        color: Colors.primary[200],
-    },
-    title: {
-        ...Typography.h2,
-        color: Colors.extra[700],
-    },
-    metaInfo: {
-        flexDirection: "row",
-        gap: 12,
-        alignItems: "center",
-    },
-    metaItem: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-    },
-    metaText: {
-        ...Typography.caption,
-        color: Colors.extra[400],
-    },
-    description: {
-        ...Typography.bodyMedium,
-        color: Colors.extra[600],
-        lineHeight: 22,
-        paddingTop: 15,
     },
     divider: {
         height: 4,
