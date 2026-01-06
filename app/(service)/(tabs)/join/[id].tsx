@@ -26,6 +26,7 @@ export default function JoinDetailScreen() {
     const { user } = useAuth();
     const [showMenu, setShowMenu] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [isOperator, setIsOperator] = useState(false);
 
     // 쿼리 파라미터에서 tab을 읽어서 초기 탭 설정
     const initialTab = (params.tab === "board" ? "board" : "home") as
@@ -79,14 +80,8 @@ export default function JoinDetailScreen() {
             <CustomHeader
                 onBackPress={() => router.back()}
                 menuButton={
-                    activeTab === "home" ? (
-                        <Suspense fallback={null}>
-                            <MenuButton
-                                roomId={roomId}
-                                user={user}
-                                setShowMenu={setShowMenu}
-                            />
-                        </Suspense>
+                    activeTab === "home" && isOperator ? (
+                        <MenuButton setShowMenu={setShowMenu} />
                     ) : null
                 }
             />
@@ -113,6 +108,7 @@ export default function JoinDetailScreen() {
                     setShowDeleteModal={setShowDeleteModal}
                     handleDeleteRoom={handleDeleteRoom}
                     router={router}
+                    onIsOperatorChange={setIsOperator}
                 />
             </Suspense>
         </View>
@@ -132,6 +128,7 @@ function JoinDetailContent({
     setShowDeleteModal,
     handleDeleteRoom,
     router,
+    onIsOperatorChange,
 }: {
     roomId: number;
     user: any;
@@ -144,8 +141,15 @@ function JoinDetailContent({
     setShowDeleteModal: (show: boolean) => void;
     handleDeleteRoom: () => void;
     router: any;
+    onIsOperatorChange: (isOperator: boolean) => void;
 }) {
     const { data: room } = useRoomByRoomId(roomId);
+
+    // 운영자 여부 확인 및 상위로 전달
+    const isOperator = room?.member_id === user?.id;
+    useEffect(() => {
+        onIsOperatorChange(isOperator);
+    }, [isOperator, onIsOperatorChange]);
 
     // 카테고리 이름 찾기
     const category = categories?.find(
@@ -170,8 +174,7 @@ function JoinDetailContent({
 
     // 현재 사용자가 멤버인지 확인
     const isMember = members.some(
-        (member: any) =>
-            member.member?.id === user?.id && !member.terminated_at
+        (member: any) => member.member?.id === user?.id && !member.terminated_at
     );
 
     const joinRoomMutation = useJoinRoom();
@@ -318,23 +321,8 @@ function CustomHeader({
     );
 }
 
-// 메뉴 버튼 컴포넌트 (Suspense 내부에서 사용)
-function MenuButton({
-    roomId,
-    user,
-    setShowMenu,
-}: {
-    roomId: number;
-    user: any;
-    setShowMenu: (show: boolean) => void;
-}) {
-    const { data: room } = useRoomByRoomId(roomId);
-    const isOperator = room?.member_id === user?.id;
-
-    if (!isOperator) {
-        return null;
-    }
-
+// 메뉴 버튼 컴포넌트
+function MenuButton({ setShowMenu }: { setShowMenu: (show: boolean) => void }) {
     return (
         <Pressable
             onPress={() => setShowMenu(true)}
