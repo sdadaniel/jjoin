@@ -1,14 +1,23 @@
 import { Avatar } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
+import { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 interface MemberItemProps {
     member: any;
+    showIntroductionPlaceholder?: boolean;
+    children?: ReactNode;
 }
 
-export default function MemberItem({ member }: MemberItemProps) {
+export default function MemberItem({
+    member,
+    showIntroductionPlaceholder = false,
+    children,
+}: MemberItemProps) {
     const memberData = member.member || {};
     const isAdmin = member.type === "ADMIN";
+    const hasIntroduction =
+        memberData.introduction && memberData.introduction.trim().length > 0;
 
     return (
         <View style={styles.memberItem}>
@@ -24,11 +33,16 @@ export default function MemberItem({ member }: MemberItemProps) {
                         </View>
                     )}
                 </View>
-                {memberData.introduction && (
-                    <Text style={styles.memberIntroduction} numberOfLines={2}>
-                        {memberData.introduction}
-                    </Text>
-                )}
+                <Text style={styles.memberIntroduction} numberOfLines={2}>
+                    {hasIntroduction
+                        ? memberData.introduction
+                        : showIntroductionPlaceholder
+                        ? `${
+                              memberData.nickname || "이름 없음"
+                          }님 자기소개를 작성해주세요.`
+                        : ""}
+                </Text>
+                {children}
             </View>
         </View>
     );
