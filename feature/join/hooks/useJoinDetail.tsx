@@ -2,17 +2,17 @@
  * 쪼인 상세 데이터 및 액션 훅
  */
 
-import { Typography } from "@/constants/designTokens";
+import { Colors, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
 import { useCategories } from "@/hooks/common";
-import { useJoinRoomAction } from "./useJoinRoomAction";
-import { useLeaveRoomAction } from "./useLeaveRoomAction";
+import { useJoinRoom, useLeaveRoom } from "@/hooks/mutations/room";
 import { useRoomByRoomId } from "@/hooks/queries/room";
 import { useConfirmModalStore } from "@/store";
 import { formatRegionCodes } from "@/util/regions";
 import { useRouter } from "expo-router";
-import { Alert } from "react-native";
-import { Text } from "tamagui";
+import { Alert, Image, StyleSheet, View } from "react-native";
+import { SvgUri } from "react-native-svg";
+import { Text, YStack } from "tamagui";
 
 interface UseJoinDetailParams {
     roomId: number;
@@ -55,11 +55,7 @@ export function useJoinDetail({ roomId }: UseJoinDetailParams) {
     const currentUserRoomMemberId = currentUserRoomMember?.id;
 
     // 가입하기
-    const { handleJoinRoom: joinRoomMutate, isPending: isJoinPending } =
-        useJoinRoomAction({
-            roomId,
-            memberId: user?.id || 0,
-        });
+    const joinRoomMutation = useJoinRoom();
 
     const handleJoinRoom = () => {
         if (!user?.id) {
@@ -72,17 +68,61 @@ export function useJoinDetail({ roomId }: UseJoinDetailParams) {
             return;
         }
 
-        joinRoomMutate();
+        joinRoomMutation.mutate(
+            {
+                room_id: roomId,
+                member_id: user.id,
+            },
+            {
+                onSuccess: () => {
+                    showConfirmModal({
+                        content: (
+                            <View style={{ padding: 20 }}>
+                                <YStack
+                                    style={{
+                                        alignItems: "center",
+                                    }}
+                                    gap="$5"
+                                >
+                                    <CheckIcon />
+                                    <Text
+                                        style={[
+                                            successModalStyles.message,
+                                            Typography.subtitleLarge,
+                                        ]}
+                                    >
+                                        쪼인 가입이 완료되었어요!
+                                    </Text>
+                                </YStack>
+                            </View>
+                        ),
+                        leftText: "첫 게시글 작성하기",
+                        rightText: "닫기",
+                        leftVariant: "fill",
+                        rightVariant: "line",
+                        leftColor: "primary",
+                        rightColor: "extra",
+                        rightButtonFlex: 1,
+                        leftButtonFlex: 2,
+                        onLeftPress: () => {
+                            router.push(`/join/${roomId}/post/create` as any);
+                        },
+                    });
+                },
+                onError: (error: Error) => {
+                    Alert.alert(
+                        "오류",
+                        error.message || "쪼인 가입 중 문제가 발생했습니다."
+                    );
+                },
+            }
+        );
     };
 
+    const isJoinPending = joinRoomMutation.isPending;
+
     // 나가기
-    const { handleLeaveRoom: leaveRoomMutate } = useLeaveRoomAction({
-        roomId,
-        roomMemberId: currentUserRoomMemberId || 0,
-        onSuccess: () => {
-            router.back();
-        },
-    });
+    const leaveRoomMutation = useLeaveRoom();
 
     const handleLeaveRoom = () => {
         if (!currentUserRoomMemberId || !roomId) {
@@ -97,12 +137,15 @@ export function useJoinDetail({ roomId }: UseJoinDetailParams) {
                     가입한 멤버들과 다시 모일 수 없어요.
                 </Text>
             ),
-            confirmText: "유지하기",
-            cancelText: "조인 탈퇴",
-            confirmVariant: "fill",
-            cancelVariant: "line",
-            onConfirm: () => {
-                leaveRoomMutate();
+            leftText: "조인 탈퇴",
+            rightText: "유지하기",
+            leftVariant: "line",
+            rightVariant: "fill",
+            onLeftPress: () => {
+                leaveRoomMutation.mutate({
+                    room_member_id: currentUserRoomMemberId,
+                    room_id: roomId,
+                });
             },
         });
     };
@@ -125,3 +168,21 @@ export function useJoinDetail({ roomId }: UseJoinDetailParams) {
         isJoinPending,
     };
 }
+
+// 체크 아이콘 컴포넌트
+const checkIconAsset = require("@/assets/icons/check.svg");
+const checkIconUri = Image.resolveAssetSource(checkIconAsset)?.uri;
+
+function CheckIcon() {
+    if (!checkIconUri) {
+        return null;
+    }
+    return <SvgUri uri={checkIconUri} width={36} height={36} />;
+}
+
+const successModalStyles = StyleSheet.create({
+    message: {
+        color: Colors.extra[700],
+        textAlign: "center",
+    },
+});
