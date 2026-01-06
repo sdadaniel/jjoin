@@ -2,15 +2,14 @@ import { Button, FAB, SegmentedPanel, SegmentedTabBar } from "@/components/ui";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
 import { MenuModal } from "@/feature/join/components";
-import { useCategories, useUserRole, type UserRole } from "@/hooks/common";
 import {
-    useDeleteRoom,
-    useJoinRoom,
-    useLeaveRoom,
-} from "@/hooks/mutations/room";
+    useJoinRoomAction,
+    useLeaveRoomAction,
+} from "@/feature/join/hooks";
+import { useCategories, useUserRole, type UserRole } from "@/hooks/common";
+import { useDeleteRoom } from "@/hooks/mutations/room";
 import { useRoomByRoomId } from "@/hooks/queries/room";
 import { JoinBoardPanel, JoinHomePanel } from "@/sections/join";
-import { useConfirmModalStore } from "@/store";
 import { formatRegionCodes } from "@/util/regions";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -178,42 +177,18 @@ function JoinDetailContent({
     const recruitmentStatus = `${currentMembers}/${room.max_members}`;
     const isRecruiting = currentMembers < room.max_members;
 
-    const joinRoomMutation = useJoinRoom();
-    const leaveRoomMutation = useLeaveRoom();
-    const { show: showConfirmModal } = useConfirmModalStore();
+    const { handleJoinRoom, isPending: isJoinPending } = useJoinRoomAction({
+        roomId,
+        isRecruiting,
+    });
+
+    const { handleLeaveRoom } = useLeaveRoomAction({
+        roomId,
+        members,
+    });
 
     const handleCreatePost = () => {
         router.push(`/(tabs)/join/${roomId}/post/create` as any);
-    };
-
-    const handleJoinRoom = () => {
-        if (!user?.id) {
-            Alert.alert("오류", "로그인이 필요합니다.");
-            return;
-        }
-
-        if (!isRecruiting) {
-            Alert.alert("알림", "모집이 마감되었습니다.");
-            return;
-        }
-
-        joinRoomMutation.mutate(
-            {
-                room_id: roomId,
-                member_id: user.id,
-            },
-            {
-                onSuccess: () => {
-                    Alert.alert("성공", "쪼인에 가입되었습니다.");
-                },
-                onError: (error: Error) => {
-                    Alert.alert(
-                        "오류",
-                        error.message || "쪼인 가입 중 문제가 발생했습니다."
-                    );
-                },
-            }
-        );
     };
 
     // 역할별 메뉴 항목 정의
@@ -244,56 +219,7 @@ function JoinDetailContent({
                 return [
                     {
                         label: "쪼인 나가기",
-                        onPress: () => {
-                            // 현재 사용자의 room_member id 찾기
-                            const currentUserRoomMember = members.find(
-                                (member: any) => member.member?.id === user?.id
-                            );
-                            const currentUserRoomMemberId =
-                                currentUserRoomMember?.id;
-
-                            if (!currentUserRoomMemberId || !roomId) {
-                                Alert.alert(
-                                    "오류",
-                                    "쪼인 나가기 정보를 찾을 수 없습니다."
-                                );
-                                return;
-                            }
-
-                            showConfirmModal({
-                                content: (
-                                    <Text style={[Typography.subtitleLarge]}>
-                                        정말 쪼인을 나가시겠어요?{"\n"}
-                                        가입한 멤버들과 다시 모일 수 없어요.
-                                    </Text>
-                                ),
-                                confirmText: "유지하기",
-                                cancelText: "조인 탈퇴",
-                                confirmVariant: "fill",
-                                cancelVariant: "line",
-                                onConfirm: () => {
-                                    leaveRoomMutation.mutate(
-                                        {
-                                            room_member_id:
-                                                currentUserRoomMemberId,
-                                            room_id: roomId,
-                                        },
-                                        {
-                                            onSuccess: () => {
-                                                router.back();
-                                            },
-                                            onError: (error: Error) => {
-                                                Alert.alert(
-                                                    "오류",
-                                                    error.message ||
-                                                        "쪼인 나가기 중 오류가 발생했습니다."
-                                                );
-                                            },
-                                        }
-                                    );
-                                },
-                            });
-                        },
+                        onPress: handleLeaveRoom,
                     },
                 ];
             case "NON_MEMBER":
@@ -364,8 +290,8 @@ function JoinDetailContent({
                         variant="fill"
                         color="primary"
                         size="large"
-                        disabled={!isRecruiting || joinRoomMutation.isPending}
-                        loading={joinRoomMutation.isPending}
+                        disabled={!isRecruiting || isJoinPending}
+                        loading={isJoinPending}
                     />
                 </View>
             )}
