@@ -23,7 +23,15 @@ export function useMemberActions({ roomId, userId }: UseMemberActionsParams) {
         Alert.alert(message);
     };
 
-    const handleForceExit = (memberId: number, memberNickname: string) => {
+    const handleForceExit = ({
+        memberNickname,
+        reason,
+        id,
+    }: {
+        memberNickname: string;
+        reason?: string | null;
+        id: number;
+    }) => {
         showConfirmModal({
             content: (
                 <Text style={styles.modalContent}>
@@ -42,11 +50,13 @@ export function useMemberActions({ roomId, userId }: UseMemberActionsParams) {
             leftButtonFlex: 0,
             rightButtonFlex: 1,
             onRightPress: async () => {
+                console.log({ userId, roomId, id });
                 try {
                     await deleteMemberMutation.mutateAsync({
-                        id: memberId, // room_member의 id
-                        reason: "운영자에 의한 강제 탈퇴",
+                        reason: reason || "운영자에 의한 강제 탈퇴",
+                        treatMemberId: userId as number,
                         roomId,
+                        id,
                     });
                 } catch (err: any) {
                     showErrorModal(

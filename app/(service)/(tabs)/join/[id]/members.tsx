@@ -82,6 +82,7 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
 
     // 멤버 목록
     const members = room.room_member || [];
+    console.log({ members });
     const isOperator = room.member_id === user?.id;
 
     return (
@@ -152,10 +153,10 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
                                             <Button
                                                 title="강제탈퇴"
                                                 onPress={() =>
-                                                    handleForceExit(
-                                                        member.id,
-                                                        memberNickname
-                                                    )
+                                                    handleForceExit({
+                                                        memberNickname,
+                                                        id: member.id,
+                                                    })
                                                 }
                                                 variant="line"
                                                 color="extra"
