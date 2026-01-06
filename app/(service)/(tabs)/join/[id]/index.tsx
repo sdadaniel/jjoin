@@ -1,83 +1,65 @@
 import { Button, FAB, SegmentedPanel, SegmentedTabBar } from "@/components/ui";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
-import { useAuth } from "@/context";
-import { MenuModal } from "@/feature/join/components";
 import {
-    useJoinRoomAction,
-    useLeaveRoomAction,
+    JoinDetailHeader,
+    JoinDetailMenuButton,
+    MenuModal,
+} from "@/feature/join/components";
+import {
+    useDeleteRoomAction,
+    useJoinDetail,
+    useJoinDetailMenu,
+    useJoinDetailTab,
 } from "@/feature/join/hooks";
-import { useCategories, useUserRole, type UserRole } from "@/hooks/common";
-import { useDeleteRoom } from "@/hooks/mutations/room";
-import { useRoomByRoomId } from "@/hooks/queries/room";
+import { useUserRole } from "@/hooks/common";
 import { JoinBoardPanel, JoinHomePanel } from "@/sections/join";
-import { formatRegionCodes } from "@/util/regions";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useConfirmModalStore } from "@/store";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Suspense, useEffect, useState } from "react";
-import {
-    ActivityIndicator,
-    Alert,
-    Pressable,
-    StyleSheet,
-    View,
-} from "react-native";
+import { Suspense, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { Text } from "tamagui";
-
-// 메뉴 항목 타입
-interface MenuItem {
-    label: string;
-    onPress: () => void;
-}
 
 export default function JoinDetailScreen() {
     const router = useRouter();
     const params = useLocalSearchParams<{ id: string; tab?: string }>();
-    const { categories } = useCategories();
-    const { user } = useAuth();
     const [showMenu, setShowMenu] = useState(false);
-    const [showDeleteModal, setShowDeleteModal] = useState(false);
-
-    // 쿼리 파라미터에서 tab을 읽어서 초기 탭 설정
-    const initialTab = (params.tab === "board" ? "board" : "home") as
-        | "home"
-        | "board";
-    const [activeTab, setActiveTab] = useState<"home" | "board">(initialTab);
+    const { show: showConfirmModal } = useConfirmModalStore();
 
     const roomId = params.id ? parseInt(params.id, 10) : null;
     const userRole = useUserRole(roomId);
+    const { activeTab, setActiveTab } = useJoinDetailTab();
 
-    // 쿼리 파라미터의 tab이 변경되면 탭 업데이트
-    useEffect(() => {
-        if (params.tab === "board") {
-            setActiveTab("board");
-        } else if (params.tab === "home" || !params.tab) {
-            setActiveTab("home");
-        }
-    }, [params.tab]);
+    const { handleDeleteRoom } = useDeleteRoomAction({
+        roomId: roomId || 0,
+        onSuccess: () => {
+            router.back();
+        },
+    });
 
-    const deleteRoomMutation = useDeleteRoom();
-    const handleDeleteRoom = async () => {
-        if (!roomId) return;
-
-        deleteRoomMutation.mutate(roomId, {
-            onSuccess: () => {
-                setShowDeleteModal(false);
-                router.back();
-            },
-            onError: (err: Error) => {
-                Alert.alert(
-                    "오류",
-                    err.message || "쪼인 삭제 중 오류가 발생했습니다."
-                );
-            },
+    const handleDeleteRoomClick = () => {
+        showConfirmModal({
+            content: (
+                <Text style={[Typography.subtitleLarge]}>
+                    모든 게시판 글이 삭제되요.{"\n"}가입한 멤버들과 다시 모일 수
+                    없어요.
+                </Text>
+            ),
+            confirmText: "쪼인 삭제",
+            cancelText: "유지하기",
+            confirmVariant: "line",
+            cancelVariant: "fill",
+            onConfirm: handleDeleteRoom,
         });
     };
+
+    const showMenuButton =
+        ["OPERATOR", "MEMBER"].includes(userRole) && activeTab === "home";
 
     // roomId가 null이면 조기 반환
     if (!roomId) {
         return (
             <View style={styles.container}>
-                <CustomHeader onBackPress={() => router.back()} />
+                <JoinDetailHeader onBackPress={() => router.back()} />
                 <View style={styles.errorContainer}>
                     <Text style={styles.errorText}>방 ID가 없습니다.</Text>
                 </View>
@@ -87,12 +69,13 @@ export default function JoinDetailScreen() {
 
     return (
         <View style={styles.container}>
-            <CustomHeader
+            <JoinDetailHeader
                 onBackPress={() => router.back()}
                 menuButton={
-                    activeTab === "home" &&
-                    (userRole === "OPERATOR" || userRole === "MEMBER") ? (
-                        <MenuButton setShowMenu={setShowMenu} />
+                    showMenuButton ? (
+                        <JoinDetailMenuButton
+                            onPress={() => setShowMenu(true)}
+                        />
                     ) : null
                 }
             />
@@ -109,16 +92,11 @@ export default function JoinDetailScreen() {
             >
                 <JoinDetailContent
                     roomId={roomId}
-                    user={user}
-                    categories={categories}
-                    showMenu={showMenu}
-                    setShowMenu={setShowMenu}
                     activeTab={activeTab}
                     setActiveTab={setActiveTab}
-                    showDeleteModal={showDeleteModal}
-                    setShowDeleteModal={setShowDeleteModal}
-                    handleDeleteRoom={handleDeleteRoom}
-                    router={router}
+                    showMenu={showMenu}
+                    setShowMenu={setShowMenu}
+                    handleDeleteRoom={handleDeleteRoomClick}
                     userRole={userRole}
                 />
             </Suspense>
@@ -129,110 +107,45 @@ export default function JoinDetailScreen() {
 // Suspense 내부에서 사용할 컴포넌트
 function JoinDetailContent({
     roomId,
-    user,
-    categories,
-    showMenu,
-    setShowMenu,
     activeTab,
     setActiveTab,
-    showDeleteModal,
-    setShowDeleteModal,
+    showMenu,
+    setShowMenu,
     handleDeleteRoom,
-    router,
     userRole,
 }: {
     roomId: number;
-    user: any;
-    categories: any;
-    showMenu: boolean;
-    setShowMenu: (show: boolean) => void;
     activeTab: "home" | "board";
     setActiveTab: (tab: "home" | "board") => void;
-    showDeleteModal: boolean;
-    setShowDeleteModal: (show: boolean) => void;
+    showMenu: boolean;
+    setShowMenu: (show: boolean) => void;
     handleDeleteRoom: () => void;
-    router: any;
-    userRole: UserRole;
+    userRole: any;
 }) {
-    const { data: room } = useRoomByRoomId(roomId);
-
-    // 멤버 목록
-    const members = room?.room_member || [];
-
-    // 카테고리 이름 찾기
-    const category = categories?.find(
-        (cat: any) => cat.id === room.category_id
-    );
-    const categoryName = category
-        ? category.second_depth
-            ? `${category.first_depth} • ${category.second_depth}`
-            : category.first_depth || category.name || ""
-        : "";
-
-    // 지역 이름 변환
-    const location = formatRegionCodes([room.region_code]);
-
-    // 모집 상태
-    const currentMembers = room.member_count || 0;
-    const recruitmentStatus = `${currentMembers}/${room.max_members}`;
-    const isRecruiting = currentMembers < room.max_members;
-
-    const { handleJoinRoom, isPending: isJoinPending } = useJoinRoomAction({
-        roomId,
-        isRecruiting,
-    });
-
-    const { handleLeaveRoom } = useLeaveRoomAction({
-        roomId,
+    const router = useRouter();
+    const {
+        room,
         members,
+        categoryName,
+        location,
+        recruitmentStatus,
+        isRecruiting,
+        handleJoinRoom,
+        handleLeaveRoom,
+        handleCreatePost,
+        isJoinPending,
+    } = useJoinDetail({ roomId });
+
+    // 메뉴 항목 생성
+    const menuItems = useJoinDetailMenu({
+        userRole,
+        roomId,
+        onEdit: () => router.push(`/(tabs)/join/${roomId}/edit` as any),
+        onManageMembers: () =>
+            router.push(`/(tabs)/join/${roomId}/members` as any),
+        onDelete: handleDeleteRoom,
+        onLeave: handleLeaveRoom,
     });
-
-    const handleCreatePost = () => {
-        router.push(`/(tabs)/join/${roomId}/post/create` as any);
-    };
-
-    // 역할별 메뉴 항목 정의
-    const getMenuItemsByRole = (role: UserRole): MenuItem[] => {
-        switch (role) {
-            case "OPERATOR":
-                return [
-                    {
-                        label: "쪼인 수정",
-                        onPress: () => {
-                            router.push(`/(tabs)/join/${roomId}/edit`);
-                        },
-                    },
-                    {
-                        label: "멤버 관리",
-                        onPress: () => {
-                            router.push(`/(tabs)/join/${roomId}/members`);
-                        },
-                    },
-                    {
-                        label: "쪼인 삭제",
-                        onPress: () => {
-                            setShowDeleteModal(true);
-                        },
-                    },
-                ];
-            case "MEMBER":
-                return [
-                    {
-                        label: "쪼인 나가기",
-                        onPress: handleLeaveRoom,
-                    },
-                ];
-            case "NON_MEMBER":
-                return [
-                    {
-                        label: "쪼인 가입하기",
-                        onPress: handleJoinRoom,
-                    },
-                ];
-        }
-    };
-
-    const menuItems = getMenuItemsByRole(userRole);
 
     return (
         <>
@@ -264,13 +177,10 @@ function JoinDetailContent({
                     recruitmentStatus={recruitmentStatus}
                     isRecruiting={isRecruiting}
                     members={members}
-                    showDeleteModal={showDeleteModal}
-                    onCloseDeleteModal={() => setShowDeleteModal(false)}
-                    onConfirmDelete={handleDeleteRoom}
                 />
             </SegmentedPanel>
 
-            {/* 게시판*/}
+            {/* 게시판 */}
             <SegmentedPanel value="board" active={activeTab}>
                 <JoinBoardPanel roomId={roomId} />
             </SegmentedPanel>
@@ -299,44 +209,6 @@ function JoinDetailContent({
     );
 }
 
-// 커스텀 헤더 컴포넌트
-function CustomHeader({
-    onBackPress,
-    menuButton,
-}: {
-    onBackPress: () => void;
-    menuButton?: React.ReactNode;
-}) {
-    return (
-        <View style={styles.header}>
-            <Pressable onPress={onBackPress} style={styles.backButton}>
-                <MaterialIcons
-                    name="arrow-back-ios"
-                    size={24}
-                    color={Colors.extra[700]}
-                />
-            </Pressable>
-            {menuButton && <View style={styles.menuButton}>{menuButton}</View>}
-        </View>
-    );
-}
-
-// 메뉴 버튼 컴포넌트
-function MenuButton({ setShowMenu }: { setShowMenu: (show: boolean) => void }) {
-    return (
-        <Pressable
-            onPress={() => setShowMenu(true)}
-            style={styles.menuButtonInner}
-        >
-            <MaterialIcons
-                name="more-vert"
-                size={24}
-                color={Colors.extra[600]}
-            />
-        </Pressable>
-    );
-}
-
 const styles = StyleSheet.create({
     container: {
         flex: 1,
@@ -357,32 +229,6 @@ const styles = StyleSheet.create({
         ...Typography.bodyMedium,
         color: Colors.extra[500],
         textAlign: "center",
-    },
-    header: {
-        height: 54,
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: 20,
-        backgroundColor: Colors.white,
-    },
-    backButton: {
-        width: 24,
-        height: 24,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    menuButton: {
-        width: 24,
-        height: 24,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    menuButtonInner: {
-        width: 24,
-        height: 24,
-        alignItems: "center",
-        justifyContent: "center",
     },
     tabs: {
         backgroundColor: Colors.white,

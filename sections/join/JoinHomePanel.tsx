@@ -1,4 +1,4 @@
-import { Avatar, ConfirmModal } from "@/components/ui";
+import { Avatar } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import {
     resolveSupabaseImageUrl,
@@ -25,9 +25,6 @@ export interface JoinHomePanelProps {
     recruitmentStatus: string;
     isRecruiting: boolean;
     members: any[];
-    showDeleteModal: boolean;
-    onCloseDeleteModal: () => void;
-    onConfirmDelete: () => void;
 }
 
 export default function JoinHomePanel({
@@ -37,9 +34,6 @@ export default function JoinHomePanel({
     recruitmentStatus,
     isRecruiting,
     members,
-    showDeleteModal,
-    onCloseDeleteModal,
-    onConfirmDelete,
 }: JoinHomePanelProps) {
     // 이미지 URL 배열
     const images = room.file_url || [];
@@ -193,25 +187,6 @@ export default function JoinHomePanel({
                     </View>
                 </View>
             </ScrollView>
-
-            {/* 삭제 확인 모달 */}
-            <ConfirmModal
-                visible={showDeleteModal}
-                onClose={onCloseDeleteModal}
-                onConfirm={onConfirmDelete}
-                content={
-                    <>
-                        <Text style={[Typography.subtitleLarge]}>
-                            모든 게시판 글이 삭제되요.{"\n"}가입한 멤버들과 다시
-                            모일 수 없어요.
-                        </Text>
-                    </>
-                }
-                confirmText="쪼인 삭제"
-                cancelText="유지하기"
-                confirmVariant="line"
-                cancelVariant="fill"
-            />
         </>
     );
 }
