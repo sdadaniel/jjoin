@@ -6,8 +6,9 @@ import { roomService } from "@/service/room/roomService";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface DeleteMemberByRoomMemberIdParams {
-    id: number; // room_member의 id
     reason: string;
+    treatMemberId: number;
+    id: number;
     roomId: number;
 }
 
@@ -16,8 +17,13 @@ export function useDeleteMemberByRoomMemberId() {
 
     return useMutation<any, Error, DeleteMemberByRoomMemberIdParams>({
         mutationFn: async (params) => {
-            const { roomId, ...rest } = params;
-            return await roomService.deleteMemberByRoomMemberId(rest);
+            const { id, reason, treatMemberId } = params;
+            console.log({ params });
+            return await roomService.deleteMemberByRoomMemberId({
+                id,
+                reason,
+                treat_member_id: treatMemberId,
+            });
         },
         onSuccess: (data, variables) => {
             // 강제 탈퇴 성공 시 관련 쿼리 무효화

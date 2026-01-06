@@ -278,16 +278,23 @@ export class RoomService {
         }
         return roomMember;
     }
-    async deleteMemberByRoomMemberId(deleteRoomMember: any): Promise<any> {
-        let { data: roomMember, error } = await supabase
+    async deleteMemberByRoomMemberId(deleteRoomMember: {
+        id: number;
+        reason: string;
+        treat_member_id: number;
+    }): Promise<RoomMember> {
+        const { id, reason, treat_member_id } = deleteRoomMember;
+
+        const { data: roomMember, error } = await supabase
             .from("room_member")
             .update({
                 terminated_at: new Date().toISOString(),
-                reason: deleteRoomMember.reason,
-                treat_member_id: deleteRoomMember.treat_member_id,
+                reason: reason,
+                treat_member_id: treat_member_id,
             })
-            .eq("id", deleteRoomMember.id)
-            .select();
+            .eq("id", id)
+            .select()
+            .single();
 
         if (error) {
             throw error;
