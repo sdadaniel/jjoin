@@ -137,11 +137,7 @@ export default function CreatePostScreen() {
                         });
                         // 작성 페이지를 스택에서 제거하고 목적지로 이동
                         router.back();
-                        setTimeout(() => {
-                            router.push(
-                                `/(tabs)/join/${roomId}?tab=board` as any
-                            );
-                        }, 100);
+                        router.push(`/(tabs)/join/${roomId}?tab=board` as any);
                     },
                     onError: (error: Error) => {
                         console.error("게시글 작성 에러:", error);
