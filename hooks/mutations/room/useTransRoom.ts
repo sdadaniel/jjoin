@@ -4,26 +4,31 @@
 
 import { roomService } from "@/service/room/roomService";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 
 interface TransRoomParams {
-    giverId?: number | null;
+    giverId: number;
     takerId: number;
     roomId: number;
 }
 
 export function useTransRoom() {
     const queryClient = useQueryClient();
+    const router = useRouter();
 
     return useMutation<any, Error, TransRoomParams>({
         mutationFn: async (params) => {
-            const { roomId, ...rest } = params;
-            return await roomService.transRoom(rest);
+            return await roomService.transRoom({
+                giverId: params.giverId,
+                takerId: params.takerId,
+                id: params.roomId,
+            });
         },
         onSuccess: (data, variables) => {
-            // 운영자 양도 성공 시 관련 쿼리 무효화
             queryClient.invalidateQueries({
                 queryKey: ["room", "detail", variables.roomId],
             });
+            router.back();
         },
     });
 }

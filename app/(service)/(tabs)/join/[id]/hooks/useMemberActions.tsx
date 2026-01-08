@@ -96,7 +96,7 @@ export function useMemberActions({ roomId, userId }: UseMemberActionsParams) {
             onRightPress: async () => {
                 try {
                     await transRoomMutation.mutateAsync({
-                        giverId: userId,
+                        giverId: userId as number,
                         takerId: memberId,
                         roomId,
                     });
