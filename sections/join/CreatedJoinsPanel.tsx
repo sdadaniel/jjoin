@@ -3,7 +3,7 @@ import { Colors, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
 import { JoinCard } from "@/feature/join/components/JoinCard";
 import { useCategories } from "@/hooks/common";
-import { useRoomByMemberId } from "@/hooks/queries/room";
+import { useRoomsByAdminMember } from "@/hooks/queries/room";
 import { formatRegionCodes } from "@/util/regions";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
@@ -15,17 +15,16 @@ export default function CreatedJoinsPanel() {
     const { user } = useAuth();
     const { categories } = useCategories();
 
-    const { data, isLoading } = useRoomByMemberId(user?.id);
+    const { data, isLoading } = useRoomsByAdminMember(user?.id);
 
-    // 데이터 변환: [{ room: {...} }] 형태를 JoinCard에 맞는 형태로 변환
+    // 데이터 변환: RoomDetail[] 형태를 JoinCard에 맞는 형태로 변환
     const transformedData = useMemo(() => {
         if (!data || !Array.isArray(data)) {
             return [];
         }
 
         return data
-            .map((item) => {
-                const room = item.room;
+            .map((room) => {
                 if (!room) return null;
 
                 // 카테고리 이름 찾기
