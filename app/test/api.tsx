@@ -112,7 +112,7 @@ export default function HomeScreen() {
     };
     const onGetByMid = async () => {
         try {
-            const result = await roomService.getRoomByMemberId(46);
+            const result = await roomService.findRoomsByMemberId(46);
             console.log("onGetByMid 결과: ", JSON.stringify(result, null, 2));
         } catch (error) {
             console.log("onGetByRid error:", error);

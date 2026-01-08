@@ -15,7 +15,7 @@ export function useRoomByMemberId(memberId: number | null | undefined) {
             if (!memberId) {
                 return null;
             }
-            return await roomService.getRoomByMemberId(memberId);
+            return await roomService.findRoomsByMemberId(memberId);
         },
         enabled: !!memberId, // memberId가 있을 때만 쿼리 실행
         staleTime: 1000 * 60 * 5, // 5분간 캐시 유지
