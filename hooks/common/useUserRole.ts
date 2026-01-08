@@ -26,8 +26,9 @@ export function useUserRole(roomId: number | null): UserRole {
         return "NON_MEMBER";
     }
 
-    // 방장인지 확인
-    const isOperator = room.member_id === user.id;
+    const isAdmin =
+        room.members.find((member) => member.member?.id === user.id)?.type ===
+        "ADMIN";
 
     // 멤버인지 확인 (종료되지 않은 멤버만)
     const members = room.members || [];
@@ -36,5 +37,5 @@ export function useUserRole(roomId: number | null): UserRole {
             member.member?.id === user.id && member.type !== "BANNED"
     );
 
-    return isOperator ? "OPERATOR" : isMember ? "MEMBER" : "NON_MEMBER";
+    return isAdmin ? "OPERATOR" : isMember ? "MEMBER" : "NON_MEMBER";
 }
