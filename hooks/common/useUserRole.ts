@@ -19,7 +19,7 @@ export function useUserRole(roomId: number | null): UserRole {
             return await roomService.getRoomByRoomId(roomId);
         },
         enabled: !!roomId,
-        staleTime: 1000 * 60 * 5, // 5분간 캐시 유지
+        staleTime: 0, // 5분간 캐시 유지
     });
 
     if (!roomId || !room || !user) {
@@ -30,18 +30,11 @@ export function useUserRole(roomId: number | null): UserRole {
     const isOperator = room.member_id === user.id;
 
     // 멤버인지 확인 (종료되지 않은 멤버만)
-    const members = room.room_member || [];
+    const members = room.members || [];
     const isMember = members.some(
-        (member: any) => member.member?.id === user.id && !member.terminated_at
+        (member: any) =>
+            member.member?.id === user.id && member.type !== "BANNED"
     );
 
-    if (isOperator) {
-        return "OPERATOR";
-    }
-
-    if (isMember) {
-        return "MEMBER";
-    }
-
-    return "NON_MEMBER";
+    return isOperator ? "OPERATOR" : isMember ? "MEMBER" : "NON_MEMBER";
 }
