@@ -15,7 +15,7 @@ import {
 } from "@/sections/home";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Spacer } from "tamagui";
 
 type Category = {
@@ -125,9 +125,9 @@ export default function HomeScreen() {
             contentContainerStyle={styles.container}
             showsVerticalScrollIndicator={false}
         >
-            {/* <Pressable onPress={() => router.push("/story")}>
+            <Pressable onPress={() => router.push("/story")}>
                 <Text>스토리북으로가기</Text>
-            </Pressable> */}
+            </Pressable>
 
             <View style={styles.banner}>
                 <View style={styles.bannerText}>
