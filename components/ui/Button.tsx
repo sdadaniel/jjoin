@@ -50,6 +50,36 @@ const textSizeStyles = {
     small: Typography.caption,
 };
 
+// 버튼 스타일 설정 객체
+const buttonStyles = {
+    fill: {
+        primary: {
+            backgroundColor: Colors.primary[300],
+            textColor: Colors.white,
+        },
+        extra: {
+            backgroundColor: Colors.extra[700],
+            textColor: Colors.white,
+        },
+    },
+    line: {
+        primary: {
+            borderColor: Colors.primary[300],
+            textColor: Colors.primary[300],
+        },
+        extra: {
+            borderColor: Colors.extra[300],
+            textColor: Colors.extra[700],
+        },
+    },
+} as const;
+
+const radiusBySize: Record<ButtonSize, number> = {
+    large: sizeStyles.large.height / 2,
+    medium: sizeStyles.medium.height / 2,
+    small: sizeStyles.small.height / 2,
+};
+
 export function Button({
     title,
     onPress,
@@ -66,34 +96,20 @@ export function Button({
     // 배경색 결정
     const bg =
         variant === "fill"
-            ? color === "primary"
-                ? Colors.primary[300]
-                : Colors.extra[200]
+            ? buttonStyles.fill[color].backgroundColor
             : "transparent";
 
     // 테두리 색상 결정
     const borderColor =
         variant === "line"
-            ? color === "primary"
-                ? Colors.primary[300]
-                : Colors.extra[300]
+            ? buttonStyles.line[color].borderColor
             : "transparent";
 
     // 텍스트 색상 결정
     const textColor =
         variant === "fill"
-            ? color === "primary"
-                ? Colors.white
-                : Colors.extra[600]
-            : color === "primary"
-            ? Colors.primary[300]
-            : Colors.extra[600];
-
-    const radiusBySize: Record<ButtonSize, number> = {
-        large: sizeStyles.large.height / 2,
-        medium: sizeStyles.medium.height / 2,
-        small: sizeStyles.small.height / 2,
-    };
+            ? buttonStyles.fill[color].textColor
+            : buttonStyles.line[color].textColor;
 
     const borderRadius = round ? radiusBySize[size] : BorderRadius.md;
 
