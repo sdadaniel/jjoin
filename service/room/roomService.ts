@@ -93,31 +93,46 @@ export interface RoomDetail extends Room {
 export type RoomDetailResponse = RoomDetail;
 
 export class RoomService {
-    async find(category_name: string | null, limit: number = 3): Promise<any> {
-        if (category_name) {
-            let { data: category_id, error: category_error } = await supabase
+    async find(
+        category_dep1_name: string | null,
+        limit: number = 3
+    ): Promise<any> {
+        let category_id: { id: number }[] | null = null;
+
+        if (category_dep1_name) {
+            let { data, error: category_error } = await supabase
                 .from("category")
                 .select("id")
-                .eq("first_depth", category_name);
+                .eq("first_depth", category_dep1_name);
 
             if (category_error) {
                 throw category_error;
             }
 
-            let { data: rooms, error } = await supabase
-                .from("room")
-                .select(`*,member_count`)
-                .in("category_id", category_id ? category_id : [])
-                .is("deleted_at", null)
-                .order("member_count", { ascending: false })
-                .limit(limit);
-
-            if (error) {
-                throw error;
-            }
-
-            return rooms || [];
+            category_id = data;
         }
+
+        let query = supabase
+            .from("room")
+            .select(`*,member_count`)
+            .is("deleted_at", null)
+            .order("member_count", { ascending: false })
+            .limit(limit);
+
+        if (category_id && category_id.length > 0) {
+            query = query.in(
+                "category_id",
+                category_id.map((c) => c.id)
+            );
+        }
+
+        let { data: rooms, error } = await query;
+
+        if (error) {
+            throw error;
+        }
+
+        return rooms || [];
     }
 
     async getRoomByRoomId(id: number): Promise<RoomDetail> {
