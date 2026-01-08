@@ -69,6 +69,7 @@ export interface RoomMember {
     id: number;
     type: string;
     member: Member;
+
     reason: string | null;
     room_id: number;
     member_id: number;
@@ -92,38 +93,31 @@ export interface RoomDetail extends Room {
 export type RoomDetailResponse = RoomDetail;
 
 export class RoomService {
-    async findRoomByCategoryId(
-        category_id: number | number[] | null,
-        limit: number = 3
-    ): Promise<any> {
-        let query = supabase
-            .from("room")
-            .select(`*,member_count`)
-            .is("deleted_at", null);
+    async find(category_name: string | null, limit: number = 3): Promise<any> {
+        if (category_name) {
+            let { data: category_id, error: category_error } = await supabase
+                .from("category")
+                .select("id")
+                .eq("first_depth", category_name);
 
-        if (category_id) {
-            if (Array.isArray(category_id)) {
-                // 배열인 경우 IN 쿼리 사용
-                if (category_id.length > 0) {
-                    query = query.in("category_id", category_id);
-                } else {
-                    // 빈 배열인 경우 모든 결과 반환
-                }
-            } else {
-                // 단일 값인 경우 기존 로직 유지
-                query = query.eq("category_id", category_id);
+            if (category_error) {
+                throw category_error;
             }
+
+            let { data: rooms, error } = await supabase
+                .from("room")
+                .select(`*,member_count`)
+                .in("category_id", category_id ? category_id : [])
+                .is("deleted_at", null)
+                .order("member_count", { ascending: false })
+                .limit(limit);
+
+            if (error) {
+                throw error;
+            }
+
+            return rooms || [];
         }
-
-        let { data: rooms, error } = await query
-            .order("member_count", { ascending: false })
-            .limit(limit);
-
-        if (error) {
-            throw error;
-        }
-
-        return rooms || [];
     }
 
     async getRoomByRoomId(id: number): Promise<RoomDetail> {
@@ -261,7 +255,7 @@ export class RoomService {
         return room;
     }
 
-    async updateMemberByRoomMemberId(updateRoomMember: any): Promise<any> {
+    async updateMemberByRMId(updateRoomMember: any): Promise<any> {
         let { data: roomMember, error } = await supabase
             .from("room_member")
             .update({
@@ -270,7 +264,8 @@ export class RoomService {
                 reason: updateRoomMember.reason,
                 treat_member_id: updateRoomMember.treat_member_id,
             })
-            .eq("id", updateRoomMember.id)
+            .eq("member_id", updateRoomMember.member_id)
+            .eq("room_id", updateRoomMember.room_id)
             .select();
 
         if (error) {
@@ -278,23 +273,17 @@ export class RoomService {
         }
         return roomMember;
     }
-    async deleteMemberByRoomMemberId(deleteRoomMember: {
-        id: number;
-        reason: string;
-        treat_member_id: number;
-    }): Promise<RoomMember> {
-        const { id, reason, treat_member_id } = deleteRoomMember;
-
-        const { data: roomMember, error } = await supabase
+    async deleteMemberByRMId(deleteRoomMember: any): Promise<any> {
+        let { data: roomMember, error } = await supabase
             .from("room_member")
             .update({
-                terminated_at: new Date().toISOString(),
-                reason: reason,
-                treat_member_id: treat_member_id,
+                type: "BANNED",
+                reason: deleteRoomMember.reason,
+                treat_member_id: deleteRoomMember.treat_member_id,
             })
-            .eq("id", id)
-            .select()
-            .single();
+            .eq("member_id", deleteRoomMember.member_id)
+            .eq("room_id", deleteRoomMember.room_id)
+            .select();
 
         if (error) {
             throw error;
@@ -306,12 +295,14 @@ export class RoomService {
             .from("room_member")
             .upsert([
                 {
-                    id: transRoom.giverId,
+                    member_id: transRoom.giverId,
+                    room_id: transRoom.id,
                     type: "NORMAL",
                     treated_at: new Date().toISOString(),
                 },
                 {
-                    id: transRoom.takerId,
+                    member_id: transRoom.takerId,
+                    room_id: transRoom.id,
                     type: "ADMIN",
                     treated_at: new Date().toISOString(),
                 },
@@ -344,8 +335,9 @@ export class RoomService {
     async exitRoom(exitRoomMember: any): Promise<any> {
         let { data: roomMember, error } = await supabase
             .from("room_member")
-            .update({ terminated_at: new Date().toISOString() })
-            .eq("id", exitRoomMember.id)
+            .delete()
+            .eq("room_id", exitRoomMember.room_id)
+            .eq("member_id", exitRoomMember.member_id)
             .select();
 
         if (error) {
