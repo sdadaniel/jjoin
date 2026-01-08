@@ -107,8 +107,8 @@ export default function JoinSearchScreen() {
         isLoading,
         error,
     } = useRoomsSearch({
-        selectedMainCategory,
-        selectedSubCategory,
+        category_dep1_name: selectedMainCategory,
+        category_dep2_name: selectedSubCategory,
         limit: 100,
     });
 

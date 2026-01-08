@@ -78,17 +78,17 @@ export default function HomeScreen() {
     // 지금 뜨는 쪼인 조회 (멤버수 순, 최대 5개)
     const { data: trendingRooms, isLoading: isLoadingTrending } =
         useRoomsSearch({
-            selectedMainCategory: "all",
-            selectedSubCategory: "all",
+            category_dep1_name: "all",
+            category_dep2_name: "all",
             limit: 5,
         });
 
     // 관심사별 쪼인 조회 (멤버수 순, 최대 10개)
     const { data: interestRooms, isLoading: isLoadingInterest } =
         useRoomsSearch({
-            selectedMainCategory:
+            category_dep1_name:
                 selectedInterest === "전체" ? "all" : selectedInterest,
-            selectedSubCategory: "all",
+            category_dep2_name: "all",
             limit: 10,
         });
 
