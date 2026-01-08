@@ -21,6 +21,6 @@ export function useRoomByRoomId({
             );
             return data;
         },
-        staleTime: 1000 * 60 * 5, // 5분간 캐시 유지
+        staleTime: 0, // 5분간 캐시 유지
     });
 }
