@@ -1,13 +1,14 @@
 import { Header } from "@/components/layout";
 import { Button, ConfirmModal } from "@/components/ui";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
-import { ConfirmExitModal, MakeJoinForm } from "@/feature/join/components";
+import { MakeJoinForm } from "@/feature/join/components";
 import {
     MakeJoinFormValues,
     makeJoinSchema,
 } from "@/feature/join/schemas/makeJoinSchema";
 import { useInsertRoom } from "@/hooks/mutations/room";
 import { useUserStore } from "@/store";
+import { useConfirmModalStore } from "@/store/confirmModalStore";
 import { STORAGE_BUCKET_POST_IMAGE, uploadImages } from "@/util/storage";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -56,12 +57,27 @@ export default function MakeJoinScreen() {
         mode: "onChange",
     });
 
-    const { handleSubmit, formState } = form;
-    const [showExitModal, setShowExitModal] = useState(false);
+    const { handleSubmit, formState, reset } = form;
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
+    const { show: showConfirmModal } = useConfirmModalStore();
 
     const insertRoomMutation = useInsertRoom();
+
+    // 화면에 포커스될 때마다 폼 초기화
+    useFocusEffect(
+        useCallback(() => {
+            reset({
+                name: "",
+                category_id: null,
+                region_code: null,
+                description: "",
+                file_url: [],
+                main_file_url: "",
+                max_members: 0,
+            });
+        }, [reset])
+    );
 
     // 폼 필드 값 감시
     const values = useWatch({
@@ -86,7 +102,26 @@ export default function MakeJoinScreen() {
         useCallback(() => {
             const onBackPress = () => {
                 if (isDirty) {
-                    setShowExitModal(true);
+                    showConfirmModal({
+                        content: (
+                            <Text style={styles.exitModalText}>
+                                쪼인 만들기를 완료하지 않을 시{"\n"}
+                                작성중이던 내용이 삭제돼요.{"\n"}
+                                그만하시겠어요?
+                            </Text>
+                        ),
+                        leftText: "뒤로가기",
+                        rightText: "이어서 작성",
+                        leftVariant: "line",
+                        rightVariant: "fill",
+                        leftColor: "extra",
+                        rightColor: "primary",
+                        leftButtonFlex: 1,
+                        rightButtonFlex: 1,
+                        onLeftPress: () => {
+                            router.back();
+                        },
+                    });
                     return true;
                 }
                 return false;
@@ -98,7 +133,7 @@ export default function MakeJoinScreen() {
             );
 
             return () => subscription.remove();
-        }, [isDirty])
+        }, [isDirty, showConfirmModal, router])
     );
 
     // 키보드 이벤트 리스너
@@ -133,41 +168,34 @@ export default function MakeJoinScreen() {
                 STORAGE_BUCKET_POST_IMAGE
             );
 
-        // file_url의 첫 번째 요소를 main_file_url로 설정
-        const main_file_url =
+            // file_url의 첫 번째 요소를 main_file_url로 설정
+            const main_file_url =
                 uploadedFileUrls.length > 0 ? uploadedFileUrls[0] : "";
 
-        insertRoomMutation.mutate(
-            {
-                member_id: user.id,
-                name: data.name,
-                category_id: data.category_id!,
-                description: data.description,
-                region_code: data.region_code!,
-                max_members: data.max_members,
+            insertRoomMutation.mutate(
+                {
+                    member_id: user.id,
+                    name: data.name,
+                    category_id: data.category_id!,
+                    description: data.description,
+                    region_code: data.region_code!,
+                    max_members: data.max_members,
                     file_url: uploadedFileUrls,
-                main_file_url: main_file_url,
-            },
-            {
-                onSuccess: () => {
-                    // 성공 모달 표시
-                    setShowSuccessModal(true);
+                    main_file_url: main_file_url,
                 },
-            }
-        );
+                {
+                    onSuccess: () => {
+                        // 성공 모달 표시
+                        setShowSuccessModal(true);
+                    },
+                }
+            );
         } catch (error: any) {
-            console.error("이미지 업로드 에러:", error);
             Alert.alert(
                 "오류",
                 error.message || "이미지 업로드 중 문제가 발생했습니다."
             );
         }
-    };
-
-    // 뒤로가기 확인
-    const handleConfirmExit = () => {
-        setShowExitModal(false);
-        router.back();
     };
 
     // 성공 모달 확인 (첫 게시글 작성)
@@ -188,7 +216,26 @@ export default function MakeJoinScreen() {
                 title="쪼인 만들기"
                 onBackPress={() => {
                     if (isDirty) {
-                        setShowExitModal(true);
+                        showConfirmModal({
+                            content: (
+                                <Text style={styles.exitModalText}>
+                                    쪼인 만들기를 완료하지 않을 시{"\n"}
+                                    작성중이던 내용이 삭제돼요.{"\n"}
+                                    그만하시겠어요?
+                                </Text>
+                            ),
+                            leftText: "뒤로가기",
+                            rightText: "이어서 작성",
+                            leftVariant: "line",
+                            rightVariant: "fill",
+                            leftColor: "extra",
+                            rightColor: "primary",
+                            leftButtonFlex: 1,
+                            rightButtonFlex: 1,
+                            onLeftPress: () => {
+                                router.back();
+                            },
+                        });
                     } else {
                         router.back();
                     }
@@ -224,13 +271,6 @@ export default function MakeJoinScreen() {
                     />
                 </View>
             </FormProvider>
-
-            {/* 뒤로가기 확인 모달 */}
-            <ConfirmExitModal
-                visible={showExitModal}
-                onClose={() => setShowExitModal(false)}
-                onConfirm={handleConfirmExit}
-            />
 
             {/* 성공 모달 */}
             <ConfirmModal
@@ -305,5 +345,8 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.white,
         borderTopWidth: 1,
         borderTopColor: Colors.extra[200],
+    },
+    exitModalText: {
+        ...Typography.subtitleLarge,
     },
 });

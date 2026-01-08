@@ -2,7 +2,6 @@ import { Header } from "@/components/layout";
 import { Button } from "@/components/ui";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
 import { useToast } from "@/context";
-import { ConfirmExitModal } from "@/feature/join/components";
 import { PostForm } from "@/feature/post/components";
 import {
     CreatePostFormValues,
@@ -11,6 +10,7 @@ import {
 import { useUpdatePost } from "@/hooks/mutations/post";
 import { usePostByPostId } from "@/hooks/queries/post";
 import { useUserStore } from "@/store";
+import { useConfirmModalStore } from "@/store/confirmModalStore";
 import {
     STORAGE_BUCKET_POST_IMAGE,
     resolveSupabaseImageUrl,
@@ -54,8 +54,8 @@ export default function EditPostScreen() {
         postId,
         memberId
     );
+    const { show: showConfirmModal } = useConfirmModalStore();
 
-    const [showExitModal, setShowExitModal] = useState(false);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
 
     const form = useForm<CreatePostFormValues>({
@@ -97,7 +97,26 @@ export default function EditPostScreen() {
         useCallback(() => {
             const onBackPress = () => {
                 if (isDirty) {
-                    setShowExitModal(true);
+                    showConfirmModal({
+                        content: (
+                            <Text style={styles.exitModalText}>
+                                게시글 수정을 완료하지 않을 시{"\n"}
+                                작성중이던 내용이 삭제돼요.{"\n"}
+                                그만하시겠어요?
+                            </Text>
+                        ),
+                        leftText: "뒤로가기",
+                        rightText: "이어서 작성",
+                        leftVariant: "line",
+                        rightVariant: "fill",
+                        leftColor: "extra",
+                        rightColor: "primary",
+                        leftButtonFlex: 1,
+                        rightButtonFlex: 1,
+                        onLeftPress: () => {
+                            router.back();
+                        },
+                    });
                     return true;
                 }
                 router.back();
@@ -110,7 +129,7 @@ export default function EditPostScreen() {
             );
 
             return () => subscription.remove();
-        }, [isDirty, router])
+        }, [isDirty, router, showConfirmModal])
     );
 
     // 키보드 이벤트 리스너
@@ -200,12 +219,6 @@ export default function EditPostScreen() {
         }
     };
 
-    // 뒤로가기 확인
-    const handleConfirmExit = () => {
-        setShowExitModal(false);
-        router.back();
-    };
-
     if (!roomId || !postId) {
         return (
             <View style={styles.container}>
@@ -252,7 +265,26 @@ export default function EditPostScreen() {
                 title="게시글 수정"
                 onBackPress={() => {
                     if (isDirty) {
-                        setShowExitModal(true);
+                        showConfirmModal({
+                            content: (
+                                <Text style={styles.exitModalText}>
+                                    게시글 수정을 완료하지 않을 시{"\n"}
+                                    작성중이던 내용이 삭제돼요.{"\n"}
+                                    그만하시겠어요?
+                                </Text>
+                            ),
+                            leftText: "뒤로가기",
+                            rightText: "이어서 작성",
+                            leftVariant: "line",
+                            rightVariant: "fill",
+                            leftColor: "extra",
+                            rightColor: "primary",
+                            leftButtonFlex: 1,
+                            rightButtonFlex: 1,
+                            onLeftPress: () => {
+                                router.back();
+                            },
+                        });
                     } else {
                         router.back();
                     }
@@ -288,13 +320,6 @@ export default function EditPostScreen() {
                     />
                 </View>
             </FormProvider>
-
-            {/* 뒤로가기 확인 모달 */}
-            <ConfirmExitModal
-                visible={showExitModal}
-                onClose={() => setShowExitModal(false)}
-                onConfirm={handleConfirmExit}
-            />
         </View>
     );
 }
@@ -332,5 +357,8 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.white,
         borderTopWidth: 1,
         borderTopColor: Colors.extra[200],
+    },
+    exitModalText: {
+        ...Typography.subtitleLarge,
     },
 });

@@ -1,7 +1,7 @@
 import { Header } from "@/components/layout";
 import { Button, ConfirmModal } from "@/components/ui";
 import { Colors, Spacing, Typography } from "@/constants/designTokens";
-import { ConfirmExitModal, MakeJoinForm } from "@/feature/join/components";
+import { MakeJoinForm } from "@/feature/join/components";
 import {
     MakeJoinFormValues,
     makeJoinSchema,
@@ -10,6 +10,7 @@ import {
 import { useUpdateRoom } from "@/hooks/mutations/room";
 import { useRoomByRoomId } from "@/hooks/queries/room";
 import { useUserStore } from "@/store";
+import { useConfirmModalStore } from "@/store/confirmModalStore";
 import { STORAGE_BUCKET_POST_IMAGE, uploadImages } from "@/util/storage";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -47,8 +48,8 @@ export default function EditJoinScreen() {
     const params = useLocalSearchParams<{ id: string }>();
     const { user } = useUserStore();
     const roomId = params.id ? parseInt(params.id, 10) : null;
+    const { show: showConfirmModal } = useConfirmModalStore();
 
-    const [showExitModal, setShowExitModal] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
 
@@ -74,7 +75,26 @@ export default function EditJoinScreen() {
         useCallback(() => {
             const onBackPress = () => {
                 if (isDirty) {
-                    setShowExitModal(true);
+                    showConfirmModal({
+                        content: (
+                            <Text style={styles.exitModalText}>
+                                쪼인 수정을 완료하지 않을 시{"\n"}
+                                작성중이던 내용이 삭제돼요.{"\n"}
+                                그만하시겠어요?
+                            </Text>
+                        ),
+                        leftText: "뒤로가기",
+                        rightText: "이어서 작성",
+                        leftVariant: "line",
+                        rightVariant: "fill",
+                        leftColor: "extra",
+                        rightColor: "primary",
+                        leftButtonFlex: 1,
+                        rightButtonFlex: 1,
+                        onLeftPress: () => {
+                            router.back();
+                        },
+                    });
                     return true;
                 }
                 router.back();
@@ -87,7 +107,7 @@ export default function EditJoinScreen() {
             );
 
             return () => subscription.remove();
-        }, [isDirty, router])
+        }, [isDirty, router, showConfirmModal])
     );
 
     // 키보드 이벤트 리스너
@@ -182,12 +202,6 @@ export default function EditJoinScreen() {
         }
     };
 
-    // 뒤로가기 확인
-    const handleConfirmExit = () => {
-        setShowExitModal(false);
-        router.back();
-    };
-
     // 성공 모달 확인 (첫 게시글 작성)
     const handleConfirmSuccess = () => {
         setShowSuccessModal(false);
@@ -220,7 +234,26 @@ export default function EditJoinScreen() {
                 title="쪼인 수정"
                 onBackPress={() => {
                     if (isDirty) {
-                        setShowExitModal(true);
+                        showConfirmModal({
+                            content: (
+                                <Text style={styles.exitModalText}>
+                                    쪼인 수정을 완료하지 않을 시{"\n"}
+                                    작성중이던 내용이 삭제돼요.{"\n"}
+                                    그만하시겠어요?
+                                </Text>
+                            ),
+                            leftText: "뒤로가기",
+                            rightText: "이어서 작성",
+                            leftVariant: "line",
+                            rightVariant: "fill",
+                            leftColor: "extra",
+                            rightColor: "primary",
+                            leftButtonFlex: 1,
+                            rightButtonFlex: 1,
+                            onLeftPress: () => {
+                                router.back();
+                            },
+                        });
                     } else {
                         router.back();
                     }
@@ -248,13 +281,6 @@ export default function EditJoinScreen() {
                     updateRoomMutation={updateRoomMutation}
                 />
             </Suspense>
-
-            {/* 뒤로가기 확인 모달 */}
-            <ConfirmExitModal
-                visible={showExitModal}
-                onClose={() => setShowExitModal(false)}
-                onConfirm={handleConfirmExit}
-            />
 
             {/* 성공 모달 */}
             <ConfirmModal
@@ -391,6 +417,9 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.white,
         borderTopWidth: 1,
         borderTopColor: Colors.extra[200],
+    },
+    exitModalText: {
+        ...Typography.subtitleLarge,
     },
 });
 

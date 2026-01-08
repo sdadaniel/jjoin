@@ -1,5 +1,4 @@
 export { CategorySelectModal } from "./CategorySelectModal";
-export { ConfirmExitModal } from "./ConfirmExitModal";
 export { EmptyJoinState, type EmptyJoinStateProps } from "./EmptyJoinState";
 export { ImageUploader } from "./ImageUploader";
 export { JoinCard } from "./JoinCard";
