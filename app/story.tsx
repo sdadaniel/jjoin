@@ -471,7 +471,188 @@ const StoryScreen = () => {
 
                         {/* Button 컴포넌트 예시들 */}
                         <View style={styles.buttonSection}>
-                            <Text style={styles.sectionTitle}>버튼 예시</Text>
+                            <Text style={styles.sectionTitle}>
+                                버튼 모든 Variant 조합
+                            </Text>
+
+                            {/* Primary Fill - 모든 Size */}
+                            <View style={styles.colorSection}>
+                                <Text style={styles.colorTitle}>
+                                    Primary Fill
+                                </Text>
+                                <View style={styles.sizeGroup}>
+                                    <Button
+                                        title="Large"
+                                        onPress={() => {}}
+                                        variant="fill"
+                                        color="primary"
+                                        size="large"
+                                    />
+                                    <Button
+                                        title="Medium"
+                                        onPress={() => {}}
+                                        variant="fill"
+                                        color="primary"
+                                        size="medium"
+                                    />
+                                    <Button
+                                        title="Small"
+                                        onPress={() => {}}
+                                        variant="fill"
+                                        color="primary"
+                                        size="small"
+                                    />
+                                </View>
+                            </View>
+
+                            {/* Primary Line - 모든 Size */}
+                            <View style={styles.colorSection}>
+                                <Text style={styles.colorTitle}>
+                                    Primary Line
+                                </Text>
+                                <View style={styles.sizeGroup}>
+                                    <Button
+                                        title="Large"
+                                        onPress={() => {}}
+                                        variant="line"
+                                        color="primary"
+                                        size="large"
+                                    />
+                                    <Button
+                                        title="Medium"
+                                        onPress={() => {}}
+                                        variant="line"
+                                        color="primary"
+                                        size="medium"
+                                    />
+                                    <Button
+                                        title="Small"
+                                        onPress={() => {}}
+                                        variant="line"
+                                        color="primary"
+                                        size="small"
+                                    />
+                                </View>
+                            </View>
+
+                            {/* Extra Fill - 모든 Size */}
+                            <View style={styles.colorSection}>
+                                <Text style={styles.colorTitle}>
+                                    Extra Fill
+                                </Text>
+                                <View style={styles.sizeGroup}>
+                                    <Button
+                                        title="Large"
+                                        onPress={() => {}}
+                                        variant="fill"
+                                        color="extra"
+                                        size="large"
+                                    />
+                                    <Button
+                                        title="Medium"
+                                        onPress={() => {}}
+                                        variant="fill"
+                                        color="extra"
+                                        size="medium"
+                                    />
+                                    <Button
+                                        title="Small"
+                                        onPress={() => {}}
+                                        variant="fill"
+                                        color="extra"
+                                        size="small"
+                                    />
+                                </View>
+                            </View>
+
+                            {/* Extra Line - 모든 Size */}
+                            <View style={styles.colorSection}>
+                                <Text style={styles.colorTitle}>
+                                    Extra Line
+                                </Text>
+                                <View style={styles.sizeGroup}>
+                                    <Button
+                                        title="Large"
+                                        onPress={() => {}}
+                                        variant="line"
+                                        color="extra"
+                                        size="large"
+                                    />
+                                    <Button
+                                        title="Medium"
+                                        onPress={() => {}}
+                                        variant="line"
+                                        color="extra"
+                                        size="medium"
+                                    />
+                                    <Button
+                                        title="Small"
+                                        onPress={() => {}}
+                                        variant="line"
+                                        color="extra"
+                                        size="small"
+                                    />
+                                </View>
+                            </View>
+
+                            <Text style={styles.sectionTitle}>
+                                버튼 상태 예시
+                            </Text>
+
+                            {/* Disabled 상태 */}
+                            <View style={styles.colorSection}>
+                                <Text style={styles.colorTitle}>
+                                    Disabled 상태
+                                </Text>
+                                <View style={styles.sizeGroup}>
+                                    <Button
+                                        title="Disabled Fill"
+                                        onPress={() => {}}
+                                        variant="fill"
+                                        color="primary"
+                                        size="medium"
+                                        disabled={true}
+                                    />
+                                    <Button
+                                        title="Disabled Line"
+                                        onPress={() => {}}
+                                        variant="line"
+                                        color="primary"
+                                        size="medium"
+                                        disabled={true}
+                                    />
+                                </View>
+                            </View>
+
+                            {/* Loading 상태 */}
+                            <View style={styles.colorSection}>
+                                <Text style={styles.colorTitle}>
+                                    Loading 상태
+                                </Text>
+                                <View style={styles.sizeGroup}>
+                                    <Button
+                                        title="Loading Fill"
+                                        onPress={() => {}}
+                                        variant="fill"
+                                        color="primary"
+                                        size="medium"
+                                        loading={true}
+                                    />
+                                    <Button
+                                        title="Loading Line"
+                                        onPress={() => {}}
+                                        variant="line"
+                                        color="primary"
+                                        size="medium"
+                                        loading={true}
+                                    />
+                                </View>
+                            </View>
+
+                            {/* 실제 사용 예시 */}
+                            <Text style={styles.sectionTitle}>
+                                실제 사용 예시
+                            </Text>
 
                             {/* Primary Fill Large */}
                             <Button
@@ -612,6 +793,26 @@ const styles = StyleSheet.create({
     toastExampleContainer: {
         gap: 12,
         paddingVertical: 16,
+    },
+    colorSection: {
+        gap: 12,
+        marginBottom: 24,
+    },
+    colorTitle: {
+        ...Typography.subtitleMedium,
+        color: Colors.extra[700],
+        fontWeight: "600",
+    },
+    variantGroup: {
+        flexDirection: "row",
+        gap: 12,
+        flexWrap: "wrap",
+    },
+    sizeGroup: {
+        flexDirection: "row",
+        gap: 12,
+        flexWrap: "wrap",
+        alignItems: "center",
     },
 });
 
