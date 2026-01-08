@@ -129,21 +129,23 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
 
                                 if (isBanned) {
                                     return (
-                                        <View style={styles.singleButton}>
-                                            <Button
-                                                title="탈퇴해제"
-                                                onPress={() =>
-                                                    handleUnblock({
-                                                        memberId:
-                                                            member.member_id,
-                                                        memberNickname,
-                                                    })
-                                                }
-                                                variant="fill"
-                                                color="extra"
-                                                size="small"
-                                            />
-                                        </View>
+                                        <XStack>
+                                            <View style={styles.singleButton}>
+                                                <Button
+                                                    title="탈퇴해제"
+                                                    onPress={() =>
+                                                        handleUnblock({
+                                                            memberId:
+                                                                member.member_id,
+                                                            memberNickname,
+                                                        })
+                                                    }
+                                                    variant="fill"
+                                                    color="extra"
+                                                    size="small"
+                                                />
+                                            </View>
+                                        </XStack>
                                     );
                                 }
 
