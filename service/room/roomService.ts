@@ -24,7 +24,7 @@ export interface Room {
 }
 
 /**
- * getRoomByMemberId 반환 타입
+ * findRoomsByMemberId 반환 타입
  * room_member 테이블에서 조회하므로 room이 중첩된 형태로 반환됨
  */
 export type RoomByMemberIdResponse = {
@@ -227,14 +227,59 @@ export class RoomService {
         return room as RoomDetail;
     }
 
-    async getRoomByMemberId(id: number): Promise<RoomByMemberIdResponse> {
+    async getRoomsByAdminMember(memberId: number): Promise<RoomDetail[]> {
+        let query = supabase
+            .from("room_member")
+            .select(
+                `room:room_id(*,members:room_member!room_member_room_id_fkey(*,member!JJOIN_MEMBER_member_id_fkey1(*)),member_count)`
+            )
+            .eq("type", "ADMIN")
+            .eq("member_id", memberId)
+            .is("room.deleted_at", null)
+            .order("created_at", { ascending: false });
+
+        const { data: roomMembers, error } = await query;
+
+        if (error) {
+            throw error;
+        }
+
+        // room_member에서 room을 추출하고 중복 제거
+        const roomsMap = new Map<number, RoomDetail>();
+
+        if (roomMembers) {
+            roomMembers.forEach((rm: any) => {
+                if (rm.room && !roomsMap.has(rm.room.id)) {
+                    // ADMIN 타입이 맨 위로 오도록 정렬
+                    if (rm.room.members && Array.isArray(rm.room.members)) {
+                        rm.room.members.sort((a: RoomMember, b: RoomMember) => {
+                            if (a.type === "ADMIN" && b.type !== "ADMIN") {
+                                return -1;
+                            }
+                            if (a.type !== "ADMIN" && b.type === "ADMIN") {
+                                return 1;
+                            }
+                            return 0;
+                        });
+                    }
+                    roomsMap.set(rm.room.id, rm.room as RoomDetail);
+                }
+            });
+        }
+
+        return Array.from(roomsMap.values());
+    }
+
+    // 내가 가입한 방 목록
+    async findRoomsByMemberId(id: number): Promise<RoomByMemberIdResponse> {
         let { data: room, error } = await supabase
             .from("room_member")
             .select(`room(*,member_count)`)
             .eq("member_id", id)
             .is("room.deleted_at", null)
-            .is("terminated_at", null)
             .order("created_at", { ascending: false });
+
+        console.log({ room });
         if (error) {
             throw error;
         }
