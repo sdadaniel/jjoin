@@ -2,14 +2,22 @@
 import { supabase } from "@/util/supabase";
 
 export class RoomService {
-    async find(category_id: number|null, limit: number = 3 ): Promise<any> {
+    async find(category_name: string|null, limit: number = 3 ): Promise<any> {
         
-        if(category_id){
+        if(category_name){
+            let { data: category_id, error: category_error } = await supabase
+            .from('category')
+            .select('id')
+            .eq('first_depth',category_name)
             
+            if (category_error) {
+                throw category_error
+            }
+
             let { data: rooms, error } = await supabase
             .from('room')
             .select(`*,member_count`)
-            .eq('category_id',category_id)
+            .in('category_id',category_id?category_id:[])
             .is('deleted_at',null)
             .order('member_count',{ascending: false})
             .limit(limit)
