@@ -211,6 +211,19 @@ export class RoomService {
             throw error;
         }
 
+        // ADMIN 타입이 맨 위로 오도록 정렬
+        if (room?.members && Array.isArray(room.members)) {
+            room.members.sort((a: RoomMember, b: RoomMember) => {
+                if (a.type === "ADMIN" && b.type !== "ADMIN") {
+                    return -1;
+                }
+                if (a.type !== "ADMIN" && b.type === "ADMIN") {
+                    return 1;
+                }
+                return 0;
+            });
+        }
+
         return room as RoomDetail;
     }
 
