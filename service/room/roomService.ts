@@ -65,7 +65,6 @@ export class RoomService {
         .select(`room(*)`)
         .eq('member_id',id)
         .is('room.deleted_at',null)
-        .is('terminated_at',null)
         if (error) {
             throw error;
         }
@@ -179,7 +178,8 @@ export class RoomService {
                 ,treat_member_id:updateRoomMember.treat_member_id
             }
         )
-        .eq('id',updateRoomMember.id)
+        .eq('member_id',updateRoomMember.member_id)
+        .eq('room_id',updateRoomMember.room_id)
         .select()
 
         if(error) {
@@ -191,12 +191,13 @@ export class RoomService {
         let {data: roomMember,error} = await supabase
         .from('room_member')
         .update(
-            {terminated_at:new Date().toISOString()
+            {type:'BANNED'
                 ,reason:deleteRoomMember.reason
                 ,treat_member_id:deleteRoomMember.treat_member_id
             }
         )
-        .eq('id',deleteRoomMember.id)
+        .eq('member_id',deleteRoomMember.member_id)
+        .eq('room_id',deleteRoomMember.room_id)
         .select()
 
         if(error) {
@@ -208,9 +209,9 @@ export class RoomService {
         let {data: roomMember, error} = await supabase
         .from('room_member')
         .upsert([
-            { id: transRoom.giverId , type: 'NORMAL'
+            { member_id:transRoom.giverId, room_id:transRoom.id , type: 'NORMAL'
                 ,treated_at:new Date().toISOString()},
-            { id: transRoom.takerId , type: 'ADMIN'
+            { member_id: transRoom.takerId, room_id:transRoom.id , type: 'ADMIN'
                 ,treated_at:new Date().toISOString()}
         ])
         .select()
@@ -237,8 +238,9 @@ export class RoomService {
     async exitRoom(exitRoomMember: any): Promise<any> {
         let {data: roomMember, error} = await supabase
         .from('room_member')
-        .update({terminated_at:new Date().toISOString()})
-        .eq('id',exitRoomMember.id)
+        .delete()
+        .eq('room_id',exitRoomMember.room_id)
+        .eq('member_id',exitRoomMember.member_id)
         .select()
 
         if(error) {
