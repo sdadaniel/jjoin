@@ -93,17 +93,27 @@ export interface RoomDetail extends Room {
 export type RoomDetailResponse = RoomDetail;
 
 export class RoomService {
-    async find(
-        category_dep1_name: string | null,
+    async findRoomByCategoryId(
+        category_dep1_name: string,
+        category_dep2_name: string,
         limit: number = 3
     ): Promise<any> {
         let category_id: { id: number }[] | null = null;
 
-        if (category_dep1_name) {
-            let { data, error: category_error } = await supabase
+        if (category_dep1_name && category_dep1_name !== "all") {
+            let categoryQuery = supabase
                 .from("category")
                 .select("id")
                 .eq("first_depth", category_dep1_name);
+
+            if (category_dep2_name && category_dep2_name !== "all") {
+                categoryQuery = categoryQuery.eq(
+                    "second_depth",
+                    category_dep2_name
+                );
+            }
+
+            let { data, error: category_error } = await categoryQuery;
 
             if (category_error) {
                 throw category_error;
