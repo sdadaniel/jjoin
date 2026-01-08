@@ -21,7 +21,7 @@ interface UseJoinDetailParams {
 export function useJoinDetail({ roomId }: UseJoinDetailParams) {
     const { user } = useAuth();
     const router = useRouter();
-    const { data: room } = useRoomByRoomId(roomId);
+    const { data: room } = useRoomByRoomId({ roomId });
 
     const { categories } = useCategories();
     const { show: showConfirmModal } = useConfirmModalStore();
@@ -53,7 +53,7 @@ export function useJoinDetail({ roomId }: UseJoinDetailParams) {
     const currentUserRoomMember = members.find(
         (member: any) => member.member?.id === user?.id
     );
-    const currentUserRoomMemberId = currentUserRoomMember?.id;
+    const currentUserRoomMemberId = currentUserRoomMember?.member_id;
 
     // 가입하기
     const joinRoomMutation = useJoinRoom();

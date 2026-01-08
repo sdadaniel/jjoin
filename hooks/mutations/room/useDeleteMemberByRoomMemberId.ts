@@ -8,7 +8,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 interface DeleteMemberByRoomMemberIdParams {
     reason: string;
     treatMemberId: number;
-    id: number;
+    memberId: number;
     roomId: number;
 }
 
@@ -17,10 +17,11 @@ export function useDeleteMemberByRoomMemberId() {
 
     return useMutation<any, Error, DeleteMemberByRoomMemberIdParams>({
         mutationFn: async (params) => {
-            const { id, reason, treatMemberId } = params;
+            const { memberId, roomId, reason, treatMemberId } = params;
             console.log({ params });
-            return await roomService.deleteMemberByRoomMemberId({
-                id,
+            return await roomService.deleteMemberByRMId({
+                member_id: memberId,
+                room_id: roomId,
                 reason,
                 treat_member_id: treatMemberId,
             });

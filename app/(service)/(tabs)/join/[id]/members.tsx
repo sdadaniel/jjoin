@@ -2,7 +2,7 @@ import { Button } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
 import { useAuth } from "@/context";
 import MemberItem from "@/feature/member/components/MemberItem";
-import { useRoomByRoomIdNonSuspense } from "@/hooks/queries/room/useRoomByRoomIdNonSuspense";
+import { useRoomByRoomId } from "@/hooks/queries/room/useRoomByRoomId";
 import { RoomMember } from "@/service/room/roomService";
 import { useLoadingStore } from "@/store";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
@@ -59,7 +59,7 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
         error,
         isLoading,
         isFetching,
-    } = useRoomByRoomIdNonSuspense(roomId);
+    } = useRoomByRoomId({ roomId, includeBanned: true });
 
     // 로딩 상태를 전역 store에 동기화
     useEffect(() => {
@@ -82,7 +82,7 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
 
     // 멤버 목록
     const members = room.members || [];
-    console.log({ members });
+
     const isOperator = room.member_id === user?.id;
 
     return (
@@ -119,7 +119,7 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
                     <View style={styles.memberList}>
                         {members.map((member: RoomMember) => {
                             const isAdmin = member.type === "ADMIN";
-                            const isTerminated = !!member.terminated_at;
+                            const isBanned = member.type === "BANNED";
 
                             const renderMemberActions = () => {
                                 if (!isOperator || isAdmin) return null;
@@ -127,16 +127,17 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
                                 const memberData = member.member;
                                 const memberNickname = memberData.nickname;
 
-                                if (isTerminated) {
+                                if (isBanned) {
                                     return (
                                         <View style={styles.singleButton}>
                                             <Button
                                                 title="탈퇴해제"
                                                 onPress={() =>
-                                                    handleUnblock(
-                                                        member.id,
-                                                        memberNickname
-                                                    )
+                                                    handleUnblock({
+                                                        memberId:
+                                                            member.member_id,
+                                                        memberNickname,
+                                                    })
                                                 }
                                                 variant="fill"
                                                 color="extra"
@@ -154,7 +155,7 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
                                                 onPress={() =>
                                                     handleForceExit({
                                                         memberNickname,
-                                                        id: member.id,
+                                                        id: member.member_id,
                                                     })
                                                 }
                                                 variant="line"
@@ -166,10 +167,11 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
                                             <Button
                                                 title="운영자 양도"
                                                 onPress={() =>
-                                                    handleTransferOperator(
-                                                        member.id,
-                                                        memberNickname
-                                                    )
+                                                    handleTransferOperator({
+                                                        memberId:
+                                                            member.member_id,
+                                                        memberNickname,
+                                                    })
                                                 }
                                                 variant="line"
                                                 color="extra"
@@ -182,7 +184,7 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
 
                             return (
                                 <MemberItem
-                                    key={member.id}
+                                    key={`${member.room_id}-${member.member_id}`}
                                     member={member}
                                     showIntroductionPlaceholder={true}
                                 >

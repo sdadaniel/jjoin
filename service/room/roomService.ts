@@ -111,7 +111,6 @@ export interface Member {
  */
 
 export interface RoomMember {
-    id: number;
     type: MemberType;
     member: Member;
     reason: string | null;
@@ -189,24 +188,30 @@ export class RoomService {
         return rooms || [];
     }
 
-    async getRoomByRoomId(id: number): Promise<RoomDetail> {
-        let { data: room, error } = await supabase
+    async getRoomByRoomId(
+        id: number,
+        includeBanned: boolean = false
+    ): Promise<RoomDetail> {
+        let query = supabase
             .from("room")
             .select(
                 `*,members:room_member!room_member_room_id_fkey(*,member!JJOIN_MEMBER_member_id_fkey1(*)),member_count`
             )
             .is("deleted_at", null)
-            .eq("id", id)
-            .neq("members.type", "BANNED")
-            .single();
+            .eq("id", id);
+
+        // 🔽 조건부로 BANNED 제외
+        if (!includeBanned) {
+            query = query.neq("members.type", "BANNED");
+        }
+
+        const { data: room, error } = await query.single();
+
         if (error) {
-            console.log({ errror111: error });
             throw error;
         }
 
-        console.log({ room1111: room });
-
-        return room;
+        return room as RoomDetail;
     }
 
     async getRoomByMemberId(id: number): Promise<RoomByMemberIdResponse> {
@@ -278,7 +283,6 @@ export class RoomService {
     }
 
     async updateRoom(updateRoom: any): Promise<any> {
-        console.log(updateRoom);
         let { data: room, error } = await supabase
             .from("room")
             .update({
@@ -341,8 +345,8 @@ export class RoomService {
     }
     async deleteMemberByRMId(
         deleteRoomMember: DeleteMemberByRMIdParams
-    ): Promise<RoomMember[]> {
-        let { data: roomMember, error } = await supabase
+    ): Promise<RoomMember> {
+        let { data, error } = await supabase
             .from("room_member")
             .update({
                 type: "BANNED",
@@ -356,7 +360,7 @@ export class RoomService {
         if (error) {
             throw error;
         }
-        return roomMember as RoomMember[];
+        return data as unknown as RoomMember;
     }
     async transRoom(transRoom: TransRoomParams): Promise<RoomMember[]> {
         let { data: roomMember, error } = await supabase

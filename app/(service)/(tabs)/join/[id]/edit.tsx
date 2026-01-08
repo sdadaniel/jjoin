@@ -314,7 +314,7 @@ function EditJoinContent({
     keyboardHeight: number;
     updateRoomMutation: any;
 }) {
-    const { data: room } = useRoomByRoomId(roomId);
+    const { data: room } = useRoomByRoomId({ roomId });
 
     // room 데이터가 로드되면 폼에 채우기
     useEffect(() => {

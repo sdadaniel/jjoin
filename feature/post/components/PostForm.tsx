@@ -28,12 +28,12 @@ export function PostForm({ roomId }: PostFormProps) {
         formState: { errors },
     } = useFormContext<CreatePostFormValues>();
     const { user } = useUserStore();
-    const { data: room } = useRoomByRoomId(roomId);
+    const { data: room } = useRoomByRoomId({ roomId });
 
     // 현재 사용자가 운영자인지 확인
     const isAdmin = useMemo(() => {
-        if (!user || !room?.room_member) return false;
-        const currentMember = room.room_member.find(
+        if (!user || !room?.members) return false;
+        const currentMember = room.members.find(
             (member) => member.member_id === user.id
         );
         return currentMember?.type === "ADMIN";

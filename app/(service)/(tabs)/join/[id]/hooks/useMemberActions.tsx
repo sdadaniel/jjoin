@@ -57,7 +57,7 @@ export function useMemberActions({ roomId, userId }: UseMemberActionsParams) {
                         reason: reason || "운영자에 의한 강제 탈퇴",
                         treatMemberId: userId as number,
                         roomId,
-                        id,
+                        memberId: id,
                     });
                 } catch (err: any) {
                     showErrorModal(
@@ -69,10 +69,13 @@ export function useMemberActions({ roomId, userId }: UseMemberActionsParams) {
         });
     };
 
-    const handleTransferOperator = (
-        memberId: number,
-        memberNickname: string
-    ) => {
+    const handleTransferOperator = ({
+        memberId,
+        memberNickname,
+    }: {
+        memberId: number;
+        memberNickname: string;
+    }) => {
         showConfirmModal({
             content: (
                 <Text style={styles.modalContent}>
@@ -106,7 +109,13 @@ export function useMemberActions({ roomId, userId }: UseMemberActionsParams) {
         });
     };
 
-    const handleUnblock = (memberId: number, memberNickname: string) => {
+    const handleUnblock = ({
+        memberId,
+        memberNickname,
+    }: {
+        memberId: number;
+        memberNickname: string;
+    }) => {
         showConfirmModal({
             content: (
                 <Text style={styles.modalContent}>

@@ -111,7 +111,9 @@ export default function JoinHomePanel({
                     </Text>
                     <FlatList
                         data={members}
-                        keyExtractor={(item) => String(item.id)}
+                        keyExtractor={(item) =>
+                            String(item.room_id + item.member_id)
+                        }
                         renderItem={({ item }) => <MemberItem member={item} />}
                         scrollEnabled={false}
                         contentContainerStyle={styles.memberList}
