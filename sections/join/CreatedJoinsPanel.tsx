@@ -4,9 +4,10 @@ import { useAuth } from "@/context";
 import { JoinCard } from "@/feature/join/components/JoinCard";
 import { useCategories } from "@/hooks/common";
 import { useRoomsByAdminMember } from "@/hooks/queries/room";
+import { useLoadingStore } from "@/store";
 import { formatRegionCodes } from "@/util/regions";
 import { useRouter } from "expo-router";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
 export default function CreatedJoinsPanel() {
@@ -14,8 +15,16 @@ export default function CreatedJoinsPanel() {
 
     const { user } = useAuth();
     const { categories } = useCategories();
+    const setLoading = useLoadingStore((state) => state.setLoading);
 
     const { data, isLoading } = useRoomsByAdminMember(user?.id);
+    // 글로벌 로딩 상태 관리
+    useEffect(() => {
+        setLoading(isLoading);
+        return () => {
+            setLoading(false);
+        };
+    }, [isLoading, setLoading]);
 
     // 데이터 변환: RoomDetail[] 형태를 JoinCard에 맞는 형태로 변환
     const transformedData = useMemo(() => {
