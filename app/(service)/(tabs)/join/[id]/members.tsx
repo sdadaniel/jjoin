@@ -81,7 +81,7 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
     }
 
     // 멤버 목록
-    const members = room.room_member || [];
+    const members = room.members || [];
     console.log({ members });
     const isOperator = room.member_id === user?.id;
 
@@ -124,9 +124,8 @@ function MemberManagementContent({ roomId }: { roomId: number }) {
                             const renderMemberActions = () => {
                                 if (!isOperator || isAdmin) return null;
 
-                                const memberData = member.member || {};
-                                const memberNickname =
-                                    memberData.nickname || "이름 없음";
+                                const memberData = member.member;
+                                const memberNickname = memberData.nickname;
 
                                 if (isTerminated) {
                                     return (

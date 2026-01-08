@@ -1,10 +1,11 @@
 import { Avatar } from "@/components/ui";
 import { Colors, Typography } from "@/constants/designTokens";
+import { RoomMember } from "@/service/room/roomService";
 import { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 interface MemberItemProps {
-    member: any;
+    member: RoomMember;
     showIntroductionPlaceholder?: boolean;
     children?: ReactNode;
 }
@@ -14,7 +15,7 @@ export default function MemberItem({
     showIntroductionPlaceholder = false,
     children,
 }: MemberItemProps) {
-    const memberData = member.member || {};
+    const memberData = member.member;
     const isAdmin = member.type === "ADMIN";
     const hasIntroduction =
         memberData.introduction && memberData.introduction.trim().length > 0;

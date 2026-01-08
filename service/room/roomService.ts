@@ -1,24 +1,26 @@
 import { supabase } from "@/util/supabase";
 
+export type MemberType = "ADMIN" | "NORMAL" | "BANNED";
+
 /**
  * Room 정보 타입
  */
 export interface Room {
     id: number;
-    name: string;
     file_url: string[];
-    link_url: string | null;
-    member_id: number;
     created_at: string;
     deleted_at: string | null;
-    updated_at: string | null;
     category_id: number;
     description: string;
-    max_members: number;
-    region_code: string;
     approval_type: string;
+    link_url: string | null;
     main_file_url: string;
+    max_members: number;
+    member_id: number;
     member_count: number;
+    name: string;
+    region_code: string;
+    updated_at: string | null;
 }
 
 /**
@@ -45,6 +47,49 @@ export interface InsertRoomParams {
 }
 
 /**
+ * updateMemberByRMId 파라미터 타입
+ */
+export interface UpdateMemberByRMIdParams {
+    type: MemberType;
+    reason: string | null;
+    treat_member_id: number | null;
+    member_id: number;
+    room_id: number;
+}
+
+/**
+ * deleteMemberByRMId 파라미터 타입
+ */
+export interface DeleteMemberByRMIdParams {
+    reason: string | null;
+    treat_member_id: number | null;
+    member_id: number;
+    room_id: number;
+}
+
+/**
+ * transRoom 파라미터 타입
+ */
+export interface TransRoomParams {
+    giverId: number;
+    takerId: number;
+    id: number;
+}
+
+/**
+ * joinRoom/exitRoom 파라미터 타입
+ */
+export interface JoinRoomParams {
+    room_id: number;
+    member_id: number;
+}
+
+export interface ExitRoomParams {
+    room_id: number;
+    member_id: number;
+}
+
+/**
  * Member 정보 타입 (room_member의 member 관계)
  */
 export interface Member {
@@ -67,17 +112,16 @@ export interface Member {
 
 export interface RoomMember {
     id: number;
-    type: string;
+    type: MemberType;
     member: Member;
-
     reason: string | null;
     room_id: number;
     member_id: number;
     created_at: string;
     treated_at: string | null;
-    updated_at: Date | null;
-    approval_at: Date | null;
-    terminated_at: Date | null;
+    updated_at: string | null;
+    approval_at: string | null;
+    terminated_at: string | null;
     treat_member_id: number | null;
 }
 
@@ -87,7 +131,7 @@ export interface RoomMember {
  */
 export interface RoomDetail extends Room {
     member_count: number;
-    room_member: RoomMember[];
+    members: RoomMember[];
 }
 
 export type RoomDetailResponse = RoomDetail;
@@ -149,23 +193,18 @@ export class RoomService {
         let { data: room, error } = await supabase
             .from("room")
             .select(
-                `*,room_member(*,member!JJOIN_MEMBER_member_id_fkey1(*)),member_count`
+                `*,members:room_member!room_member_room_id_fkey(*,member!JJOIN_MEMBER_member_id_fkey1(*)),member_count`
             )
             .is("deleted_at", null)
             .eq("id", id)
+            .neq("members.type", "BANNED")
             .single();
         if (error) {
+            console.log({ errror111: error });
             throw error;
         }
 
-        // room_member 배열에서 terminated_at가 null인 것만 필터링
-        if (room && room.room_member) {
-            room.room_member = room.room_member.filter(
-                (member: RoomMember) => member.terminated_at === null
-            );
-            // 필터링된 member 개수로 member_count 업데이트
-            room.member_count = room.room_member.length;
-        }
+        console.log({ room1111: room });
 
         return room;
     }
@@ -280,7 +319,9 @@ export class RoomService {
         return room;
     }
 
-    async updateMemberByRMId(updateRoomMember: any): Promise<any> {
+    async updateMemberByRMId(
+        updateRoomMember: UpdateMemberByRMIdParams
+    ): Promise<RoomMember[]> {
         let { data: roomMember, error } = await supabase
             .from("room_member")
             .update({
@@ -296,9 +337,11 @@ export class RoomService {
         if (error) {
             throw error;
         }
-        return roomMember;
+        return roomMember as RoomMember[];
     }
-    async deleteMemberByRMId(deleteRoomMember: any): Promise<any> {
+    async deleteMemberByRMId(
+        deleteRoomMember: DeleteMemberByRMIdParams
+    ): Promise<RoomMember[]> {
         let { data: roomMember, error } = await supabase
             .from("room_member")
             .update({
@@ -313,9 +356,9 @@ export class RoomService {
         if (error) {
             throw error;
         }
-        return roomMember;
+        return roomMember as RoomMember[];
     }
-    async transRoom(transRoom: any): Promise<any> {
+    async transRoom(transRoom: TransRoomParams): Promise<RoomMember[]> {
         let { data: roomMember, error } = await supabase
             .from("room_member")
             .upsert([
@@ -337,12 +380,9 @@ export class RoomService {
         if (error) {
             throw error;
         }
-        return roomMember;
+        return roomMember as RoomMember[];
     }
-    async joinRoom(joinRoomMember: {
-        room_id: number;
-        member_id: number;
-    }): Promise<any> {
+    async joinRoom(joinRoomMember: JoinRoomParams): Promise<RoomMember[]> {
         let { data: roomMember, error } = await supabase
             .from("room_member")
             .insert({
@@ -355,9 +395,9 @@ export class RoomService {
         if (error) {
             throw error;
         }
-        return roomMember;
+        return roomMember as RoomMember[];
     }
-    async exitRoom(exitRoomMember: any): Promise<any> {
+    async exitRoom(exitRoomMember: ExitRoomParams): Promise<RoomMember[]> {
         let { data: roomMember, error } = await supabase
             .from("room_member")
             .delete()
@@ -368,7 +408,7 @@ export class RoomService {
         if (error) {
             throw error;
         }
-        return roomMember;
+        return roomMember as RoomMember[];
     }
 }
 

@@ -4,6 +4,7 @@ import {
     useTransRoom,
     useUpdateMemberByRoomMemberId,
 } from "@/hooks/mutations/room";
+import { MemberType } from "@/service/room/roomService";
 import { useConfirmModalStore } from "@/store";
 import React from "react";
 import { Alert, StyleSheet, Text } from "react-native";
@@ -126,11 +127,11 @@ export function useMemberActions({ roomId, userId }: UseMemberActionsParams) {
             onRightPress: async () => {
                 try {
                     await updateMemberMutation.mutateAsync({
-                        id: memberId,
-                        type: "NORMAL",
+                        member_id: memberId,
+                        room_id: roomId,
+                        type: "NORMAL" as MemberType,
                         reason: null,
                         treat_member_id: userId,
-                        roomId,
                     });
                 } catch (err: any) {
                     showErrorModal(

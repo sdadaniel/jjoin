@@ -1,5 +1,6 @@
 import { Colors, Typography } from "@/constants/designTokens";
 import { MemberItem } from "@/feature/member/components";
+import { RoomMember } from "@/service/room/roomService";
 import {
     resolveSupabaseImageUrl,
     STORAGE_BUCKET_POST_IMAGE,
@@ -24,7 +25,7 @@ export interface JoinHomePanelProps {
     location: string;
     recruitmentStatus: string;
     isRecruiting: boolean;
-    members: any[];
+    members: RoomMember[];
 }
 
 export default function JoinHomePanel({

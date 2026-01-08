@@ -22,11 +22,12 @@ export function useJoinDetail({ roomId }: UseJoinDetailParams) {
     const { user } = useAuth();
     const router = useRouter();
     const { data: room } = useRoomByRoomId(roomId);
+
     const { categories } = useCategories();
     const { show: showConfirmModal } = useConfirmModalStore();
 
     // 멤버 목록
-    const members = room?.room_member || [];
+    const members = room?.members || [];
 
     // 카테고리 이름 찾기
     const category = categories?.find(
